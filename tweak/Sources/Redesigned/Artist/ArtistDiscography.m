@@ -13,6 +13,8 @@
 #import "ArtistArtwork.h"
 #import "ArtistReleasesPass.h"
 #import "ArtistHiddenReleases.h"
+#import "ArtistHiddenReleasesPage.h"
+#import "ArtistReleaseSearch.h"
 #import "ArtistReleaseOverrides.h"
 #import "ArtistReleaseReview.h"
 #import "ReleaseCard.h"
@@ -319,15 +321,6 @@ static CGFloat songLineHeight(UIFont *font) {
         }];
 }
 @end
-
-static NSString *fold(NSString *text) {
-    return [text stringByFoldingWithOptions:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch locale:nil];
-}
-
-static BOOL containsTokens(NSString *text, NSArray *tokens) {
-    for (NSString *token in tokens) if (![text containsString:token]) return NO;
-    return YES;
-}
 
 static UIButton *discButton(id owner, SEL action, UIColor *color) {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
@@ -829,6 +822,20 @@ static UIView *releaseChips(UIViewController *controller) {
     [self projectReleases];
     [self refresh];
 }
+static void styleHiddenReleasesSheet(UINavigationController *nav) {
+    UIUserInterfaceStyle style = SGPageColors.style ?: UIUserInterfaceStyleDark;
+    nav.overrideUserInterfaceStyle = style;
+    if (@available(iOS 17, *)) nav.presentationController.traitOverrides.userInterfaceStyle = style;
+    else nav.presentationController.overrideTraitCollection = [UITraitCollection traitCollectionWithUserInterfaceStyle:style];
+}
+- (void)showHiddenReleases {
+    if (![self currentArtist:NULL]) return;
+    SGRHiddenReleasesPage *picker = [[SGRHiddenReleasesPage alloc] initWithArtist:_artist];
+    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:picker];
+    SGPresentDark(nav);
+    if (SGPageColors) styleHiddenReleasesSheet(nav);
+    [SGTopController() presentViewController:nav animated:YES completion:nil];
+}
 - (void)linkAlbums {
     if (![self currentArtist:NULL]) return;
     SGRLocalAlbumPicker *picker = [[SGRLocalAlbumPicker alloc] initWithStyle:UITableViewStyleInsetGrouped];
@@ -942,7 +949,7 @@ static UIView *releaseChips(UIViewController *controller) {
         NSString *category = _titles[@(item.shelf)];
         if ([type isEqual:@"single"]) category = SGL(@"settings.pixie.category.singles", @"Singles");
         else if ([type isEqual:@"ep"]) category = SGL(@"settings.pixie.category.eps", @"EPs");
-        item.searchText = fold([NSString stringWithFormat:@"%@ %@ %@ %@ %@s%@ %@", item.title, item.date ?: @"", category,
+        item.searchText = SGRFoldReleaseText([NSString stringWithFormat:@"%@ %@ %@ %@ %@s%@ %@", item.title, item.date ?: @"", category,
             labels[term], term, !type && (item.shelf == Singles || source.ep) ? @" eps" : @"", source.artists ?: @""]);
         items[item.uri] = item;
         if (page[@"order"]) for (NSString *uri in item.editions) aliases[uri] = item.uri;
@@ -1028,7 +1035,7 @@ static UIView *releaseChips(UIViewController *controller) {
         _hiddenButton.accessibilityLabel = SGL(@"settings.artist.hidden_releases.title", @"Hidden releases");
         [_hiddenButton setImage:[UIImage systemImageNamed:@"eye.slash"] forState:UIControlStateNormal];
         _hiddenButton.tintColor = SGRPrimary();
-        _hiddenButton.showsMenuAsPrimaryAction = YES;
+        [_hiddenButton addTarget:self action:@selector(showHiddenReleases) forControlEvents:UIControlEventTouchUpInside];
         _reviewButton = discButton(self, @selector(reviewReleases), SGRPrimary());
         _reviewButton.accessibilityLabel = SGL(@"settings.artist.review.title", @"Review duplicates and compilations");
         [_reviewButton setImage:[UIImage systemImageNamed:@"rectangle.on.rectangle"] forState:UIControlStateNormal];
@@ -1133,18 +1140,6 @@ static UIView *releaseChips(UIViewController *controller) {
     _latestURI = latest;
     if (!_bar) [self buildShelves];
     _hidden = [hidden copy];
-    if (_fullList) {
-        NSMutableArray *actions = [NSMutableArray array];
-        NSString *artist = _artist;
-        for (NSString *uri in hidden) {
-            NSString *title = [hidden[uri] firstObject];
-            [actions addObject:[UIAction actionWithTitle:title.length ? title : uri image:[UIImage systemImageNamed:@"eye"]
-                identifier:nil handler:^(UIAction *action) {
-                    SGRArtistSetReleaseHidden(artist, uri, nil, nil, NO);
-                }]];
-        }
-        _hiddenButton.menu = [UIMenu menuWithTitle:SGL(@"settings.artist.hidden_releases.show", @"Show") children:actions];
-    }
     _invalidated = NO;
     if (_profileRows && changed) {
         if (!_tokens.count && !_refilling) [self saveShelfOffsets];
@@ -1243,9 +1238,7 @@ static UIView *releaseChips(UIViewController *controller) {
 }
 - (void)searchChanged {
     if (_search.markedTextRange) return;
-    NSMutableArray *tokens = [NSMutableArray array];
-    for (NSString *part in [fold(_search.text) componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet])
-        if (part.length) [tokens addObject:part];
+    NSArray *tokens = SGRReleaseTokens(_search.text);
     if ([_tokens isEqualToArray:tokens] || (!_tokens.count && !tokens.count)) return;
     if (!_tokens.count && tokens.count) [self saveShelfOffsets];
     [self cancelTrackAction];
@@ -1292,7 +1285,7 @@ static NSSet<NSString *> *visibleReleaseURIs(NSDictionary<NSNumber *, NSArray<SG
         if (displayed) available = YES;
         BOOL match = NO;
         if (_tokens.count) for (SGLocalMusicSong *song in item.local.songs) {
-            if (!containsTokens(fold([NSString stringWithFormat:@"%@ %@ %@", song.title, song.performer, song.artist]), _tokens)) continue;
+            if (!SGRReleaseContainsTokens(SGRFoldReleaseText([NSString stringWithFormat:@"%@ %@ %@", song.title, song.performer, song.artist]), _tokens)) continue;
             SGRLocalSongCredit *track = [SGRLocalSongCredit new];
             track.uri = [@"file:" stringByAppendingString:song.name];
             track.title = song.title;
@@ -1305,8 +1298,8 @@ static NSSet<NSString *> *visibleReleaseURIs(NSDictionary<NSNumber *, NSArray<SG
         if (_tokens.count && _tracks.count) for (NSString *uri in item.source.tracks) {
             SGSpotifyCredit *track = _tracks[uri];
             if (!track || (item.featured && ![track.artistIDs containsObject:_artist])) continue;
-            NSString *text = fold([NSString stringWithFormat:@"%@ %@", track.title, track.artists]);
-            if (!containsTokens(text, _tokens)) continue;
+            NSString *text = SGRFoldReleaseText([NSString stringWithFormat:@"%@ %@", track.title, track.artists]);
+            if (!SGRReleaseContainsTokens(text, _tokens)) continue;
             match = YES;
             if (!contexts[uri]) {
                 [results addObject:track];
@@ -1314,7 +1307,7 @@ static NSSet<NSString *> *visibleReleaseURIs(NSDictionary<NSNumber *, NSArray<SG
             }
         }
         // ArtistV4 establishes album membership; track credits only qualify individual songs.
-        if (!match) match = containsTokens(item.searchText, _tokens);
+        if (!match) match = SGRReleaseContainsTokens(item.searchText, _tokens);
         if (!match) continue;
         if (!item.featured) [primaryShelves addIndex:shelf];
         if (showLatest && _latestURI && [item.editions containsObject:_latestURI]) nativeLatest = item;

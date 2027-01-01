@@ -1288,6 +1288,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Ausgewählte ausblenden";
 "settings.artist.hidden_releases.note" = "Halte eine Veröffentlichung auf einer Künstlerseite gedrückt, um sie dort und in „Alle anzeigen“ auszublenden. Spotify selbst wird nicht verändert.";
 "settings.artist.hidden_releases.search" = "Veröffentlichung, Song, Künstler, Jahr oder Typ";
+"settings.artist.hidden_releases.search.placeholder" = "Ausgeblendete Veröffentlichungen suchen";
 "settings.artist.hidden_releases.selected_one" = "1 Veröffentlichung ausgewählt";
 "settings.artist.hidden_releases.show" = "Anzeigen";
 "settings.artist.hidden_releases.title" = "Ausgeblendete Veröffentlichungen";

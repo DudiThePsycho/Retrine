@@ -1200,6 +1200,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Ẩn mục đã chọn";
 "settings.artist.hidden_releases.note" = "Chạm và giữ một bản phát hành trên trang nghệ sĩ để ẩn khỏi trang đó và danh sách Hiển thị tất cả. Bản thân Spotify không bị thay đổi.";
 "settings.artist.hidden_releases.search" = "Bản phát hành, bài hát, nghệ sĩ, năm hoặc loại";
+"settings.artist.hidden_releases.search.placeholder" = "Tìm bản phát hành đã ẩn";
 "settings.artist.hidden_releases.selected_one" = "Đã chọn 1 bản phát hành";
 "settings.artist.hidden_releases.show" = "Hiện";
 "settings.artist.hidden_releases.title" = "Bản phát hành bị ẩn";

@@ -1278,6 +1278,7 @@
 "settings.artist.hidden_releases.hide.selected" = "隐藏所选项";
 "settings.artist.hidden_releases.note" = "在艺人页面长按一项发行作品，即可将其从该艺人页面和“显示全部”列表中隐藏。不会改动 Spotify 本身。";
 "settings.artist.hidden_releases.search" = "专辑、歌曲、艺人、年份或类型";
+"settings.artist.hidden_releases.search.placeholder" = "搜索已隐藏的发行作品";
 "settings.artist.hidden_releases.selected_one" = "已选择 1 个作品";
 "settings.artist.hidden_releases.show" = "显示";
 "settings.artist.hidden_releases.title" = "隐藏的发行作品";

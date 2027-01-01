@@ -1101,6 +1101,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Skrýt vybrané";
 "settings.artist.hidden_releases.note" = "Podržením vydání na stránce interpreta ho skryješ z jeho stránky a ze seznamu Zobrazit vše. Na samotném Spotify se nic nemění.";
 "settings.artist.hidden_releases.search" = "Vydání, skladba, interpret, rok nebo typ";
+"settings.artist.hidden_releases.search.placeholder" = "Hledat ve skrytých vydáních";
 "settings.artist.hidden_releases.selected_one" = "Vybraná vydání: 1";
 "settings.artist.hidden_releases.show" = "Zobrazit";
 "settings.artist.hidden_releases.title" = "Skrytá vydání";

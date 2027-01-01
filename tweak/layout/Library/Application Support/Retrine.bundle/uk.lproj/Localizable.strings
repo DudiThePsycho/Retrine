@@ -1097,6 +1097,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Приховати вибране";
 "settings.artist.hidden_releases.note" = "Утримуйте реліз на сторінці виконавця, щоб приховати його зі сторінки цього виконавця та списку «Показати все». Сам Spotify не змінюється.";
 "settings.artist.hidden_releases.search" = "Реліз, трек, виконавець, рік або тип";
+"settings.artist.hidden_releases.search.placeholder" = "Пошук серед прихованих релізів";
 "settings.artist.hidden_releases.selected_one" = "Вибрано релізів: 1";
 "settings.artist.hidden_releases.show" = "Показати";
 "settings.artist.hidden_releases.title" = "Приховані релізи";

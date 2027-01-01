@@ -1195,6 +1195,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Nascondi selezionate";
 "settings.artist.hidden_releases.note" = "Tieni premuta un'uscita sulla pagina di un artista per nasconderla dalla pagina di quell'artista e dall'elenco Mostra tutto. Spotify stesso non viene modificato.";
 "settings.artist.hidden_releases.search" = "Uscita, brano, artista, anno o tipo";
+"settings.artist.hidden_releases.search.placeholder" = "Cerca nelle uscite nascoste";
 "settings.artist.hidden_releases.selected_one" = "1 uscita selezionata";
 "settings.artist.hidden_releases.show" = "Mostra";
 "settings.artist.hidden_releases.title" = "Uscite nascoste";

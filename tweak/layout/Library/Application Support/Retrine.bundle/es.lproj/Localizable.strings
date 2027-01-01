@@ -1278,6 +1278,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Ocultar selección";
 "settings.artist.hidden_releases.note" = "Mantén pulsado un lanzamiento en la página de un artista para ocultarlo allí y en Ver todo. Spotify no se modifica.";
 "settings.artist.hidden_releases.search" = "Lanzamiento, canción, artista, año o tipo";
+"settings.artist.hidden_releases.search.placeholder" = "Buscar lanzamientos ocultos";
 "settings.artist.hidden_releases.selected_one" = "1 lanzamiento seleccionado";
 "settings.artist.hidden_releases.show" = "Mostrar";
 "settings.artist.hidden_releases.title" = "Lanzamientos ocultos";

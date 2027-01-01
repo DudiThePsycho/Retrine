@@ -1020,6 +1020,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Ukryj zaznaczone";
 "settings.artist.hidden_releases.note" = "Przytrzymaj wydanie na stronie wykonawcy, aby ukryć je na tej stronie i na liście Pokaż wszystko. Samo Spotify nie ulega zmianie.";
 "settings.artist.hidden_releases.search" = "Wydanie, utwór, wykonawca, rok lub typ";
+"settings.artist.hidden_releases.search.placeholder" = "Szukaj w ukrytych wydaniach";
 "settings.artist.hidden_releases.selected_one" = "Wybrano 1 wydanie";
 "settings.artist.hidden_releases.show" = "Pokaż";
 "settings.artist.hidden_releases.title" = "Ukryte wydania";

@@ -1,5 +1,6 @@
 #import "Core/SGLocalize.h"
 #import "Core/SGPrefs.h"
+#import "Settings/SGPageTheme.h"
 #import "Redesigned/Artist/ReleaseCard.h"
 #import "Redesigned/Artist/ArtistReleaseReview.h"
 #import "Redesigned/Album/Album.h"
@@ -1838,6 +1839,73 @@ static void verifyKeeperPromotion(UIViewController *root, dispatch_block_t done)
     }];
 }
 
+@interface HiddenPickerLightTheme : NSObject <SGPageTheme>
+@end
+@implementation HiddenPickerLightTheme
+- (UIUserInterfaceStyle)style { return UIUserInterfaceStyleLight; }
+- (UIColor *)canvas { return UIColor.whiteColor; }
+- (UIColor *)card { return UIColor.lightGrayColor; }
+- (UIColor *)primary { return UIColor.blackColor; }
+- (UIColor *)secondary { return UIColor.darkGrayColor; }
+- (UIColor *)accent { return UIColor.systemBlueColor; }
+- (UIColor *)hairline { return UIColor.grayColor; }
+@end
+
+static void verifyHiddenPicker(SGRArtistDiscography *view, UICollectionView *list, dispatch_block_t done) {
+    UIViewController *root = view.window.rootViewController;
+    id<SGPageTheme> saved = SGPageColors;
+    BOOL light = !SGNativeUI();
+    SGPageColors = light ? [HiddenPickerLightTheme new] : nil;
+    SGRArtistSetReleasesHidden(kHiddenArtist, @{kAlbumShawn:@"Shawn", kAlbumWonder:@"Wónder"}, @"Shawn Mendes", YES);
+    pressOrderControl(view, @"Hidden releases");
+    HarnessWhen(@"hidden release picker presented", ^BOOL {
+        UINavigationController *nav = (id)root.presentedViewController;
+        return [nav isKindOfClass:UINavigationController.class] && !nav.isBeingPresented &&
+            [nav.topViewController.title isEqual:@"Hidden releases"] && nav.topViewController.view.window;
+    }, ^{
+        UINavigationController *nav = (id)root.presentedViewController;
+        UITableViewController *page = (id)nav.topViewController;
+        UITableView *table = page.tableView;
+        UISearchBar *bar = (id)table.tableHeaderView;
+        HARNESS_CHECK([bar isKindOfClass:UISearchBar.class] && bar.delegate);
+        UIUserInterfaceStyle style = light ? UIUserInterfaceStyleLight : UIUserInterfaceStyleDark;
+        HARNESS_CHECK(nav.traitCollection.userInterfaceStyle == style &&
+            nav.presentationController.traitCollection.userInterfaceStyle == style &&
+            nav.navigationBar.traitCollection.userInterfaceStyle == style);
+        HARNESS_CHECK(table.traitCollection.userInterfaceStyle == style && bar.traitCollection.userInterfaceStyle == style);
+        HARNESS_CHECK(bar.keyboardAppearance == (light ? UIKeyboardAppearanceLight : UIKeyboardAppearanceDark));
+        NSString *(^topTitle)(void) = ^NSString *{
+            [table layoutIfNeeded];
+            UITableViewCell *cell = [table cellForRowAtIndexPath:discPath(0)];
+            return ((UIListContentConfiguration *)cell.contentConfiguration).text;
+        };
+        void (^search)(NSString *) = ^(NSString *query) {
+            bar.text = query;
+            [bar.delegate searchBar:bar textDidChange:query];
+        };
+        HARNESS_CHECK([table numberOfRowsInSection:0] == 2 && [topTitle() isEqual:@"Shawn"]);
+        search(@"Mendes");
+        HARNESS_CHECK([topTitle() isEqual:@"No matching releases found."] &&
+            ![table.delegate tableView:table willSelectRowAtIndexPath:discPath(0)]);
+        search(@"WONDER");
+        HARNESS_CHECK([table numberOfRowsInSection:0] == 1 && [topTitle() isEqual:@"Wónder"]);
+        [table.delegate tableView:table didSelectRowAtIndexPath:discPath(0)];
+        HARNESS_CHECK(SGRArtistReleaseHidden(kHiddenArtist, kAlbumShawn) && !SGRArtistReleaseHidden(kHiddenArtist, kAlbumWonder));
+        HARNESS_CHECK([bar.text isEqual:@"WONDER"] && [topTitle() isEqual:@"No matching releases found."]);
+        SGRArtistSetReleaseHidden(kHiddenArtist, kAlbumShawn, nil, nil, NO);
+        HARNESS_CHECK([topTitle() isEqual:@"No hidden releases"]);
+        UIBarButtonItem *close = page.navigationItem.rightBarButtonItem;
+        HARNESS_CHECK(close.action && [UIApplication.sharedApplication sendAction:close.action to:close.target from:close forEvent:nil]);
+        HarnessWhen(@"restored albums visible after closing picker", ^BOOL {
+            return !root.presentedViewController && orderControl(view, @"Hidden releases").hidden &&
+                albumRowsSettled(list, @[@"Shawn", @"Wonder", @"Single"]);
+        }, ^{
+            SGPageColors = saved;
+            done();
+        });
+    });
+}
+
 static void verifyReview(SGRArtistDiscography *view, dispatch_block_t done) {
     UIViewController *root = view.window.rootViewController;
     reviewing = YES;
@@ -2679,6 +2747,7 @@ static void verifyReleasesPage(UINavigationController *navigation, UICollectionV
             pressOrderControl(view, @"Reset artist’s release order");
             discPress(view, @"Done");
             whenAlbumOrderReset(list, @[@"Shawn", @"Wonder", @"Single"], ^{
+            verifyHiddenPicker(view, list, ^{
             SGRArtistResetReleases(kHiddenArtist);
             verifyFullListBottomInsets(view, original, list);
             verifyReleaseControls(view, original, page);
@@ -2707,6 +2776,7 @@ static void verifyReleasesPage(UINavigationController *navigation, UICollectionV
                         NSLog(@"[harness] PASS artist releases%@: classification, date, order, local links, hide and return", native ? @" native" : @"");
                         exit(0);
                     });
+                });
                 });
                 });
             });

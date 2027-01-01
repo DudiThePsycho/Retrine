@@ -1278,6 +1278,7 @@
 "settings.artist.hidden_releases.hide.selected" = "Скрыть выбранное";
 "settings.artist.hidden_releases.note" = "Удерживайте релиз на странице исполнителя, чтобы скрыть его на этой странице и в списке «Показать все». Сам Spotify не изменяется.";
 "settings.artist.hidden_releases.search" = "Релиз, трек, исполнитель, год или тип";
+"settings.artist.hidden_releases.search.placeholder" = "Поиск по скрытым релизам";
 "settings.artist.hidden_releases.selected_one" = "Выбрано релизов: 1";
 "settings.artist.hidden_releases.show" = "Показать";
 "settings.artist.hidden_releases.title" = "Скрытые релизы";
