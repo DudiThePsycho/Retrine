@@ -696,6 +696,8 @@ static SGModRow *thumbed(SGModRow *row) {
     if ([args containsObject:@"solid-back"]) {
         extern void HarnessCheckSolidBackButton(UIView *);
         HarnessCheckSolidBackButton(self.nav.view);
+        // Or the next launch below iOS 26 takes this one for a hang and starts native (SGUIMode.m).
+        SGRestartPrepareExit();
         puts("PASS solid back button over the artist's photo and reused");
         exit(0);
     }

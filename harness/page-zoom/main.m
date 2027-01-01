@@ -455,32 +455,35 @@ void SGRequireClasses(NSArray *names) {
         [title removeFromSuperview];
         HARNESS_CHECK(field.superview == (cancelled ? nil : container));
         if (cancelled) { next(); return; }
-        holder.frame = CGRectMake(42, 20, side, side);
-        if (stage == 4) holder.frame = CGRectMake(42, -100, side, side);
-        if (stage == 5) [cell removeFromSuperview];
-        if (stage == 6) [cell prepareForReuse];
-        if (stage == 7) cell.accessibilityValue = @"spotify:playlist:other";
-        PopContext *close = [PopContext new];
-        close.containerView = container;
-        close.from = page;
-        close.to = root;
-        close.cancelled = liked;
-        close.completed = ^{
-            HARNESS_CHECK(field.alpha == 0.75 && field.autoresizingMask == UIViewAutoresizingFlexibleHeight);
-            HARNESS_CHECK(CGAffineTransformIsIdentity(field.transform) && CGRectEqualToRect(field.frame, container.bounds));
-            HARNESS_CHECK(root.view.superview == (liked ? nil : container));
-            next();
-        };
-        id<UIViewControllerAnimatedTransitioning> pop = animation(NO);
-        HARNESS_CHECK(pop);
-        [pop animateTransition:close];
-        UIView *carrier = field.superview;
-        if (stage >= 4) {
-            HARNESS_CHECK(carrier.alpha == 0 && CGRectEqualToRect(carrier.frame, container.bounds));
-        } else {
-            HARNESS_CHECK(CGRectEqualToRect(carrier.frame, CGRectMake(62, 160, side, side)));
-            HARNESS_CHECK(carrier.layer.cornerRadius == radius && field.transform.a == field.transform.d);
-        }
+        // UIKit starts no transition inside another's completeTransition:, even for a pop asked for there.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            holder.frame = CGRectMake(42, 20, side, side);
+            if (stage == 4) holder.frame = CGRectMake(42, -100, side, side);
+            if (stage == 5) [cell removeFromSuperview];
+            if (stage == 6) [cell prepareForReuse];
+            if (stage == 7) cell.accessibilityValue = @"spotify:playlist:other";
+            PopContext *close = [PopContext new];
+            close.containerView = container;
+            close.from = page;
+            close.to = root;
+            close.cancelled = liked;
+            close.completed = ^{
+                HARNESS_CHECK(field.alpha == 0.75 && field.autoresizingMask == UIViewAutoresizingFlexibleHeight);
+                HARNESS_CHECK(CGAffineTransformIsIdentity(field.transform) && CGRectEqualToRect(field.frame, container.bounds));
+                HARNESS_CHECK(root.view.superview == (liked ? nil : container));
+                next();
+            };
+            id<UIViewControllerAnimatedTransitioning> pop = animation(NO);
+            HARNESS_CHECK(pop);
+            [pop animateTransition:close];
+            UIView *carrier = field.superview;
+            if (stage >= 4) {
+                HARNESS_CHECK(carrier.alpha == 0 && CGRectEqualToRect(carrier.frame, container.bounds));
+            } else {
+                HARNESS_CHECK(CGRectEqualToRect(carrier.frame, CGRectMake(62, 160, side, side)));
+                HARNESS_CHECK(carrier.layer.cornerRadius == radius && field.transform.a == field.transform.d);
+            }
+        });
     };
     [push animateTransition:open];
     HARNESS_CHECK(title.alpha == 0);
