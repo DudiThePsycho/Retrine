@@ -359,16 +359,15 @@ static void checkArc(SGRStretchHero *hero) {
     UIView *photo = [hero valueForKey:@"picture"];
     id blur = photo.superview.superview.layer.filters.firstObject;
     CGFloat radius = [[blur valueForKey:@"inputRadius"] doubleValue];
-    HARNESS_CHECK(radius > 0);
+    HARNESS_CHECK(radius == 20 && [[blur valueForKey:@"inputNormalizeEdges"] boolValue]);
     UIImage *gradient = [UIImage imageWithCGImage:(__bridge CGImageRef)[blur valueForKey:@"inputMaskImage"]];
     NSData *mask = pixels(390, 480, 1, ^(CGContextRef c) { [gradient drawInRect:hero.bounds]; });
     const uint8_t *alpha = (const uint8_t *)mask.bytes + 3;
-    // The portrait stays sharp up to the title (y=334), softening into the reflected edge.
-    HARNESS_CHECK(alpha[(333*390+195)*4] == 0);
-    int left = alpha[(350*390+10)*4], middle = alpha[(350*390+195)*4], right = alpha[(350*390+379)*4];
+    // Softening starts above the title, reaches full strength at y=334 and holds into the reflection.
+    HARNESS_CHECK(alpha[(280*390+195)*4] == 0);
+    int left = alpha[(310*390+10)*4], middle = alpha[(310*390+195)*4], right = alpha[(310*390+379)*4];
     HARNESS_CHECK(left > middle && right > middle && middle > 0);
-    HARNESS_CHECK(radius * middle / 255 < 8);
-    HARNESS_CHECK(alpha[(380*390+195)*4] > middle && alpha[(410*390+195)*4] == 255);
+    HARNESS_CHECK(alpha[(335*390+195)*4] == 255 && alpha[(410*390+195)*4] == 255);
 }
 
 static NSData *renderRegionIn(UIView *view, CGRect rect) {
@@ -964,6 +963,9 @@ static void checkStyles(const char *shots) {
         UIView *hero = findClassIn(s.stack, @"SGRArtistHero"), *picture = [hero valueForKey:@"picture"], *motion = [hero valueForKey:@"motion"];
         UIView *info = findClassIn(s.stack, @"SGRHeaderInfo"), *stage = picture.superview;
         HARNESS_CHECK(!findClassIn(hero, @"SGRArtistPhotoShape") && stage.subviews.count == 2);
+        // Classic's title shade now uses the asynchronously resolved page color.
+        SGRArtworkField *field = fieldOf((Page){.page = s.page});
+        HARNESS_AWAIT(field.paletteColor && [[hero valueForKey:@"fieldColor"] isEqual:field.fieldColor]);
         NSData *classic = drawnHero(s);
         CGRect heroRest = hero.frame, infoRest = info.frame;
         CGAffineTransform tabs = s.tabs.transform;
@@ -1427,6 +1429,11 @@ static int runMode(int argc, char *argv[]) {
                 ArtistPosterReply(frame);
                 HARNESS_AWAIT(fieldOf(p).paletteColor && sameColour(fieldOf(p).fieldColor, movieColor));
                 HARNESS_CHECK(sameColour([p.hero valueForKey:@"fieldColor"], movieColor));
+                [p.hero layoutIfNeeded];
+                CAGradientLayer *shade = [p.hero valueForKey:@"titleShade"];
+                HARNESS_CHECK(!shade.hidden && shade.colors.count);
+                UIColor *ink = [UIColor colorWithCGColor:(__bridge CGColorRef)shade.colors.lastObject];
+                HARNESS_CHECK(sameColour([ink colorWithAlphaComponent:1], movieColor));
                 HARNESS_CHECK(pictureOf(p).image == spotify && !visionPasses);
                 more.accessibilityIdentifier = @"Components.UI.ContextMenuButton-0123456789abcdefghijk2";
                 [p.hero updateAppleArtwork:header name:@"Next Artist"];

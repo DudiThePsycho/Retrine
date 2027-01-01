@@ -292,31 +292,6 @@ static void teardownShift(UIView *header, UIView *container) {
 + (Class)layerClass { return CAReplicatorLayer.class; }
 @end
 
-@interface CAFilter : NSObject
-+ (instancetype)filterWithType:(NSString *)type;
-@end
-
-// Filter the live surface before its single dissolve; a separate material over the fade adds a second edge.
-static void blurReflection(CAReplicatorLayer *layer, CGFloat fold) {
-    CAFilter *blur = [NSClassFromString(@"CAFilter") filterWithType:@"variableBlur"];
-    if (!blur) return;
-    CGRect bounds = layer.bounds;
-    CAGradientLayer *arc = [CAGradientLayer layer];
-    arc.frame = bounds;
-    arc.colors = @[(id)UIColor.clearColor.CGColor, (id)UIColor.blackColor.CGColor];
-    SGRHeroArcRamp(arc, bounds.size.width, bounds.size.height, fold - SGRHeaderInfoTitleRise, fold);
-    UIGraphicsImageRendererFormat *format = UIGraphicsImageRendererFormat.defaultFormat;
-    format.scale = 1;
-    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithBounds:bounds format:format];
-    UIImage *mask = [renderer imageWithActions:^(UIGraphicsImageRendererContext *ctx) {
-        [arc renderInContext:ctx.CGContext];
-    }];
-    [blur setValue:(__bridge id)mask.CGImage forKey:@"inputMaskImage"];
-    [blur setValue:@(SGRHeaderInfoTitleRise / 4) forKey:@"inputRadius"];
-    [blur setValue:@YES forKey:@"inputNormalizeEdges"];
-    layer.filters = @[blur];
-}
-
 // The rest-sized photo and motion share the stretching surface and its bottom mask.
 @interface SGRArtistHero : SGRStretchHero
 @property (nonatomic, readonly) UIImageView *picture;
@@ -393,7 +368,7 @@ static NSInteger statusRGB(UIColor *color) {
     UIImage *_backdropOf;
     CGRect _shapeFrame;
     CGFloat _shapeWhole, _titleTop;
-    BOOL _laidShaped;
+    SGRHeroBlur *_titleBlur;
     // What the status bar's ink is read off: the picture asked for, as it is shown, and its sample, the last one's until
     // the new one is in.
     UIImage *_statusImage;
@@ -410,6 +385,7 @@ static NSInteger statusRGB(UIColor *color) {
     self.clipsToBounds = YES;
 
     SGRArtistReflection *reflection = [SGRArtistReflection new];
+    _titleBlur = [[SGRHeroBlur alloc] initWithLayer:reflection.layer];
     reflection.layer.anchorPoint = CGPointZero;
     [self.content addSubview:reflection];
     _stage = [[UIView alloc] initWithFrame:self.restBounds];
@@ -472,6 +448,7 @@ static NSInteger statusRGB(UIColor *color) {
     _veil.color = color;
     _shape.fieldColor = color;
     [self.scrim setNeedsLayout];
+    [self setNeedsLayout];
 }
 
 - (void)sgr_lookDidChange {
@@ -583,13 +560,10 @@ static NSInteger statusRGB(UIColor *color) {
     [CATransaction setDisableActions:YES];
     [_veil artWillLayOut];
     CAReplicatorLayer *reflection = (CAReplicatorLayer *)_stage.superview.layer;
-    if (!CGRectEqualToRect(reflection.frame, bounds) || !CGRectEqualToRect(_stage.frame, photo) || _laidShaped != shaped) {
-        _laidShaped = shaped;
-        _stage.frame = photo;
-        reflection.frame = bounds;
-        if (shaped) reflection.filters = nil;
-        else if (!CGRectIsEmpty(bounds)) blurReflection(reflection, photo.size.height);
-    }
+    _stage.frame = photo;
+    reflection.frame = bounds;
+    CGFloat rise = SGRHeaderInfoTitleRise + _reflectionHeight;
+    [_titleBlur layoutWithTitleRise:shaped || self.sideways ? 0 : rise];
     reflection.instanceCount = _reflectionHeight > 0 ? 2 : 1;
     // Overlap by a texel even at 1x so a fractional pull cannot expose the field at the fold.
     CATransform3D mirror = SGRHeroMirror(photo.size.height);
@@ -607,8 +581,8 @@ static NSInteger statusRGB(UIColor *color) {
     CGFloat title = photo.size.height - SGRHeaderInfoTitleRise;
     if (shaped) title = self.topOverhang + _titleTop;
     mask.endPoint = CGPointMake(0.5, (custom || shaped) && title > 0 ? MIN(1, title / bounds.size.height) : 1);
-    SGRHeroTitleScrim(_titleShade, shade, SGRHeaderInfoTitleRise + _reflectionHeight, SGRHeroScrimLead,
-                      light ? palette.canvas : UIColor.blackColor,
+    SGRHeroTitleScrim(_titleShade, shade, rise, SGRHeroScrimLead,
+                      palette.canvas ?: _fieldColor,
                       self.sideways || custom || shaped ? 0 : light ? lightShade : _fitHeight ? fittedShade : SGRHeroTitleShade);
     if (shaped) {
         _backdrop.frame = photo;

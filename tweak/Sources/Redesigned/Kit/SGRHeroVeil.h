@@ -40,6 +40,13 @@ static const CGFloat SGRHeroScrimLead = 48;
 void SGRHeroTitleScrim(CAGradientLayer *layer, CGRect bounds, CGFloat rise, CGFloat lead, UIColor *color, CGFloat alpha);
 static const CGFloat SGRHeroTitleShade = 0.48;
 
+// Owns the live artwork layer's filters, separate from the scroll veil's surface.
+@interface SGRHeroBlur : NSObject
+- (instancetype)initWithLayer:(CALayer *)layer;
+// Distance from the bottom to the title's top, or zero for an unblurred layout.
+- (void)layoutWithTitleRise:(CGFloat)rise;
+@end
+
 // A circle through the ramp's start in the middle and 44pt higher at the sides.
 static inline void SGRHeroArcRamp(CAGradientLayer *mask, CGFloat width, CGFloat total, CGFloat from, CGFloat to) {
     if (width <= 0 || total <= 0) return;

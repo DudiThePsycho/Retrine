@@ -42,6 +42,7 @@ NSNotificationName const SGRPlayerVisibilityDidChangeNotification = @"FixturePla
 const CGFloat SGRSideMargin = 16, SGRRadiusArtwork = 12, SGRRadiusCover = 8;
 BOOL SGRedesignedUI(void) { return YES; }
 BOOL SGRReduceMotion(void) { return NO; }
+BOOL SGRReduceTransparency(void) { return NO; }
 static BOOL increasedContrast;
 BOOL SGRIncreaseContrast(void) { return increasedContrast; }
 UIColor *SGRAccent(void) { return UIColor.greenColor; }

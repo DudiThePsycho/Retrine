@@ -244,6 +244,7 @@ static void applyHeader(UIView *layout);
     CGSize _coverPageSize;
     BOOL _needsField;
     UIView *_surface;
+    SGRHeroBlur *_titleBlur;
     SGRDiscView *_disc;
     SGRPlaylistDisc _discLook;
     BOOL _discOn;
@@ -271,6 +272,7 @@ static void applyHeader(UIView *layout);
     self.clipsToBounds = YES;
 
     _surface = [[UIView alloc] initWithFrame:self.bounds];
+    _titleBlur = [[SGRHeroBlur alloc] initWithLayer:_surface.layer];
     _surface.userInteractionEnabled = NO;
     [self addSubview:_surface];
     _picture = [[UIImageView alloc] initWithFrame:_surface.bounds];
@@ -639,7 +641,6 @@ static NSUInteger playlistHeaderPrefsMask(void) {
     if (conceal) SGRConcealView(conceal);
     _picture.hidden = _squareOnly;
     _veil.art = _squareOnly ? @[] : _clip ? @[_picture.layer, _clip.layer] : @[_picture.layer];
-    _veil.surface = _squareOnly ? _cover : _surface;
     [_info sgr_updateHeroStatus];
     // A disc follows the title even when the artwork plane hasn't resized.
     if (_discOn || wasDisc || wasSquare != _squareOnly) [self setNeedsLayout];
@@ -748,6 +749,15 @@ static NSUInteger playlistHeaderPrefsMask(void) {
     SGRHeroDissolve(_dissolve, photo, self.dissolveHeight - 2 * band);
     self.layer.mask = !_drawnSquare && !_discOn && CGRectIsEmpty(_besideFrame) ? _dissolve : nil;
     _scrim.hidden = _squareOnly || _drawnSquare || _discOn || !CGRectIsEmpty(_besideFrame);
+    BOOL fullBleed = !self.squareOnly && CGRectIsEmpty(_besideFrame);
+    // Release the sleeve's filter before the other effect takes ownership.
+    if (fullBleed) {
+        _veil.surface = self;
+        [_titleBlur layoutWithTitleRise:SGRHeaderInfoTitleRise];
+    } else {
+        [_titleBlur layoutWithTitleRise:0];
+        _veil.surface = _squareOnly ? _cover : _surface;
+    }
     // Over the whole dissolve and in the page's own color, so the two ease the picture out as one.
     SGRHeroTitleScrim(_titleShade, bounds, SGRHeaderInfoTitleRise, MAX(SGRHeroScrimLead, self.dissolveHeight - SGRHeaderInfoTitleRise),
                       SGRThemeForPage(@"detail").canvas ?: _fieldColor, _scrim.hidden ? 0 : SGRHeroTitleShade);
