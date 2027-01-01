@@ -3017,6 +3017,38 @@ static void checkHeroStatus(_TtC33Navigation_PageAPIIntegrationImpl35IdentifiedP
     puts("theme: late hero, scroll, dissolve and playlist card status transitions passed");
 }
 
+// With no theme chosen yet, a photo bright behind the status bar takes dark content while it is there.
+static void checkPhotoStatus(UIWindow *window) {
+    HARNESS_CHECK(!SGRThemeEnabled());
+    _TtC33Navigation_PageAPIIntegrationImpl35IdentifiedPageHostingViewController *host = [_TtC33Navigation_PageAPIIntegrationImpl35IdentifiedPageHostingViewController new];
+    [window addSubview:host.view];
+    UIView *detail = [[_TtC32CreativeWorkPlatform_TemplateKit12TemplateView alloc] initWithFrame:host.view.bounds];
+    detail.traitOverrides.displayScale = 2;
+    [host.view addSubview:detail];
+    UIScrollView *scroll = [[UIScrollView alloc] initWithFrame:detail.bounds];
+    scroll.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    scroll.contentSize = CGSizeMake(390, 1600);
+    [detail addSubview:scroll];
+    SGRHeaderInfo *info = [[SGRHeaderInfo alloc] initWithFrame:CGRectMake(0, 0, 390, 480)];
+    info.layer.mask = [CALayer layer];
+    [scroll addSubview:info];
+    SGRStretchHero *hero = [[SGRStretchHero alloc] initWithFrame:CGRectMake(0, 0, 390, 330)];
+    [info clipUnderTopBarFollowing:scroll onPage:detail hero:hero];
+    [scroll insertSubview:hero atIndex:0];
+    HARNESS_CHECK(host.preferredStatusBarStyle == UIStatusBarStyleLightContent);
+    host.statusUpdates = 0;
+    hero.darkStatus = YES;
+    HARNESS_CHECK(host.statusUpdates == 1 && host.preferredStatusBarStyle == UIStatusBarStyleDarkContent);
+    scroll.contentOffset = CGPointMake(0, 380);
+    HARNESS_CHECK(host.statusUpdates == 2 && host.preferredStatusBarStyle == UIStatusBarStyleLightContent);
+    scroll.contentOffset = CGPointZero;
+    HARNESS_CHECK(host.statusUpdates == 3 && host.preferredStatusBarStyle == UIStatusBarStyleDarkContent);
+    hero.darkStatus = NO;
+    HARNESS_CHECK(host.statusUpdates == 4 && host.preferredStatusBarStyle == UIStatusBarStyleLightContent);
+    [host.view removeFromSuperview];
+    puts("theme: bright photo status with no theme, scrolled away and back, passed");
+}
+
 static void checkPlayerLyricsPanel(UIWindow *window) {
     UIViewController *container = [_TtC19NowPlaying_ViewImpl37NowPlayingViewContainerViewController new];
     _TtC33Navigation_PageAPIIntegrationImpl35IdentifiedPageHostingViewController *host = [_TtC33Navigation_PageAPIIntegrationImpl35IdentifiedPageHostingViewController new];
@@ -4190,6 +4222,7 @@ static void checkVisualPlayer(UIWindow *window) {
             puts("theme: Spotify pick plus Light launch uses the clamped accent");
             exit(0);
         }
+        checkPhotoStatus(self.window);
         [NSUserDefaults.standardUserDefaults removeObjectForKey:SGRKeyPlayerStyle];
         SGPrefsChanged();
         checkStyleRestart(UIUserInterfaceIdiomPad);

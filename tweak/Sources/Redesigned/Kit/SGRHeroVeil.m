@@ -73,6 +73,10 @@ static CGFloat shareOverWhite(UIColor *color) {
     return 0;
 }
 
+void SGRHeroTopScrimShade(CAGradientLayer *layer, UIColor *color, CGFloat share) {
+    smoothRamp(layer, color, MIN(1, share / (1 - SGRHeroVeilRamp(kStatusTextY / kTopScrimHeight))), 0, 0, 1);
+}
+
 void SGRHeroTopScrimColor(CAGradientLayer *layer, UIColor *color) {
     CGFloat share = shareOverWhite(color);
     if (share == 0) {
@@ -80,7 +84,7 @@ void SGRHeroTopScrimColor(CAGradientLayer *layer, UIColor *color) {
         color = UIColor.blackColor;
         share = shareOverWhite(color);
     }
-    smoothRamp(layer, color, MIN(1, share / (1 - SGRHeroVeilRamp(kStatusTextY / kTopScrimHeight))), 0, 0, 1);
+    SGRHeroTopScrimShade(layer, color, share);
 }
 
 void SGRHeroPinTopScrim(CAGradientLayer *layer, UIView *hero) {
@@ -190,6 +194,10 @@ static NSNumber *radiusNumber(CGFloat radius) {
     _art = [art copy];
     [self artDidLayOut];
     [CATransaction commit];
+}
+
+- (CGFloat)dimAlpha {
+    return _alpha;
 }
 
 - (UIView *)sgr_surface {

@@ -8,6 +8,9 @@
 #import "../harness-fail.h"
 
 BOOL SGRedesignedUI(void) { return YES; }
+// The page is at its own size again when its header is asked for the status bar.
+static void coverageChanged(UIView *page) { HARNESS_CHECK(CGAffineTransformIsIdentity(page.transform)); }
+void (*SGRThemeHeaderCoverageChanged)(UIView *) = coverageChanged;
 static BOOL optimize;
 BOOL SGEnabled(NSString *key) {
     return [key isEqual:SGKeyOptimizeLowPower] ? optimize : SGFlag(key, YES);

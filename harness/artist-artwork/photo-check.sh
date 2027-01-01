@@ -41,10 +41,10 @@ hero() {
     look=""
     if [ -f "$src/Shared/ArtistProfile/SGArtistAIBadge.m" ]; then look="$src/Shared/ArtistProfile/SGArtistAIBadge.m"; fi
     if [ -f "$src/Shared/ImageFraming/SGImageFraming.m" ]; then look="$look $src/Shared/ImageFraming/SGImageFraming.m"; fi
-    for f in ArtistPhotoShape ArtistLogoEffect ArtistLogoEffectHost; do
+    for f in ArtistPhotoShape ArtistStatusInk ArtistLogoEffect ArtistLogoEffectHost; do
         if [ -f "$src/Redesigned/Artist/$f.m" ]; then look="$look $src/Redesigned/Artist/$f.m"; fi
     done
-    $CC -DSGR_COVER_READ_TEST -I"$src" -I"$src/Redesigned/Artist" "$HERE/photo-hero-check.m" "$HERE/photo-stubs.m" "$dir"/gen/*.m $cover $look \
+    $CC -DSGR_COVER_READ_TEST -I"$src" -I"$src/Redesigned/Artist" "$HERE/../catalyst-start.c" "$HERE/photo-hero-check.m" "$HERE/photo-stubs.m" "$dir"/gen/*.m $cover $look \
         "$src"/Redesigned/Artist/ArtistArtwork.m $clip "$src"/Core/SGLog.m "$src"/Core/SGPrefs.m \
         "$src"/Redesigned/Kit/SGRTokens.m "$src"/Redesigned/Kit/SGRPalette.m "$src"/Redesigned/Kit/SGRField.m "$src"/Redesigned/Kit/SGRFlow.m \
         "$src/Shared/TrackColors/TrackInk.m" \
@@ -76,6 +76,24 @@ done
 "$OUT/hero/photo-hero-check" motion -spotifyglass.redesign.artist.applePhoto NO -spotifyglass.redesign.artist.adaptivePhoto NO
 "$OUT/hero/photo-hero-check" layout
 "$OUT/hero/photo-hero-check" styles "$OUT/shots"
+app="$OUT/hero/PhotoStatus.app"
+mkdir -p "$app/Contents/MacOS"
+cp "$OUT/hero/photo-hero-check" "$app/Contents/MacOS/"
+cat > "$app/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>photo-hero-check</string>
+<key>CFBundleIdentifier</key><string>app.retrine.harness.artist-photo-status</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSRequiresIPhoneOS</key><true/>
+<key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+</dict></plist>
+PLIST
+sh "$HERE/../catalyst-scene.sh" "$app" StatusScene
+codesign -f -s - "$app"
+sh "$HERE/../launch-catalyst.sh" "$app" "PASS artist photo status bar" --args status
 if [ -n "${SHOTS:-}" ]; then cp "$OUT"/shots/style-*.png "$SHOTS/"; fi
 
 if [ -n "${BASELINE:-}" ]; then

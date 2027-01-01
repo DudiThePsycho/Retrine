@@ -693,6 +693,12 @@ static SGModRow *thumbed(SGModRow *row) {
             exit(0);
         }
     }
+    if ([args containsObject:@"solid-back"]) {
+        extern void HarnessCheckSolidBackButton(UIView *);
+        HarnessCheckSolidBackButton(self.nav.view);
+        puts("PASS solid back button over the artist's photo and reused");
+        exit(0);
+    }
     if ([args containsObject:@"header-back"]) {
         extern void HarnessCheckBackButton(UIView *);
         HarnessCheckBackButton(self.nav.view);

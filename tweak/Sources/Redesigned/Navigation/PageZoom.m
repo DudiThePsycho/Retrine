@@ -4,6 +4,7 @@
 #import "Redesigned/Home/Home.h"
 #import "Redesigned/Kit/SGRField.h"
 #import "Redesigned/Library/Library.h"
+#import "Redesigned/Theme/SGRTheme.h"
 #import "Shared/ArtworkManager/SGLibraryArtwork.h"
 
 @interface UIViewController (SGRPageZoomPage)
@@ -349,6 +350,8 @@ static BOOL ownedBarItems(UIView *view, UINavigationItem *destination, UIBarButt
         [shade removeFromSuperview];
         if (!completed) [toView removeFromSuperview];
         [context completeTransition:completed];
+        // A header read while its page was scaled was not yet behind the status bar.
+        if (SGRThemeHeaderCoverageChanged) SGRThemeHeaderCoverageChanged(toView);
     };
     if (zoomingBack) {
         [UIView animateWithDuration:pageZoomPopCoverFadeSeconds animations:^{
