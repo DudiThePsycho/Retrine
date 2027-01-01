@@ -704,7 +704,7 @@
 "player.mixer.tab.mixer" = "Mixer";
 "player.mixer.title" = "Mixer & Bühne";
 "player.mixer.vocals" = "Gesang";
-"player.mixer.voice_only_note" = "Wechsle in den Karaoke-Einstellungen zum Instrumente- oder Kombinierten Modell, um Schlagzeug, Bass, Gitarre und Klavier getrennt zu mischen.";
+"player.mixer.voice_only_note" = "Wähle in den Karaoke-Einstellungen „Instrumente“ oder „Kombiniert“, um Schlagzeug und Bass getrennt zu mischen. Mit SingSix geht das auch für Gitarre und Klavier.";
 
 "player.skin.add_to_library" = "Zur Bibliothek hinzufügen";
 "player.skin.menu.tools" = "Werkzeuge";
@@ -2657,7 +2657,15 @@
 "settings.karaoke.level.backing" = "Begleitung %.0f%%";
 "settings.karaoke.level.gone" = "Aus";
 "settings.karaoke.level.vocalsonly" = "Nur Gesang";
-"settings.karaoke.levels.footer" = "Wie laut jeder Teil bei aktivem Karaoke spielt: 0% entfernt ihn, 100% belässt ihn wie aufgenommen. Sonstiges ist alles außer Gesang, Schlagzeug und Bass.";
+"settings.karaoke.levels.footer" = "0% schaltet den Teil stumm, 100% lässt ihn unverändert. SingSix trennt Gitarre und Klavier. „Instrumente“ und „Kombiniert“ schätzen ihren Klang anhand der Frequenzbänder in „Sonstiges“.";
+"settings.karaoke.model.short.full" = "Beste";
+"settings.karaoke.model.short.light" = "Leicht";
+"settings.karaoke.model.short.stems" = "Spuren";
+"settings.karaoke.model.short.combined" = "Duo";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "Trennt Gesang, Schlagzeug, Bass, Gitarre und Klavier. Der Rest gehört zu „Sonstiges“.";
+"settings.karaoke.model.unrated" = "Nicht bewertet";
+"settings.mod.licenses.six" = "BS-RoFormer SW von enerjazzer. Trainingscode von ZFTurbo. Die Lizenz der Modellgewichte ist unbekannt.";
 "settings.karaoke.lyrics.footer" = "Diese folgen dem Songtext und benötigen daher synchronisierte Songtexte. Die ersten beiden benötigen außerdem Markierungen für die Sänger oder den Begleitgesang. Zwei gleichzeitig singende Personen können nicht unterschieden werden.";
 "settings.karaoke.lyrics.header" = "Mit den Songtexten";
 "settings.karaoke.lyrics_button" = "Karaoke-Taste im Songtext";
@@ -5455,7 +5463,7 @@
 "settings.stage.battery" = "Am besten mit Kopfhörern. Verbraucht mehr Akku und kann das iPhone erwärmen.";
 "settings.stage.club" = "Club";
 "settings.stage.drag" = "Ziehe einen Teil dorthin, wo du ihn hören möchtest.";
-"settings.stage.drag_band" = "Ziehe einen Teil dorthin, wo du ihn hören möchtest. Das Instrumenten-Modell unten trennt auch Schlagzeug und Bass.";
+"settings.stage.drag_band" = "Ziehe einen Teil an die gewünschte Stelle. Wähle unten SingSix, um sechs Teile einzeln zu platzieren.";
 "settings.stage.echo" = "Echo";
 "settings.stage.enable" = "Aktiviere Stage, um die Teile des Songs um dich herum zu platzieren.";
 "settings.stage.farther" = "Weiter weg";

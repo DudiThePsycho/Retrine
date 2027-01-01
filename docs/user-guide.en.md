@@ -292,7 +292,8 @@ The master **Effects** toggle and all 11 individual module switches default **Of
 Runs on-device AI vocal separation supporting 44.1, 48, 88.2, and 96 kHz output. Unavailable over AirPlay or remote Spotify Connect playback.
 
 - **Main controls:** `Karaoke` (default Off), `Toggle from lyrics` (Redesigned only, default On), and `Vocals` slider (default 15% vocals remaining; left removes vocals, center is original mix, right isolates vocals).
-- **Voice models:** Download **Best quality** (Mel-Band RoFormer, ~210 MB, default) or **Light** (Mini-BS-RoFormer-18M, ~31 MB) locally. Cellular or Low Data Mode downloads require confirmation.
+- **Voice models:** Choose **Best quality** (Mel-Band RoFormer, ~210 MB, default), **Light** (Mini-BS-RoFormer-18M, ~31 MB), **Instruments** (SCNet, ~22 MB), **Combined** (Best quality and Instruments, ~232 MB) or **SingSix** (BS-RoFormer SW, ~159 MB, iOS 18+). Cellular or Low Data Mode downloads require confirmation.
+- **Mixing and Stage:** SingSix separates vocals, drums, bass, guitar and piano. Everything left is **Other**. With **AI stems**, place and mix all six parts independently. Instruments and Combined use four Stage parts and estimate guitar and piano from frequency bands in Other. **Frequency bands** always uses four parts.
 - **Spatial voice:** For head-tracking headphones (AirPods Pro, AirPods 3+, AirPods Max), configure `Spatial voice` (Off), `Distance` (1.5 m), `Room` (25%), `Back in front` (5 s), and `Instruments width` (110%). Requires Motion & Fitness permission and defers to iOS Spatialize Stereo when active.
 - **Advanced:** `Runs on` (default `Automatic` — starts on CPU while preparing Neural Engine / `CPU only`), `Prepare after updates` (On), `Ignore heat warnings` (Off), and `Ignore memory warnings` (Off). `Ignore heat warnings` lets Karaoke and AI-stems Stage run at serious or critical heat. Low Power Mode still pauses AI-stems Stage.
 

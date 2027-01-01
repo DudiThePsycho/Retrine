@@ -87,6 +87,7 @@ void SGSetSingLevel(float level) { sg_level = level; NSLog(@"[harness] vocals %.
 float SGSingInstrument(NSString *key) { return sg_parts && sg_instruments[key] ? sg_instruments[key].floatValue : 1; }
 void SGSetSingInstrument(NSString *key, float level) { if (!sg_instruments) sg_instruments = [NSMutableDictionary dictionary]; sg_instruments[key] = @(level); }
 BOOL SGStagePartsApart(void) { return sg_parts; }
+SGSingModelKind SGSingChosenModel(void) { return sg_parts ? SGSingModelStems : SGSingModelFull; }
 void SGSingInstrumentsShown(BOOL shown) { sg_instrumentsShown += shown ? 1 : -1; }
 NSString *SGSingLevelText(double level) {
     if (level <= 0.001) return @"Gone";

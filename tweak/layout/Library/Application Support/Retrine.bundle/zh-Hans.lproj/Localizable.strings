@@ -5570,7 +5570,15 @@
 "settings.karaoke.breaks.subtitle" = "更省电、发热更少，但歌词中没有的演唱在此处会被听到";
 "settings.karaoke.breaks.title" = "在长间奏中休息";
 "settings.karaoke.drums" = "鼓";
-"settings.karaoke.levels.footer" = "Karaoke 开启时各部分的音量：0% 将其去除，100% 保持录音原样。“其他”是除人声、鼓和贝斯以外的所有声音。";
+"settings.karaoke.levels.footer" = "0% 静音，100% 保持原音量。SingSix 可单独分离吉他和钢琴。“乐器”和“组合”模型则根据“其他”中的频段近似区分这两种乐器。";
+"settings.karaoke.model.short.full" = "最佳";
+"settings.karaoke.model.short.light" = "轻量";
+"settings.karaoke.model.short.stems" = "乐器";
+"settings.karaoke.model.short.combined" = "组合";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "单独分离人声、鼓、贝斯、吉他和钢琴，其余声音归入“其他”。";
+"settings.karaoke.model.unrated" = "暂无评分";
+"settings.mod.licenses.six" = "BS-RoFormer SW 作者：enerjazzer。训练代码作者：ZFTurbo。模型权重的许可证未知。";
 "settings.karaoke.lyrics.footer" = "这些选项跟随歌曲的歌词，因此需要带时间的歌词。前两项还需要歌词标明歌手或和声。同一时刻演唱的两个人无法区分。";
 "settings.karaoke.lyrics.header" = "跟随歌词";
 "settings.karaoke.model.clean" = "干净";
@@ -5606,7 +5614,7 @@
 "settings.stage.battery" = "戴耳机效果最佳。会消耗更多电量，并可能使 iPhone 发热。";
 "settings.stage.club" = "俱乐部";
 "settings.stage.drag" = "把某个部分拖到你想听到它的位置。";
-"settings.stage.drag_band" = "把某个部分拖到你想听到它的位置。下方的“乐器”模型还能区分鼓和贝斯。";
+"settings.stage.drag_band" = "拖动各部分即可调整位置。在下方选择 SingSix 可分别摆放六个部分。";
 "settings.stage.echo" = "回声";
 "settings.stage.enable" = "打开舞台，把歌曲的各个部分摆放在你周围。";
 "settings.stage.farther" = "更远";
@@ -6369,7 +6377,7 @@
 "player.mixer.tab.mixer" = "混音器";
 "player.mixer.title" = "混音器与舞台";
 "player.mixer.vocals" = "人声";
-"player.mixer.voice_only_note" = "在卡拉 OK 设置中切换为乐器或组合模型，即可分别调节鼓、贝斯、吉他和钢琴。";
+"player.mixer.voice_only_note" = "在卡拉 OK 设置中选择“乐器”或“组合”，即可分别调节鼓和贝斯。选择 SingSix 还能单独调节吉他和钢琴。";
 "player.stage.azimuth" = "方位角";
 "player.stage.radius" = "距离";
 "player.stage.spread" = "声场宽度";

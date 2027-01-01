@@ -5492,7 +5492,15 @@
 "settings.karaoke.breaks.subtitle" = "Ít nóng và tốn pin hơn, nhưng phần hát không có trong lời sẽ nghe thấy ở đó";
 "settings.karaoke.breaks.title" = "Nghỉ trong đoạn dạo dài";
 "settings.karaoke.drums" = "Trống";
-"settings.karaoke.levels.footer" = "Âm lượng từng phần khi Karaoke bật: 0% bỏ hẳn, 100% giữ nguyên như bản thu. Khác là mọi thứ trừ giọng hát, trống và bass.";
+"settings.karaoke.levels.footer" = "0% tắt tiếng từng phần, 100% giữ nguyên như bản thu. SingSix tách riêng guitar và piano. Nhạc cụ và Kết hợp chỉ ước lượng hai nhạc cụ này theo dải tần trong phần Khác.";
+"settings.karaoke.model.short.full" = "Tốt nhất";
+"settings.karaoke.model.short.light" = "Nhẹ";
+"settings.karaoke.model.short.stems" = "Nhạc cụ";
+"settings.karaoke.model.short.combined" = "Kết hợp";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "Tách riêng giọng hát, trống, bass, guitar và piano. Âm thanh còn lại nằm trong phần Khác.";
+"settings.karaoke.model.unrated" = "Chưa đánh giá";
+"settings.mod.licenses.six" = "BS-RoFormer SW của enerjazzer. Mã huấn luyện của ZFTurbo. Chưa rõ giấy phép của trọng số mô hình.";
 "settings.karaoke.lyrics.footer" = "Các tùy chọn này theo lời bài hát, nên cần lời có mốc thời gian. Hai tùy chọn đầu còn cần lời ghi rõ người hát hoặc giọng bè. Không thể tách hai người hát cùng một lúc.";
 "settings.karaoke.lyrics.header" = "Theo lời bài hát";
 "settings.karaoke.model.clean" = "Sạch";
@@ -5528,7 +5536,7 @@
 "settings.stage.battery" = "Hay nhất với tai nghe. Tốn pin hơn và có thể làm iPhone nóng lên.";
 "settings.stage.club" = "Câu lạc bộ";
 "settings.stage.drag" = "Kéo một phần đến nơi bạn muốn nghe.";
-"settings.stage.drag_band" = "Kéo một phần đến nơi bạn muốn nghe. Mô hình Nhạc cụ bên dưới còn tách riêng trống và bass.";
+"settings.stage.drag_band" = "Kéo từng phần đến vị trí bạn muốn. Chọn SingSix bên dưới để đặt riêng sáu phần.";
 "settings.stage.echo" = "Tiếng vang";
 "settings.stage.enable" = "Bật Sân khấu để đặt các phần của bài hát quanh bạn.";
 "settings.stage.farther" = "Xa hơn";
@@ -6291,7 +6299,7 @@
 "player.mixer.tab.mixer" = "Bộ trộn";
 "player.mixer.title" = "Bộ trộn & Sân khấu";
 "player.mixer.vocals" = "Giọng hát";
-"player.mixer.voice_only_note" = "Chuyển sang mô hình Nhạc cụ hoặc Kết hợp trong cài đặt Karaoke để trộn riêng Trống, Bass, Guitar và Piano.";
+"player.mixer.voice_only_note" = "Chọn Nhạc cụ hoặc Kết hợp trong phần cài đặt Karaoke để trộn riêng trống và bass. Chọn SingSix để tách riêng cả guitar và piano.";
 "player.stage.azimuth" = "Góc ngang";
 "player.stage.radius" = "Khoảng cách";
 "player.stage.spread" = "Độ rộng";

@@ -494,10 +494,17 @@ static void checkPresetBackups(NSUserDefaults *store, NSString *suite) {
     NSMutableDictionary *first = [layout mutableCopy], *second = [layout mutableCopy];
     first[@"name"] = @"Club";
     second[@"name"] = @"Hall";
+    for (NSString *part in @[@"guitar", @"piano"]) {
+        second[[NSString stringWithFormat:@"spotifyglass.sing.stage.%@.angle", part]] = @35;
+        second[[NSString stringWithFormat:@"spotifyglass.sing.stage.%@.distance", part]] = @2;
+        second[[NSString stringWithFormat:@"retrine.sing.stage.%@.gain", part]] = @1.25;
+        second[[NSString stringWithFormat:@"retrine.sing.stage.%@.spread", part]] = @0.5;
+    }
     NSDictionary *presets = @{@"retrine.sing.stage.preset.0": first, @"retrine.sing.stage.preset.1": second, slot: layout};
     NSMutableDictionary *savedStage = [presets mutableCopy];
     [savedStage addEntriesFromDictionary:@{voiceLevel: @1.5, SGKeyStageSeat: @3, SGKeyStageReverb: @50,
-                                           SGKeyStageBands: @YES, @"retrine.sing.stage.band.spread": @2}];
+                                           SGKeyStageBands: @YES, @"retrine.sing.stage.band.spread": @2,
+                                           SGKeySingModel: @4, @"spotifyglass.sing.stage.guitar.distance": @4, @"retrine.sing.stage.piano.gain": @1.25}];
     NSData *stageJSON = [NSJSONSerialization dataWithJSONObject:exportSettings(savedStage) options:0 error:nil];
     importSettings([NSJSONSerialization JSONObjectWithData:stageJSON options:0 error:nil], store, spatial);
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:savedStage]);
@@ -510,6 +517,7 @@ static void checkPresetBackups(NSUserDefaults *store, NSString *suite) {
                                 @{SGKeyStageSeat: @5}, @{SGKeyStageVenue: @1.5}, @{SGKeyStageVoiceDistance: @0},
                                 @{SGKeyStageWidth: @201}, @{SGKeyStageRoom: @-1}, @{SGKeyStageReverb: @101},
                                 @{@"retrine.sing.stage.band.spread": @-1}, @{@"spotifyglass.sing.stage.voice.angle": @91},
+                                @{@"retrine.sing.stage.guitar.gain": @3}, @{@"spotifyglass.sing.stage.piano.distance": @0},
                                 @{@"retrine.sing.stage.preset.3": layout}, @{slot: tooMany}, @{slot: @[]}, @{slot: @{}}]) {
         HARNESS_CHECK(!exportSettings(bad).count);
         importSettings(bad, store, [store persistentDomainForName:suite]);

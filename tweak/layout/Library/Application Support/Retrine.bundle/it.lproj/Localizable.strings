@@ -2465,7 +2465,15 @@
 "settings.karaoke.level.backing" = "Cori %.0f%%";
 "settings.karaoke.level.gone" = "Assente";
 "settings.karaoke.level.vocalsonly" = "Solo voce";
-"settings.karaoke.levels.footer" = "Quanto forte suona ogni parte mentre Karaoke è attivo: 0% la rimuove, 100% la lascia come registrata. Altro è tutto tranne voce, batteria e bassi.";
+"settings.karaoke.levels.footer" = "Lo 0% silenzia la parte, il 100% la lascia come nella registrazione. SingSix separa chitarra e pianoforte. Strumenti e Combinato ne stimano il suono dalle bande di frequenza di Altro.";
+"settings.karaoke.model.short.full" = "Ottima";
+"settings.karaoke.model.short.light" = "Leggero";
+"settings.karaoke.model.short.stems" = "Tracce";
+"settings.karaoke.model.short.combined" = "Duo";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "Separa voce, batteria, basso, chitarra e pianoforte. Il resto rimane in Altro.";
+"settings.karaoke.model.unrated" = "Non valutato";
+"settings.mod.licenses.six" = "BS-RoFormer SW di enerjazzer. Codice di addestramento di ZFTurbo. La licenza dei pesi non è nota.";
 "settings.karaoke.lyrics.footer" = "Queste opzioni seguono il testo del brano, quindi richiedono testi sincronizzati. Le prime due richiedono anche l'indicazione dei cantanti o dei cori. Due persone che cantano nello stesso momento non possono essere distinte.";
 "settings.karaoke.lyrics.header" = "Con il testo";
 "settings.karaoke.lyrics_button" = "Pulsante Karaoke nel testo";
@@ -5067,7 +5075,7 @@
 "settings.stage.battery" = "Migliore con le cuffie. Consuma più batteria e può scaldare l'iPhone.";
 "settings.stage.club" = "Club";
 "settings.stage.drag" = "Trascina una parte dove vuoi sentirla.";
-"settings.stage.drag_band" = "Trascina una parte dove vuoi sentirla. Il modello Strumenti qui sotto distingue anche batteria e basso.";
+"settings.stage.drag_band" = "Trascina una parte per posizionarla. Scegli SingSix qui sotto per posizionare sei parti separatamente.";
 "settings.stage.echo" = "Eco";
 "settings.stage.enable" = "Attiva Palco per posizionare le parti del brano intorno a te.";
 "settings.stage.farther" = "Più lontano";
@@ -6467,7 +6475,7 @@
 "player.mixer.tab.mixer" = "Mixer";
 "player.mixer.title" = "Mixer e palco";
 "player.mixer.vocals" = "Voce";
-"player.mixer.voice_only_note" = "Passa al modello Strumenti o Combinato nelle impostazioni Karaoke per regolare separatamente batteria, basso, chitarra e pianoforte.";
+"player.mixer.voice_only_note" = "Scegli Strumenti o Combinato nelle impostazioni Karaoke per regolare batteria e basso. Con SingSix puoi separare anche chitarra e pianoforte.";
 "player.stage.azimuth" = "Azimut";
 "player.stage.radius" = "Distanza";
 "player.stage.spread" = "Ampiezza";

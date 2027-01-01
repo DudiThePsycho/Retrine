@@ -2120,7 +2120,15 @@
 "settings.karaoke.level.backing" = "Podkład %.0f%%";
 "settings.karaoke.level.gone" = "Brak";
 "settings.karaoke.level.vocalsonly" = "Tylko wokal";
-"settings.karaoke.levels.footer" = "Jak głośno gra każda część, gdy Karaoke jest włączone: 0% ją usuwa, 100% zostawia jak w nagraniu. „Inne” to wszystko oprócz wokalu, perkusji i basu.";
+"settings.karaoke.levels.footer" = "0% wycisza partię, a 100% pozostawia ją bez zmian. SingSix oddziela gitarę i pianino. Modele „Instrumenty” i „Połączone” przybliżają ich brzmienie na podstawie pasm częstotliwości w „Inne”.";
+"settings.karaoke.model.short.full" = "Najlepszy";
+"settings.karaoke.model.short.light" = "Lekki";
+"settings.karaoke.model.short.stems" = "Ścieżki";
+"settings.karaoke.model.short.combined" = "Duet";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "Oddziela wokal, perkusję, bas, gitarę i pianino. Reszta trafia do „Inne”.";
+"settings.karaoke.model.unrated" = "Bez oceny";
+"settings.mod.licenses.six" = "BS-RoFormer SW: enerjazzer. Kod treningowy: ZFTurbo. Licencja wag modelu jest nieznana.";
 "settings.karaoke.lyrics.footer" = "Te opcje podążają za tekstem utworu, więc wymagają tekstu ze znacznikami czasu. Dwie pierwsze wymagają też oznaczenia śpiewających lub chórków. Nie da się rozdzielić dwóch osób śpiewających jednocześnie.";
 "settings.karaoke.lyrics.header" = "Razem z tekstem";
 "settings.karaoke.lyrics_button" = "Przycisk karaoke w tekście";
@@ -4669,7 +4677,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.stage.battery" = "Najlepiej działa na słuchawkach. Zużywa więcej baterii i może nagrzewać iPhone'a.";
 "settings.stage.club" = "Klub";
 "settings.stage.drag" = "Przeciągnij część tam, gdzie chcesz ją słyszeć.";
-"settings.stage.drag_band" = "Przeciągnij część tam, gdzie chcesz ją słyszeć. Model „Instrumenty” poniżej rozróżnia też perkusję i bas.";
+"settings.stage.drag_band" = "Przeciągnij partię w wybrane miejsce. Wybierz poniżej SingSix, aby rozmieścić sześć partii osobno.";
 "settings.stage.echo" = "Echo";
 "settings.stage.enable" = "Włącz Scenę, aby rozmieścić części utworu wokół siebie.";
 "settings.stage.farther" = "Dalej";
@@ -6204,7 +6212,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "player.mixer.tab.mixer" = "Mikser";
 "player.mixer.title" = "Mikser i scena";
 "player.mixer.vocals" = "Wokal";
-"player.mixer.voice_only_note" = "Przełącz na model Instrumenty lub Połączony w ustawieniach karaoke, aby osobno miksować perkusję, bas, gitarę i pianino.";
+"player.mixer.voice_only_note" = "W ustawieniach Karaoke wybierz „Instrumenty” lub „Połączone”, aby osobno miksować perkusję i bas. SingSix oddziela też gitarę i pianino.";
 "player.stage.azimuth" = "Azymut";
 "player.stage.radius" = "Odległość";
 "player.stage.spread" = "Szerokość";

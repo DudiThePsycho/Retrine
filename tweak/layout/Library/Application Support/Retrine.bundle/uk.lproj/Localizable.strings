@@ -5541,7 +5541,15 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.karaoke.breaks.subtitle" = "Менше нагрівання й витрати заряду, але вокал, якого немає в тексті, буде чути";
 "settings.karaoke.breaks.title" = "Пауза під час довгих програшів";
 "settings.karaoke.drums" = "Ударні";
-"settings.karaoke.levels.footer" = "Гучність кожної партії в караоке. 0 % вимикає її, 100 % залишає без змін. «Решта» — усі звуки, крім вокалу, ударних і баса.";
+"settings.karaoke.levels.footer" = "0 % вимикає партію, 100 % залишає гучність без змін. SingSix відокремлює гітару й піаніно. Моделі «Інструменти» та «Комбінована» приблизно виділяють їх за смугами частот у партії «Решта».";
+"settings.karaoke.model.short.full" = "Найкраща";
+"settings.karaoke.model.short.light" = "Легка";
+"settings.karaoke.model.short.stems" = "Партії";
+"settings.karaoke.model.short.combined" = "Дует";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "Відокремлює вокал, ударні, бас, гітару й піаніно. Інші звуки потрапляють до партії «Решта».";
+"settings.karaoke.model.unrated" = "Без оцінки";
+"settings.mod.licenses.six" = "BS-RoFormer SW — enerjazzer. Код навчання — ZFTurbo. Ліцензія ваг моделі невідома.";
 "settings.karaoke.lyrics.footer" = "Потрібен синхронізований текст. Для перших двох функцій у ньому також мають бути позначені виконавці або бек-вокал. Два голоси, що звучать одночасно, розрізнити неможливо.";
 "settings.karaoke.lyrics.header" = "За текстом";
 "settings.karaoke.model.clean" = "Чисто";
@@ -5577,7 +5585,7 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.stage.battery" = "Найкраще звучить у навушниках. Збільшує витрати заряду та може нагрівати iPhone.";
 "settings.stage.club" = "Клуб";
 "settings.stage.drag" = "Перетягніть партію туди, звідки хочете її чути.";
-"settings.stage.drag_band" = "Перетягніть партію туди, звідки хочете її чути. Модель «Інструменти» нижче також розділяє ударні й бас.";
+"settings.stage.drag_band" = "Перетягніть партію в потрібне місце. Виберіть нижче SingSix, щоб розташувати шість партій окремо.";
 "settings.stage.echo" = "Відлуння";
 "settings.stage.enable" = "Увімкніть сцену, щоб розташувати партії пісні навколо себе.";
 "settings.stage.farther" = "Далі";
@@ -6340,7 +6348,7 @@ Copyright (c) GD Studio (у README рік не вказано)
 "player.mixer.tab.mixer" = "Мікшер";
 "player.mixer.title" = "Мікшер і сцена";
 "player.mixer.vocals" = "Вокал";
-"player.mixer.voice_only_note" = "Перемкніться на модель «Інструменти» або «Комбінована» в налаштуваннях караоке, щоб окремо міксувати ударні, бас, гітару й піаніно.";
+"player.mixer.voice_only_note" = "Виберіть «Інструменти» або «Комбінована» в налаштуваннях караоке, щоб окремо міксувати ударні й бас. SingSix відокремлює також гітару й піаніно.";
 "player.stage.azimuth" = "Азимут";
 "player.stage.radius" = "Відстань";
 "player.stage.spread" = "Ширина";

@@ -5575,7 +5575,15 @@
 "settings.karaoke.breaks.subtitle" = "Меньше нагрев и расход заряда, но пение, которого нет в тексте, там будет слышно";
 "settings.karaoke.breaks.title" = "Отдыхать в долгих проигрышах";
 "settings.karaoke.drums" = "Ударные";
-"settings.karaoke.levels.footer" = "Громкость каждой части, пока включено караоке: 0% убирает её, 100% оставляет как в записи. «Другое» — всё, кроме вокала, ударных и баса.";
+"settings.karaoke.levels.footer" = "0% отключает партию, 100% оставляет исходную громкость. SingSix отделяет гитару и фортепиано. Модели «Инструменты» и «Обе» приближённо выделяют их по полосам частот в партии «Другое».";
+"settings.karaoke.model.short.full" = "Лучшая";
+"settings.karaoke.model.short.light" = "Лёгкая";
+"settings.karaoke.model.short.stems" = "Партии";
+"settings.karaoke.model.short.combined" = "Обе";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "Отделяет вокал, ударные, бас, гитару и фортепиано. Остальные звуки попадают в «Другое».";
+"settings.karaoke.model.unrated" = "Нет оценки";
+"settings.mod.licenses.six" = "BS-RoFormer SW — enerjazzer. Код обучения — ZFTurbo. Лицензия весов модели неизвестна.";
 "settings.karaoke.lyrics.footer" = "Эти настройки следуют тексту песни, поэтому нужен текст со временем строк. Для первых двух в нём также должны быть отмечены голоса или бэк-вокал. Двух людей, поющих одновременно, разделить нельзя.";
 "settings.karaoke.lyrics.header" = "По тексту песни";
 "settings.karaoke.model.clean" = "Чистое";
@@ -5611,7 +5619,7 @@
 "settings.stage.battery" = "Лучше всего в наушниках. Расходует больше заряда и может нагревать iPhone.";
 "settings.stage.club" = "Клуб";
 "settings.stage.drag" = "Перетащите часть туда, где хотите её слышать.";
-"settings.stage.drag_band" = "Перетащите часть туда, где хотите её слышать. Модель «Инструменты» ниже отделяет также ударные и бас.";
+"settings.stage.drag_band" = "Перетащите партию в нужное место. Выберите ниже SingSix, чтобы разместить шесть партий по отдельности.";
 "settings.stage.echo" = "Эхо";
 "settings.stage.enable" = "Включите «Сцену», чтобы расставить части песни вокруг себя.";
 "settings.stage.farther" = "Дальше";
@@ -6374,7 +6382,7 @@
 "player.mixer.tab.mixer" = "Микшер";
 "player.mixer.title" = "Микшер и сцена";
 "player.mixer.vocals" = "Вокал";
-"player.mixer.voice_only_note" = "Переключитесь на модель «Инструменты» или «Комбинированная» в настройках караоке, чтобы отдельно регулировать ударные, бас, гитару и пианино.";
+"player.mixer.voice_only_note" = "Выберите «Инструменты» или «Обе» в настройках караоке, чтобы отдельно регулировать ударные и бас. SingSix также отделяет гитару и фортепиано.";
 "player.stage.azimuth" = "Азимут";
 "player.stage.radius" = "Дистанция";
 "player.stage.spread" = "Ширина";

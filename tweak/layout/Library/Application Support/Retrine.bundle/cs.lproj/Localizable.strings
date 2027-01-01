@@ -5632,7 +5632,15 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.karaoke.breaks.subtitle" = "Menší zahřívání a spotřeba baterie, ale zpěv neuvedený v textu bude slyšet";
 "settings.karaoke.breaks.title" = "Pauza při dlouhé mezihře";
 "settings.karaoke.drums" = "Bicí";
-"settings.karaoke.levels.footer" = "Hlasitost jednotlivých partů při zapnutém karaoke. 0 % part ztlumí úplně, 100 % ho ponechá beze změny. Ostatní zahrnuje vše kromě zpěvu, bicích a basy.";
+"settings.karaoke.levels.footer" = "0 % part ztlumí úplně, 100 % ho ponechá beze změny. SingSix odděluje kytaru a klavír. Modely Nástroje a Kombinovaný jejich zvuk jen odhadují podle frekvenčních pásem v partu Ostatní.";
+"settings.karaoke.model.short.full" = "Nejlepší";
+"settings.karaoke.model.short.light" = "Lehký";
+"settings.karaoke.model.short.stems" = "Nástroje";
+"settings.karaoke.model.short.combined" = "Duo";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "Oddělí zpěv, bicí, basu, kytaru a klavír. Zbytek patří do partu Ostatní.";
+"settings.karaoke.model.unrated" = "Bez hodnocení";
+"settings.mod.licenses.six" = "BS-RoFormer SW: enerjazzer. Trénovací kód: ZFTurbo. Licence vah není známa.";
 "settings.karaoke.lyrics.footer" = "Tyto volby vyžadují časovaný text. První dvě potřebují i označení zpěváků nebo doprovodných vokálů. Dva současně zpívající hlasy nelze rozlišit.";
 "settings.karaoke.lyrics.header" = "Podle textu";
 "settings.karaoke.model.clean" = "Čisté";
@@ -5668,7 +5676,7 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.stage.battery" = "Nejlépe zní se sluchátky. Zvyšuje spotřebu baterie a může zahřívat iPhone.";
 "settings.stage.club" = "Klub";
 "settings.stage.drag" = "Přetáhni part tam, odkud ho chceš slyšet.";
-"settings.stage.drag_band" = "Přetáhni part tam, odkud ho chceš slyšet. Model Nástroje níže oddělí i bicí a basu.";
+"settings.stage.drag_band" = "Přetáhni part na požadované místo. Když níže zvolíš SingSix, můžeš rozmístit šest partů zvlášť.";
 "settings.stage.echo" = "Ozvěna";
 "settings.stage.enable" = "Zapni Pódium a rozmísti jednotlivé party kolem sebe.";
 "settings.stage.farther" = "Dále";
@@ -6431,7 +6439,7 @@ Copyright (c) GD Studio (README neuvádí rok)
 "player.mixer.tab.mixer" = "Mixér";
 "player.mixer.title" = "Mixér a pódium";
 "player.mixer.vocals" = "Vokály";
-"player.mixer.voice_only_note" = "Jestli chceš míchat bicí, basu, kytaru a klavír zvlášť, přepni v nastavení Karaoke na model Nástroje nebo Kombinovaný.";
+"player.mixer.voice_only_note" = "Pro samostatné ovládání bicích a basy zvol v nastavení Karaoke model Nástroje nebo Kombinovaný. SingSix oddělí i kytaru a klavír.";
 "player.stage.azimuth" = "Azimut";
 "player.stage.radius" = "Vzdálenost";
 "player.stage.spread" = "Šířka";

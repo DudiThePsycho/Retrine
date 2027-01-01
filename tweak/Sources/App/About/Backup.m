@@ -509,6 +509,7 @@ static BOOL validParticleRange(id value, SGParticleRange range) {
 static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDictionary *catalog) {
     if (!isSetting(key)) return NO;
     if ([key isEqual:SGKeyImageFraming]) return SGImageFramingValid(value);
+    if ([key isEqual:SGKeySingModel]) return SGStageValidNumber(value, SGSingModelFull, SGSingModelSix, YES);
     if ([key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano]) return SGStageValidNumber(value, 0, 1, NO);
     if ([key hasPrefix:@"retrine.sing.stage."] || [key hasPrefix:@"spotifyglass.sing.stage."] || [key hasPrefix:SGKeyStage]) {
         if ([key isEqual:SGKeyStage] || [key isEqual:SGKeyStageHead] || [key isEqual:SGKeyStageBands])

@@ -5497,7 +5497,15 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.karaoke.breaks.subtitle" = "발열과 배터리 소모가 줄지만 가사에 없는 보컬은 들립니다";
 "settings.karaoke.breaks.title" = "긴 간주에서 음성 모델 쉬기";
 "settings.karaoke.drums" = "드럼";
-"settings.karaoke.levels.footer" = "노래방을 켰을 때 각 파트의 음량입니다. 0%는 음소거, 100%는 원래 음량입니다. ‘나머지’는 보컬, 드럼, 베이스를 제외한 모든 소리입니다.";
+"settings.karaoke.levels.footer" = "0%는 음소거, 100%는 원래 음량입니다. SingSix는 기타와 피아노를 따로 분리합니다. 악기와 결합 모델은 ‘나머지’의 주파수 대역을 나눠 두 악기의 소리를 추정합니다.";
+"settings.karaoke.model.short.full" = "최고 품질";
+"settings.karaoke.model.short.light" = "라이트";
+"settings.karaoke.model.short.stems" = "악기";
+"settings.karaoke.model.short.combined" = "결합";
+"settings.karaoke.model.six" = "SingSix";
+"settings.karaoke.model.six_note" = "보컬, 드럼, 베이스, 기타, 피아노를 따로 분리하고 남은 소리는 ‘나머지’로 묶습니다.";
+"settings.karaoke.model.unrated" = "평가 전";
+"settings.mod.licenses.six" = "BS-RoFormer SW 제작: enerjazzer. 학습 코드: ZFTurbo. 가중치의 라이선스는 알려지지 않았습니다.";
 "settings.karaoke.lyrics.footer" = "이 설정에는 재생 시간에 맞춰 표시되는 가사가 필요합니다. 앞의 두 설정에는 가수나 백 보컬 표시도 필요합니다. 동시에 노래하는 두 사람의 목소리는 구분할 수 없습니다.";
 "settings.karaoke.lyrics.header" = "가사에 맞춰 부르기";
 "settings.karaoke.model.clean" = "깔끔함";
@@ -5533,7 +5541,7 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.stage.battery" = "헤드폰 사용을 권장합니다. 배터리 소모가 늘고 iPhone이 뜨거워질 수 있습니다.";
 "settings.stage.club" = "클럽";
 "settings.stage.drag" = "각 파트를 듣고 싶은 위치로 드래그하세요.";
-"settings.stage.drag_band" = "각 파트를 듣고 싶은 위치로 드래그하세요. 아래에서 악기 모델을 선택하면 드럼과 베이스도 따로 배치할 수 있습니다.";
+"settings.stage.drag_band" = "파트를 원하는 위치로 드래그하세요. 아래에서 SingSix를 선택하면 여섯 파트를 각각 배치할 수 있습니다.";
 "settings.stage.echo" = "울림";
 "settings.stage.enable" = "무대를 켜면 곡의 각 파트를 내 주변에 배치할 수 있습니다.";
 "settings.stage.farther" = "멀리";
@@ -6296,7 +6304,7 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "player.mixer.tab.mixer" = "믹서";
 "player.mixer.title" = "믹서 및 스테이지";
 "player.mixer.vocals" = "보컬";
-"player.mixer.voice_only_note" = "드럼, 베이스, 기타, 피아노를 따로 조절하려면 노래방 설정에서 악기 또는 통합 모델로 전환하세요.";
+"player.mixer.voice_only_note" = "노래방 설정에서 악기 또는 결합을 선택하면 드럼과 베이스를, SingSix를 선택하면 기타와 피아노까지 따로 조절할 수 있습니다.";
 "player.stage.azimuth" = "방위각";
 "player.stage.radius" = "거리";
 "player.stage.spread" = "확산";
