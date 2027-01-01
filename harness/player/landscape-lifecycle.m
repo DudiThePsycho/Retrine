@@ -498,6 +498,41 @@ static void checkLyricsRow(SGRLandscapeLyricsController *screen) {
     for (UIView *action in [screen valueForKey:@"_actions"]) HARNESS_CHECK(!CGRectIntersectsRect(row, action.frame));
 }
 
+void checkLandscapeMixer(UIViewController *screen) {
+    UIView *view = screen.view, *stage = [screen valueForKey:@"_stage"], *controls = [screen valueForKey:@"_controls"];
+    UIControl *button = [screen valueForKey:@"_mixerButton"];
+    CGFloat lines = stage.alpha, player = controls.alpha;
+    [UIView performWithoutAnimation:^{ [button sendActionsForControlEvents:UIControlEventTouchUpInside]; }];
+    [view layoutIfNeeded];
+    UIView *host = [screen valueForKey:@"_mixerHost"];
+    CGRect frame = host.frame;
+    HARNESS_CHECK(host.superview == view && host.alpha == 1 && !stage.alpha && !controls.alpha);
+    if (lines && !player && !CGRectIsEmpty([[screen valueForKey:@"_cover"] frame])) {
+        checkLyricsRow((SGRLandscapeLyricsController *)screen);
+        HARNESS_CHECK(CGRectEqualToRect(frame, CGRectInset(stage.frame, SGRPlayerSideMargin, 0)));
+    }
+    HARNESS_CHECK(frame.size.height >= 120 && CGRectContainsRect(UIEdgeInsetsInsetRect(view.bounds, view.safeAreaInsets), frame));
+    HARNESS_CHECK([view hitTest:button.center withEvent:nil] == button);
+    HARNESS_CHECK([[screen valueForKey:@"_head"] alpha] == 1 && [[screen valueForKey:@"_more"] alpha] == 1);
+    for (NSString *key in @[@"_head", @"_title", @"_artist", @"_add", @"_refuse", @"_more", @"_close", @"_clock",
+                            @"_scrubber", @"_chorus", @"_transport", @"_lyricsButton", @"_mixerButton", @"_route", @"_routeName", @"_queue"]) {
+        UIView *part = [screen valueForKey:key];
+        if (part.hidden || !part.alpha || [part isDescendantOfView:controls]) continue;
+        CGRect box = [part convertRect:part.bounds toView:view];
+        if ([part isKindOfClass:SGRChorusButton.class]) {
+            UIEdgeInsets reach = ((SGRChorusButton *)part).reach;
+            box = UIEdgeInsetsInsetRect(box, UIEdgeInsetsMake(-reach.top, -reach.left, -reach.bottom, -reach.right));
+        }
+        if (CGRectIntersectsRect(frame, box))
+            HARNESS_FAIL(@"mixer %@ overlaps %@ %@", NSStringFromCGRect(frame), key, NSStringFromCGRect(box));
+    }
+    for (UIView *action in [screen valueForKey:@"_actions"]) HARNESS_CHECK(!CGRectIntersectsRect(frame, action.frame));
+    CGPoint bottom = CGPointMake(CGRectGetMidX(frame), CGRectGetMaxY(frame) - 4);
+    HARNESS_CHECK([[view hitTest:bottom withEvent:nil] isDescendantOfView:host]);
+    [UIView performWithoutAnimation:^{ [button sendActionsForControlEvents:UIControlEventTouchUpInside]; }];
+    HARNESS_CHECK(!host.alpha && stage.alpha == lines && controls.alpha == player);
+}
+
 static void checkChorusTarget(SGRLandscapeLyricsController *screen) {
     SGTitleHarnessState(@"spotify:track:chorus", @"Chorus", @"Artist", NO);
     SGRChorusRead();
@@ -519,10 +554,8 @@ static void checkChorusTarget(SGRLandscapeLyricsController *screen) {
         HARNESS_CHECK([screen.view hitTest:lowerEdge withEvent:nil] == chorus);
         UIView *stage = [screen valueForKey:@"_stage"];
         HARNESS_CHECK(!CGRectIntersectsRect(stage.frame, CGRectUnion(target, bar.frame)));
-        [screen setMixerOpen:YES];
-        UIView *mixer = [screen valueForKey:@"_mixerHost"];
-        HARNESS_CHECK(!CGRectIntersectsRect(mixer.frame, CGRectUnion(target, bar.frame)));
-        [screen setMixerOpen:NO];
+        checkLandscapeMixer(screen);
+        HARNESS_CHECK(bar.alpha == 1 && chorus.alpha == 1 && [screen.view hitTest:lowerEdge withEvent:nil] == chorus);
     }
     bar.played.font = original;
     [bar setNeedsLayout];
@@ -735,15 +768,9 @@ static void checkLyricsLayouts(SGRLandscapeLyricsController *screen) {
             NSString *name = [NSString stringWithFormat:@"%@ %gx%g progress %d clock %d sing %d buttons %ld", layouts[l].name,
                               phones[p].width, phones[p].height, progress, clock, sing, (long)chosen];
             checkLyricsLayout(screen, name, phones[p].before, layouts[l].cinema, layouts[l].style == SGRLandscapeArtworkFill && !layouts[l].cinema);
+            if (sing && chosen == 2) checkLandscapeMixer(screen);
             checked++;
         }
-        // The mixer stands in for the lines.
-        [screen setMixerOpen:YES];
-        checkLyricsRow(screen);
-        UIView *stage = [screen valueForKey:@"_stage"], *host = [screen valueForKey:@"_mixerHost"];
-        HARNESS_CHECK(host.alpha == 1 && !stage.alpha && CGRectEqualToRect(host.frame, CGRectInset(stage.frame, SGRPlayerSideMargin, 0)));
-        [screen setMixerOpen:NO];
-        HARNESS_CHECK(!host.alpha && stage.alpha == 1);
     }
     [screen setValue:mixer forKey:@"_mixerButton"];
     mixer.hidden = NO;
@@ -792,6 +819,7 @@ static void checkLyricHit(UIWindowScene *scene) {
     HARNESS_CHECK(!progress.valid && !line.accessibilityLabel);
     [screen setMixerOpen:NO];
     HARNESS_CHECK([[screen valueForKey:@"_progress"] isValid]);
+    checkLandscapeMixer(screen);
     for (int pass = 0; pass < 2; pass++) {
         [view layoutIfNeeded];
         HARNESS_CHECK([line.accessibilityLabel isEqual:@"Verse"] && !bar.hidden);
@@ -1322,6 +1350,7 @@ void checkLandscapeLifecycle(UIWindowScene *scene) {
         HARNESS_CHECK(close && !close.hidden && close.alpha == 1);
         CGFloat top = screen.view.safeAreaInsets.top;
         HARNESS_CHECK(top >= 24 && CGRectGetMinY(close.frame) >= top && CGRectGetMinY(stage.frame) >= top);
+        checkLandscapeMixer(screen);
         hideRotationButton(NO);
         HARNESS_CHECK(CGRectGetMaxX(cover.frame) < CGRectGetMinX(stage.frame));
         HARNESS_CHECK(CGRectGetMaxY(cover.frame) <= CGRectGetMinY(bar.frame));

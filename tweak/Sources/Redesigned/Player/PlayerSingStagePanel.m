@@ -160,6 +160,8 @@
 
 @implementation SGRStemFaderStrip
 
+static const CGFloat kPillMinWidth = 18, kPillGap = 4;
+
 static UIButton *makeMiniPillButton(NSString *title, NSString *a11yLabel, id target, SEL action) {
     UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
     [b setTitle:title forState:UIControlStateNormal];
@@ -242,11 +244,10 @@ static UIButton *makeMiniPillButton(NSString *title, NSString *a11yLabel, id tar
     _titleLabel.frame = CGRectMake(0, faderTop + faderH + gap, w, titleH);
 
     CGFloat btnY = CGRectGetMaxY(_titleLabel.frame) + btnGapY;
-    CGFloat btnGap = 4;
-    CGFloat btnW = MAX(18, floor((w - btnGap) / 2));
-    CGFloat startX = floor((w - (2 * btnW + btnGap)) / 2);
+    CGFloat btnW = MAX(kPillMinWidth, floor((w - kPillGap) / 2));
+    CGFloat startX = floor((w - (2 * btnW + kPillGap)) / 2);
     _muteButton.frame = CGRectMake(startX, btnY, btnW, btnH);
-    _soloButton.frame = CGRectMake(startX + btnW + btnGap, btnY, btnW, btnH);
+    _soloButton.frame = CGRectMake(startX + btnW + kPillGap, btnY, btnW, btnH);
 }
 
 @end
@@ -981,12 +982,21 @@ static UIButton *makeResetButton(id target, SEL action) {
     CGFloat stripsH = MAX(compactMixer ? 96 : 120, availStripsH);
     NSMutableArray<SGRStemFaderStrip *> *visible = [NSMutableArray array];
     for (SGRStemFaderStrip *s in _strips) if (!s.hidden) [visible addObject:s];
+    CGFloat mixerContentW = w;
     if (visible.count) {
         CGFloat gap = visible.count <= 2 ? 20 : 6;
         CGFloat stripW = floor((innerW - gap * (visible.count - 1)) / visible.count);
+        if (_landscapeColumn) {
+            stripW = MAX(stripW, 2 * kPillMinWidth + kPillGap);
+            for (SGRStemFaderStrip *strip in visible) {
+                UILabel *label = strip.titleLabel;
+                stripW = MAX(stripW, ceil(label.intrinsicContentSize.width * label.minimumScaleFactor));
+            }
+        }
         if (visible.count == 2) stripW = MIN(stripW, 110);
         CGFloat totalW = stripW * visible.count + gap * (visible.count - 1);
-        CGFloat startX = pad + floor((innerW - totalW) / 2);
+        mixerContentW = MAX(w, totalW + 2 * pad);
+        CGFloat startX = floor((mixerContentW - totalW) / 2);
         for (NSUInteger i = 0; i < visible.count; i++) {
             visible[i].frame = CGRectMake(startX + i * (stripW + gap), stripsTop, stripW, stripsH);
         }
@@ -1000,8 +1010,8 @@ static UIButton *makeResetButton(id target, SEL action) {
         _voiceOnlyButton.frame = CGRectMake(12, 10 + bannerLblH + 4, bannerTextW, 26);
         mixerContentH = bannerY + bannerH + 4;
     }
-    _mixerContainer.frame = CGRectMake(0, 0, w, MAX(bodyH, mixerContentH));
-    _mixerScroll.contentSize = CGSizeMake(w, mixerContentH);
+    _mixerContainer.frame = CGRectMake(0, 0, mixerContentW, MAX(bodyH, mixerContentH));
+    _mixerScroll.contentSize = CGSizeMake(mixerContentW, mixerContentH);
 
     // Stage layout
     _stageScroll.frame = CGRectMake(0, bodyY, w, bodyH);

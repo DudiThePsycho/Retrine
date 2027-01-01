@@ -711,6 +711,24 @@ static double linear(double c) { return c <= 0.04045 ? c / 12.92 : pow((c + 0.05
                         // Switching back to Mixer tab balances to 0.
                         panel.selectedTab = 0;
                         HARNESS_CHECK(sg_stageShownCount == 0);
+                        if (choice.integerValue == SGSingModelSix && sz == 1) {
+                            panel.landscapeColumn = YES;
+                            panel.frame = CGRectMake(0, 0, 255, 120);
+                            [panel layoutIfNeeded];
+                            HARNESS_CHECK(strips.count == 6 && mixerScroll.contentSize.height > mixerScroll.bounds.size.height);
+                            for (UIView *strip in strips) {
+                                UILabel *name = [strip valueForKey:@"titleLabel"];
+                                HARNESS_CHECK(!strip.hidden && name.text.length && !name.hidden);
+                                HARNESS_CHECK(name.intrinsicContentSize.width * name.minimumScaleFactor <= name.bounds.size.width);
+                                for (NSString *key in @[@"muteButton", @"soloButton"]) {
+                                    UIButton *button = [strip valueForKey:key];
+                                    HARNESS_CHECK(CGRectContainsRect(strip.bounds, button.frame));
+                                    [mixerScroll scrollRectToVisible:[button convertRect:button.bounds toView:mixerScroll] animated:NO];
+                                    CGPoint center = [strip convertPoint:button.center toView:panel];
+                                    HARNESS_CHECK(button.enabled && [panel hitTest:center withEvent:nil] == button);
+                                }
+                            }
+                        }
                         [vc.view removeFromSuperview];
                         HARNESS_CHECK(sg_stageShownCount == 0);
                     }

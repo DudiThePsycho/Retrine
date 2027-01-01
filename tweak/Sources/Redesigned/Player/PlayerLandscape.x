@@ -75,6 +75,7 @@ static const CGFloat kArtworkShadePadding = 12;
 static const CGFloat kArtworkShadeOpacity = 0.62;
 static const CGFloat kButton = 44, kBarTouch = 52, kVolumeHeight = 32, kHeadGap = 46, kCloseDrag = 60;
 static const CGFloat kFooterGap = 4;
+static const CGFloat kMixerMinimumHeight = 120;
 static const CGFloat kPlaySize = 38, kSkipSize = 28, kJumpSize = 26, kModeSize = 18, kFootSize = 20, kMoreSize = 20, kActionSize = 18;
 static const NSTimeInterval kLandscapeRest = 4, kProgressTick = 0.5;
 static const double kJump = 15;   // seconds, an episode's two buttons
@@ -958,18 +959,31 @@ static UIButton *controlButton(NSString *symbol, CGFloat size, NSString *label, 
 }
 
 - (void)placeMixer {
-    if (!_mixerHost) return;
-    if (_sides.two) {
-        CGFloat foot = _sides.coverTop + _sides.cover + SGRSideFoot + kLyricsButtons;
-        CGFloat top = self.view.safeAreaInsets.top + 8;
-        _mixerHost.frame = CGRectMake(_sides.lines, top, _sides.linesWidth, MAX(120, foot - top - 8));
-    } else if ([self linesOverControls] && ![self noArtwork]) {
-        _mixerHost.frame = CGRectInset(_stage.frame, SGRPlayerSideMargin, 0);
+    if (!_mixerOpen) return;
+    BOOL yieldBar = NO;
+    if (_sides.two || ([self linesOverControls] && ![self noArtwork])) {
+        CGRect column = CGRectInset(_stage.frame, SGRPlayerSideMargin, 0);
+        if (_sides.two) {
+            CGRect safe = UIEdgeInsetsInsetRect(self.view.bounds, self.view.safeAreaInsets);
+            column = CGRectInset(CGRectIntersection(column, safe), 0, kCardGap);
+        }
+        _mixerHost.frame = column;
     } else {
         CGFloat left = [self columnLeft], column = [self columnRight] - left;
-        CGFloat mixerTop = MAX(CGRectGetMaxY(_artist.frame) + 10, self.view.safeAreaInsets.top + 8);
-        CGFloat mixerBottom = [self footerTop] - 8;
+        CGFloat mixerTop = MAX(CGRectGetMaxY(_head.frame), CGRectGetMaxY(_more.frame)) + kCardGap;
+        CGFloat mixerBottom = CGRectGetMinY(_mixerButton.frame) - kCardGap;
+        if ([self linesOverControls] && !_scrubber.hidden) {
+            CGFloat bar = CGRectGetMinY(_scrubber.frame);
+            if (!_chorus.hidden) bar = MIN(bar, CGRectGetMinY(_chorus.frame) - _chorus.reach.top);
+            yieldBar = bar - kCardGap - mixerTop < kMixerMinimumHeight;
+            if (!yieldBar) mixerBottom = bar - kCardGap;
+        }
         _mixerHost.frame = CGRectMake(left, mixerTop, column, MAX(0, mixerBottom - mixerTop));
+    }
+    CGFloat alpha = yieldBar ? 0 : 1;
+    if (_scrubber.alpha != alpha) {
+        _scrubber.alpha = _chorus.alpha = alpha;
+        [self runProgress];
     }
     _mixerPanel.frame = _mixerHost.bounds;
 }
@@ -1244,7 +1258,7 @@ static UIButton *controlButton(NSString *symbol, CGFloat size, NSString *label, 
 #pragma mark - progress
 
 - (BOOL)progressShown {
-    return !_closing && !_scrubber.hidden && (!_mixerOpen || _scrubber.superview != _controls);
+    return !_closing && !_scrubber.hidden && (!_mixerOpen || (_scrubber.superview != _controls && _scrubber.alpha > 0));
 }
 
 - (void)showProgress {
@@ -1524,6 +1538,7 @@ static UIButton *controlButton(NSString *symbol, CGFloat size, NSString *label, 
             _mixerHost.clipsToBounds = YES;
             _mixerHost.alpha = 0;
             _mixerPanel = [SGRPlayerSingStagePanelView new];
+            _mixerPanel.landscapeColumn = YES;
             [_mixerHost addSubview:_mixerPanel];
         }
         [self setAlone:NO];
@@ -1555,7 +1570,8 @@ static UIButton *controlButton(NSString *symbol, CGFloat size, NSString *label, 
 
 - (void)showButtons:(BOOL)shown {
     // Keeping the title (Player.h), the title and the artist stay over the lines.
-    NSMutableArray<UIView *> *fading = [@[_refuse, _add, _more, _footShade, _lyricsButton, _route, _routeName, _queue, _close, _scrubber, _chorus] mutableCopy];
+    NSMutableArray<UIView *> *fading = [@[_refuse, _add, _more, _footShade, _lyricsButton, _route, _routeName, _queue, _close] mutableCopy];
+    if (!_mixerOpen) [fading addObjectsFromArray:@[_scrubber, _chorus]];
     if (_mixerButton) [fading addObject:_mixerButton];
     [fading addObjectsFromArray:_actions];
     _controls.alpha = shown && !_mixerOpen && ![self linesOverControls] ? 1 : 0;

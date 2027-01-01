@@ -349,6 +349,12 @@ static void checkLayout(CGSize size, UIEdgeInsets insets, BOOL cinema, BOOL righ
             if (CGRectIntersectsRect(itemRect, [otherView convertRect:otherView.bounds toView:view])) HARNESS_FAIL(@"%@ overlaps %@", key, other);
         }
     }
+    if (bare) {
+        [field(@"add") setHidden:NO];
+        [view setNeedsLayout];
+        [view layoutIfNeeded];
+        checkLandscapeMixer(screen);
+    }
     screen = nil;
 }
 static void checkArtworkInk(UIView *view, UIView *item, size_t scale) {
@@ -429,6 +435,7 @@ static void checkInsetArtwork(void) {
         HARNESS_CHECK(CGRectGetMinX(frame) > 47 && CGRectGetMaxX(frame) < 797 &&
                       CGRectGetMinY(frame) > CGRectGetMaxY(close.frame) && CGRectGetMaxY(frame) < 369);
         HARNESS_CHECK(right.boolValue ? CGRectGetMinX(frame) > 422 : CGRectGetMaxX(frame) < 422);
+        checkLandscapeMixer(screen);
         HARNESS_CHECK(!close.layer.backgroundColor && !clock.layer.backgroundColor);
         HARNESS_CHECK(still.layer.cornerRadius > 0 && [still.layer.cornerCurve isEqual:kCACornerCurveContinuous] &&
                       cover.layer.shadowOpacity > 0 && cover.layer.shadowPath);
@@ -462,6 +469,16 @@ static void checkInsetArtwork(void) {
     prefs[SGRKeyPlayerCoverCD] = @NO;
     apply();
     HARNESS_CHECK(CGRectEqualToRect(cover.frame, full) && cover.layer.mask && !cover.framed && !cover.layer.shadowPath);
+    view.frame = CGRectMake(0, 0, 568, 320);
+    view.insets = UIEdgeInsetsZero;
+    prefs[SGRKeyLandscapeArtworkStyle] = @(SGRLandscapeArtworkNone);
+    prefs[SGRKeyLandscapeClock] = prefs[SGRKeyLandscapeProgress] = @YES;
+    for (NSNumber *missing in @[@NO, @YES]) {
+        SGTitleHarnessMissingLines = missing.boolValue;
+        apply();
+        checkLandscapeMixer(screen);
+        HARNESS_CHECK(!bar.hidden && bar.alpha == 1 && (bar.superview == view) == !missing.boolValue);
+    }
     screen = nil;
 }
 
