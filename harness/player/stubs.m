@@ -725,3 +725,4 @@ void MSHookMessageEx(Class _class, SEL message, IMP hook, IMP *old) {
 BOOL SGRSystemTabBarAvailable(void) { return NO; }
 void SGRUIKitTabBarMinimizeChanged(void) {}
 BOOL SGRUIKitTabBarOn(void) { return NO; }
+BOOL SGRSideways(UIView *view) { return NO; }

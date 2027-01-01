@@ -2229,7 +2229,9 @@ static void playerTransition(NSNotification *note) {
     [UIView performWithoutAnimation:^{
         if (ended && !open) updatePlayerSlot();
         if (!ended) [sg_stockBar layoutIfNeeded];
-        if (SGRTabBarMinimized() && ((open && !SGBelowiOS26() && !SGRSideways(sg_stockBar.window)) || CGRectIsNull(sg_visual.slotInWindow) ||
+        // Without the morph, Spotify closes onto its own unshifted bar snapshot.
+        BOOL nativeClose = open && SGRReduceMotion() && !SGBelowiOS26() && !SGRSideways(sg_stockBar.window);
+        if (SGRTabBarMinimized() && (nativeClose || CGRectIsNull(sg_visual.slotInWindow) ||
             !CGRectEqualToRect(sg_visual.slotInWindow, currentInlineSlot(NULL)))) {
             SGRSetTabBarMinimized(NO, NO);
         } else if (!open) {

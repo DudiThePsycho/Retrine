@@ -2442,13 +2442,26 @@ static void checkPlayerRestore(SGHarnessChrome *chrome) {
     transitionEvent(6, NO, NO);
     transitionEvent(6, NO, YES);
     HARNESS_CHECK(!SGRTabBarMinimized() && bar.items.count == full);
+    harnessMotion = allowMotion;
     SGRSetTabBarMinimized(YES, NO);
+    inlineCard = SGRNowPlayingCardFrameIn(window, NULL);
     transitionEvent(7, YES, NO);
+    transitionEvent(7, YES, YES);
+    HARNESS_CHECK(SGRTabBarMinimized() && bar.items.count == 1);
+    transitionEvent(8, NO, NO);
+    HARNESS_CHECK(SGRTabBarMinimized() && bar.items.count == 1);
+    transitionEvent(8, YES, YES);
+    HARNESS_CHECK(SGRTabBarMinimized() && bar.items.count == 1);
+    transitionEvent(9, NO, NO);
+    transitionEvent(9, NO, YES);
+    HARNESS_CHECK(SGRTabBarMinimized() && bar.items.count == 1 &&
+                  CGRectEqualToRect(inlineCard, SGRNowPlayingCardFrameIn(window, NULL)));
+    transitionEvent(10, YES, NO);
     UIView *strip = [[_TtGC7SwiftUI14_UIHostingViewV19Jam_AttachmentsImpl13JamHatElement_ alloc]
         initWithFrame:CGRectMake(0, 0, 250, 44)];
     UIView *glass = nil;
     [SGRNowPlayingCardSource(&glass) addSubview:strip];
-    transitionEvent(7, NO, YES);
+    transitionEvent(10, NO, YES);
     HARNESS_CHECK(!SGRTabBarMinimized() && bar.items.count == full);
     [strip removeFromSuperview];
     harnessMotion = useHostMotion;
@@ -2524,21 +2537,30 @@ static void checkHomeScroll(SGHarnessChrome *chrome) {
     drainOffsets();
     HARNESS_AWAIT(!hasSpring(chrome.tabs.bar.layer) && !hasSpring(chrome.npb.layer));
     feed.atRest = YES;
+    __auto_type previous = harnessMotion;
+    harnessMotion = allowMotion;
     transitionEvent(1, YES, NO);
     transitionEvent(1, YES, YES);
     transitionEvent(2, NO, NO);
     transitionEvent(2, NO, YES);
-    HARNESS_CHECK(!SGRTabBarMinimized());
+    harnessMotion = previous;
+    HARNESS_CHECK(SGRTabBarMinimized());
     // Home on a 13 Pro: dismissal refits the feed before the next touch.
     feed.contentSize = CGSizeMake(390, 6729.3);
     feed.contentOffset = CGPointMake(0, 6064.3);
     drainOffsets();
-    HARNESS_CHECK(!SGRTabBarMinimized());
-    HARNESS_AWAIT(!hasSpring(chrome.tabs.bar.layer) && !hasSpring(chrome.npb.layer));
+    HARNESS_CHECK(SGRTabBarMinimized() && !hasSpring(chrome.tabs.bar.layer) && !hasSpring(chrome.npb.layer));
+    feed.flinging = YES;
+    feed.contentOffset = CGPointMake(0, 6000);
+    drainOffsets();
+    HARNESS_CHECK(SGRTabBarMinimized() && !hasSpring(chrome.tabs.bar.layer));
+    feed.flinging = NO;
     feed.atRest = NO;
     feed.contentOffset = feed.contentOffset;
     drainOffsets();
-    HARNESS_CHECK(!SGRTabBarMinimized());
+    HARNESS_CHECK(SGRTabBarMinimized());
+    feed.contentOffset = CGPointMake(0, 5960);
+    HARNESS_AWAIT(!SGRTabBarMinimized() && !hasSpring(chrome.tabs.bar.layer) && !hasSpring(chrome.npb.layer));
     feed.flinging = YES;
     const struct { CGFloat y, height; } samples[] = {
         {5062.7, 6182.7}, {4519.3, 6205.3}, {4539, 6247}, {4427, 6247},
