@@ -306,6 +306,18 @@ static struct objc_method_description playerMethod(SEL selector) {
 - (void)forwardInvocation:(NSInvocation *)invocation {
     sg_playerCommands++;
     NSLog(@"[harness] player command %@", NSStringFromSelector(invocation.selector));
+    if (getenv("HARNESS_QUEUE_RETURN") && invocation.selector == @selector(skipToNextTrackWithOptions:track:)) {
+        __unsafe_unretained SPTPlayerTrack *picked;
+        [invocation getArgument:&picked atIndex:3];
+        NSArray *future = sg_state.future;
+        NSUInteger next = [future indexOfObjectIdenticalTo:picked] + 1;
+        sg_track = [SGURIString(picked.URI) componentsSeparatedByString:@":"].lastObject;
+        SPTPlayerState *state = [SPTPlayerState new];
+        [state setValue:picked forKey:@"track"];
+        [state setValue:@YES forKey:@"isPlaying"];
+        [state setValue:[future subarrayWithRange:NSMakeRange(next, future.count - next)] forKey:@"future"];
+        SGRHarnessReport(state);
+    }
     if (invocation.methodSignature.methodReturnLength == sizeof(id) && invocation.methodSignature.methodReturnType[0] == '@') {
         id none = nil;
         [invocation setReturnValue:&none];
