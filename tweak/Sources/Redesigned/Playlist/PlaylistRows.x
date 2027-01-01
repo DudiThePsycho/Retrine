@@ -9,6 +9,9 @@
 //
 // Spotify measures the text; only the space above and below the cover changes.
 //
+// Liked Songs rows come without a saved control for the Kit to paint over, so the Saved mark (Appearance) is drawn
+// here, where the glyph stands on the rows of the other playlists.
+//
 // The pills over the first row (own-playlist/01.txt:33) are a cell of the list: Add, Mix, Notes, Video,
 // Edit, Sort and Name & details. Unless switched off (SGRKeyPlaylistHideCuration), the row is closed up -- ListUXPlatform_LayoutKit.ListLayout gives every
 // item its height, so the cell can only close up where the layout asks it how tall it wants to be -- and
@@ -30,11 +33,16 @@
 #import "Playlist.h"
 #import "Redesigned/Album/Album.h"
 #import "Redesigned/Kit/SGRPlayingBarsView.h"
+#import "Redesigned/Kit/SGRRefinements.h"
 #import "Redesigned/Theme/SGRTheme.h"
+#import "Settings/SGSavedBadge.h"
+#import "Shared/LikedSongs/LikedMarks.h"
 
 // Under the text rather than the whole row, as the Music app draws it; the trailing end clears the page margin.
 static const CGFloat kHairline = 0.5, kHairlineGap = 12;
 static const CGFloat kArtSide = 48, kMixPadding = 8;
+// From the saved glyph to ⋯ on a row with Spotify's own control (9.2.10: 314..330, and ⋯ from 350).
+static const CGFloat kSavedMarkGap = 20;
 const CGFloat SGRPlaylistTrackHeight = kArtSide + 2 * SGRTrackArtPadding;
 
 @interface SGRMeasuredRow : NSObject
@@ -48,7 +56,7 @@ const CGFloat SGRPlaylistTrackHeight = kArtSide + 2 * SGRTrackArtPadding;
 @end
 static char kMeasuredKey;
 
-static char kRowKey, kPartsKey, kLineKey, kToolbarKey;
+static char kRowKey, kPartsKey, kLineKey, kToolbarKey, kSavedMarkKey;
 static char kHiddenRowViewsKey, kShiftedViewsKey, kLikedOrigSubKey, kLikedAppliedSubKey, kHiddenPillsCellKey;
 static NSHashTable<UICollectionView *> *sg_playlistLists;
 
@@ -101,6 +109,14 @@ static void restoreLikedSubtitle(UILabel *label) {
     }
     objc_setAssociatedObject(label, &kLikedOrigSubKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     objc_setAssociatedObject(label, &kLikedAppliedSubKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+static void showSavedMark(UIView *row, BOOL shown) {
+    UIImageView *mark = objc_getAssociatedObject(row, &kSavedMarkKey);
+    if (!mark || mark.hidden != shown) return;
+    mark.hidden = !shown;
+    // The stream count is fitted to what the row shows in the row's own pass (Shared/SongStats).
+    [row setNeedsLayout];
 }
 
 static void shiftViewHorizontally(UIView *cell, UIView *view, CGFloat dx) {
@@ -289,7 +305,7 @@ static UILabel *fitLabel(UIView *row, UIView *line) {
 
 @interface SGRPlaylistRowParts : NSObject
 @property(nonatomic, weak) UIView *row;
-@property(nonatomic, strong) UIView *cover, *art, *title, *subtitle, *menu, *explicitIcon, *age, *indicator;
+@property(nonatomic, strong) UIView *cover, *art, *title, *subtitle, *menu, *secondary, *explicitIcon, *age, *indicator;
 @property(nonatomic, strong) UILabel *main, *detail;
 @property(nonatomic, strong) NSMutableArray<UIView *> *avatars, *checks;
 @property(nonatomic, strong) NSMutableArray<UIImageView *> *images;
@@ -318,6 +334,7 @@ static UILabel *fitLabel(UIView *row, UIView *line) {
         if (!self->_cover && [key isEqual:@"Encore.ImageView"]) self->_cover = view;
         if (!self->_title && [key isEqual:@"Track.Row.Content.Title"]) self->_title = view;
         if (!self->_subtitle && [key isEqual:@"Track.Row.Content.Subtitle"]) self->_subtitle = view;
+        if (!self->_secondary && [key isEqual:@"TrackRowElement.Trailing.SecondaryAction"]) self->_secondary = view;
         if ([key hasPrefix:@"Components.UI.ContextMenuButton"]) {
             if (!self->_menu) self->_menu = view;
             return;
@@ -336,6 +353,7 @@ static UILabel *fitLabel(UIView *row, UIView *line) {
         }
         NSString *lower = key.lowercaseString;
         if ([key isEqual:@"Components.UI.AddToButton"] || [key isEqual:@"Components.UI.AddedToButton"] ||
+            [key isEqual:@"Components.UI.CurationButton"] || [key isEqual:@"Components.UI.CurateUndoButton"] ||
             [lower containsString:@"addedtolibrary"] || [lower containsString:@"savedcheck"]) [self->_checks addObject:view];
         if ([key isEqual:@"Components.UI.AddToButton"]) return;
         if (SGClassNamed(view.class, @"FacepileView") || SGClassNamed(view.class, @"AvatarView") ||
@@ -364,6 +382,7 @@ static SGRPlaylistRowParts *rowParts(UIView *cell) {
     SGRPlaylistRowParts *parts = objc_getAssociatedObject(cell, &kPartsKey);
     if ([parts matchesRow:row]) return parts;
     if (parts) restoreLikedSubtitle(parts.detail);
+    if (parts.row && parts.row != row) showSavedMark(parts.row, NO);
     if (row || parts) {
         parts = row ? [[SGRPlaylistRowParts alloc] initWithRow:row] : nil;
         objc_setAssociatedObject(cell, &kPartsKey, parts, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -409,6 +428,52 @@ static void roundThumb(UIView *view, CGFloat radius) {
     view.clipsToBounds = YES;
 }
 
+static BOOL isTrackRow(UIView *cell, SGRPlaylistRowParts *parts) {
+    return [cell.accessibilityIdentifier isEqual:@"Playlist.ItemCell"] && [parts.row.accessibilityIdentifier isEqual:@"Encore.ListRow"];
+}
+
+// Not for the songs liked by one artist: that table lists albums after the songs.
+static BOOL wantsSavedMark(UIView *cell, SGRPlaylistRowParts *parts, BOOL liked) {
+    if (!liked || SGRSavedMarkChosen() == SGRSavedMarkSpotify || SGHidden(SGRKeyLikedHideChecks) || !isTrackRow(cell, parts)) return NO;
+    UICollectionView *list = (UICollectionView *)cell.superview;
+    // No URI for the songs Spotify recommends among the liked ones.
+    return [list isKindOfClass:UICollectionView.class] && SGListRowURI(list, cell, NULL) != nil;
+}
+
+static BOOL showsSpotifySaved(SGRPlaylistRowParts *parts) {
+    for (UIView *check in parts.checks) if (SGRVisibleThroughRow(check, parts.row)) return YES;
+    return NO;
+}
+
+static CGFloat leadingEdge(UIView *view, UIView *row, BOOL rtl) {
+    CGRect frame = [view convertRect:view.bounds toView:row];
+    return rtl ? row.bounds.size.width - CGRectGetMaxX(frame) : CGRectGetMinX(frame);
+}
+
+// Answers the mark's leading edge.
+static CGFloat placeSavedMark(SGRPlaylistRowParts *parts, BOOL rtl) {
+    UIView *row = parts.row, *menu = parts.menu, *secondary = parts.secondary;
+    UIImageView *mark = objc_getAssociatedObject(row, &kSavedMarkKey);
+    if (!mark) {
+        mark = SGSavedBadge();
+        mark.contentMode = UIViewContentModeCenter;
+        mark.tintColor = SGRAccent();
+        mark.accessibilityIdentifier = SGRPlainCheckIdentifier;
+        mark.hidden = YES;
+        objc_setAssociatedObject(row, &kSavedMarkKey, mark, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        [row addSubview:mark];
+    }
+    CGFloat edge = leadingEdge(menu, row, rtl);
+    // A hidden song's button stands in the place the saved control has on other playlists.
+    if (secondary && SGRVisibleThroughRow(secondary, row)) edge = MIN(edge, leadingEdge(secondary, row, rtl));
+    CGFloat side = SGStatusBadgeSize, start = edge - kSavedMarkGap - side;
+    CGFloat middle = CGRectGetMidY([menu convertRect:menu.bounds toView:row]);
+    CGRect frame = CGRectMake(rtl ? row.bounds.size.width - start - side : start, middle - side / 2, side, side);
+    if (!CGRectEqualToRect(mark.frame, frame)) mark.frame = frame;
+    showSavedMark(row, YES);
+    return start;
+}
+
 // YES when the cell holds a track row.
 static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
     restoreRowCustomizations(cell);
@@ -423,6 +488,9 @@ static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
 
     BOOL liked = SGRPlaylistPageIsLiked(cell);
     BOOL hideCovers = liked ? SGHidden(SGRKeyLikedHideRowCovers) : SGHidden(SGRKeyPlaylistHideRowCovers);
+    BOOL marked = wantsSavedMark(cell, parts, liked);
+    // Spotify places ⋯ and sizes the text after this pass, which would leave the mark nowhere and undo the fit.
+    if (marked) [row layoutIfNeeded];
 
     // From the leading edge: right to left the artwork is on the right and the text ends at its left edge.
     BOOL rtl = row.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
@@ -477,11 +545,11 @@ static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
     }
     UIView *menu = parts.menu;
     if (menu) SGRRowPlaceMore(row, title);
+    BOOL menuShown = menu && SGRVisibleThroughRow(menu, row);
     CGFloat end = row.bounds.size.width - SGRSideMargin;
-    if (menu && SGRVisibleThroughRow(menu, row)) {
-        CGRect frame = [menu convertRect:menu.bounds toView:row];
-        end = (rtl ? row.bounds.size.width - CGRectGetMaxX(frame) : CGRectGetMinX(frame)) - SGRGrid;
-    }
+    if (menuShown) end = leadingEdge(menu, row, rtl) - SGRGrid;
+    if (marked && menuShown && !showsSpotifySaved(parts)) end = placeSavedMark(parts, rtl) - SGRGrid;
+    else showSavedMark(row, NO);
     if (!art) leading = SGRSideMargin;
     UILabel *main = CGAffineTransformIsIdentity(parts.main.transform) ? parts.main : nil;
     UILabel *detail = CGAffineTransformIsIdentity(parts.detail.transform) ? parts.detail : nil;
@@ -501,6 +569,7 @@ static void forgetRowParts(UIView *cell) {
     SGRPlaylistRowParts *parts = objc_getAssociatedObject(cell, &kPartsKey);
     if (SGCurrentVisualMode() && parts.art) SGRModeRemoveReflection(parts.art);
     restoreLikedSubtitle(parts.detail);
+    if (parts.row) showSavedMark(parts.row, NO);
     objc_setAssociatedObject(cell, &kPartsKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     objc_setAssociatedObject(cell, &kRowKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
@@ -607,8 +676,7 @@ static void paintPlaceholder(UICollectionViewCell *cell) {
     if (!playlist) { SGRFieldForgetTrack(cell); SGRForgetBarsRow(cell, SGRBarsPlaylist); return; }
     if ([cell.superview isKindOfClass:UICollectionView.class]) [sg_playlistLists addObject:(UICollectionView *)cell.superview];
     SGRPlaylistRowParts *parts = rowParts(cell);
-    BOOL track = [cell.accessibilityIdentifier isEqual:@"Playlist.ItemCell"] && [parts.row.accessibilityIdentifier isEqual:@"Encore.ListRow"];
-    updateBars(cell, track ? parts : nil);
+    updateBars(cell, isTrackRow(cell, parts) ? parts : nil);
     SGRClearCellPaint(cell);
     // A track row is not the curation row, so only the other cells are searched for its toolbar.
     if (!applyRow(cell, parts)) {

@@ -22,11 +22,11 @@ if [ "$platform" = catalyst ] || [ "$platform" = chips ]; then
             "$SRC/Redesigned/Kit/SGRPass.m" "$SRC/Redesigned/Kit/SGRChips.m"
     else
         "${THEOS:-$HOME/theos}/bin/logos.pl" -c generator=internal "$SRC/Redesigned/Kit/SGRLabelRoom.x" > "$OUT/gen/SGRLabelRoom.m"
-        set -- "$@" -DSGR_PLAYLIST_DETAIL "$HERE/creator-check.m" "$HERE/rows-check.m" "$OUT/gen/SGRLabelRoom.m"
+        set -- "$@" -DSGR_PLAYLIST_DETAIL "$HERE/creator-check.m" "$HERE/rows-check.m" "$OUT/gen/SGRLabelRoom.m" "$SRC/App/Appearance/SavedBadge.m"
     fi
 else
     SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
-    set -- -target "$(uname -m)-apple-ios17.0-simulator" "$OUT/gen/PlaylistHeader.m" "$SRC"/Redesigned/Kit/SGRActionRow.m "$SRC"/Core/SGUIMode.m "$HERE/rows-check.m"
+    set -- -target "$(uname -m)-apple-ios17.0-simulator" "$OUT/gen/PlaylistHeader.m" "$SRC"/Redesigned/Kit/SGRActionRow.m "$SRC"/Core/SGUIMode.m "$HERE/rows-check.m" "$SRC/App/Appearance/SavedBadge.m"
 fi
 set -- "$@" -fobjc-arc -g -O0 \
     -I"$SRC" -I"$SRC/Redesigned/Playlist" -I"$SRC/Redesigned/Kit" -I"$OUT" -isysroot "$SDK" -Wno-deprecated-declarations \
@@ -103,9 +103,9 @@ PLIST
 if [ "$platform" = catalyst ]; then
     codesign -f -s - "$APP"
     CFFIXED_USER_HOME="$OUT" sh "$HERE/../launch-catalyst.sh" "$APP" '\[harness\] PASS rows' \
-        --args -spotifyglass.redesign.glass.interactive YES
+        --args -spotifyglass.redesign.savedMark 4 -spotifyglass.redesign.glass.interactive YES
     CFFIXED_USER_HOME="$OUT" sh "$HERE/../launch-catalyst.sh" "$APP" '\[harness\] PASS rows' \
-        --args -harness.below26 YES -spotifyglass.redesign.untested YES -spotifyglass.redesign.legacyglass YES -spotifyglass.redesign.glass.interactive YES
+        --args -spotifyglass.redesign.savedMark 4 -harness.below26 YES -spotifyglass.redesign.untested YES -spotifyglass.redesign.legacyglass YES -spotifyglass.redesign.glass.interactive YES
     exit
 fi
 TYPE=$(xcrun simctl list devicetypes | sed -n 's/.*(\(com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro\))$/\1/p' | head -1)
@@ -114,6 +114,6 @@ UDID=$(python3 "$HERE/../sim-pool.py" create "PlaylistRows-$$" "$TYPE" "$RUNTIME
 trap 'python3 "$HERE/../sim-pool.py" release "$UDID"' EXIT
 # PlaylistHeader can cache the launch mode before any initializer in rows-check.m.
 xcrun simctl install "$UDID" "$APP"
-xcrun simctl launch --console-pty "$UDID" app.retrine.harness.playlistrows -spotifyglass.redesign YES > "$OUT/run.log" 2>&1 || { cat "$OUT/run.log"; exit 1; }
+xcrun simctl launch --console-pty "$UDID" app.retrine.harness.playlistrows -spotifyglass.redesign YES -spotifyglass.redesign.savedMark 4 > "$OUT/run.log" 2>&1 || { cat "$OUT/run.log"; exit 1; }
 cat "$OUT/run.log"
 grep -q "PASS rows" "$OUT/run.log" || { echo "FAILED: playlist rows"; exit 1; }

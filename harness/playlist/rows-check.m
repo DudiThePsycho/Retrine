@@ -284,6 +284,125 @@ static void checkPlaceholder(UIWindow *window) {
     HARNESS_CHECK(CGRectEqualToRect(next.layer.sublayers.lastObject.frame, CGRectMake(16, 63.5, 370, 0.5)));
 }
 
+@interface FreeTierPlaylistLikedRowsController : UIViewController
+@property(nonatomic, copy) NSString *formatListType;
+@end
+@implementation FreeTierPlaylistLikedRowsController
+- (id)headerController { return self; }
+- (id)defaultHeaderViewModel { return self; }
+@end
+
+extern NSString *playlistRowURI;
+
+static UIImageView *savedMarkIn(UIView *row) {
+    UIImageView *found = nil;
+    for (UIView *view in row.subviews) {
+        if (![view isKindOfClass:UIImageView.class]) continue;
+        HARNESS_CHECK(!found);
+        found = (UIImageView *)view;
+    }
+    return found;
+}
+
+// The row of a 390 wide phone (9.2.10): with Spotify's own saved control the glyph is at 314..330, before ⋯ at 350.
+static void checkLikedMark(UIWindow *window, BOOL rtl) {
+    CGRect (^at)(CGFloat, CGFloat, CGFloat, CGFloat) = ^(CGFloat x, CGFloat y, CGFloat w, CGFloat h) {
+        return CGRectMake(rtl ? 390 - x - w : x, y, w, h);
+    };
+    UIView *(^add)(UIView *, UIView *, NSString *, CGRect) = ^(UIView *host, UIView *view, NSString *identifier, CGRect frame) {
+        view.frame = frame;
+        view.accessibilityIdentifier = identifier;
+        view.semanticContentAttribute = host.semanticContentAttribute;
+        [host addSubview:view];
+        return view;
+    };
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    FreeTierPlaylistLikedRowsController *page = [FreeTierPlaylistLikedRowsController new];
+    page.formatListType = @"liked-songs";
+    page.view.frame = CGRectMake(0, 0, 390, 704);
+    [window addSubview:page.view];
+    UICollectionView *list = [[UICollectionView alloc] initWithFrame:page.view.bounds
+                                               collectionViewLayout:[UICollectionViewFlowLayout new]];
+    [page.view addSubview:list];
+    [list layoutIfNeeded];
+    PlaylistElementCell *cell = [[PlaylistElementCell alloc] initWithFrame:CGRectMake(0, 0, 390, 56)];
+    cell.fixtureIdentifier = @"track";
+    cell.accessibilityIdentifier = @"Playlist.ItemCell";
+    [list addSubview:cell];
+    UIView *row = [UIView new];
+    row.semanticContentAttribute = rtl ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+    row.frame = cell.bounds;
+    row.accessibilityIdentifier = @"Encore.ListRow";
+    [cell.contentView addSubview:row];
+    add(row, [UIView new], @"Encore.ImageView", at(16, 4, 48, 48));
+    UILabel *title = (id)add(row, [UILabel new], @"Track.Row.Content.Title", at(76, 10, 254, 20));
+    UILabel *artist = (id)add(row, [UILabel new], @"Track.Row.Content.Subtitle", at(76, 30, 254, 16));
+    title.text = artist.text = @"A name too long for the room between the artwork and the saved mark";
+    add(row, [UIView new], @"Components.UI.ContextMenuButton", at(350, 4, 32, 48));
+    UIView *control = add(row, [UIView new], @"Components.UI.CurationButton", at(306, 12, 32, 32));
+    control.hidden = YES;
+    playlistRowURI = @"spotify:track:5673WA8EEUSPx1ir26lhGW";
+
+    __block UIImageView *star = nil;
+    void (^expectMark)(BOOL) = ^(BOOL shown) {
+        [cell setNeedsLayout];
+        [cell layoutIfNeeded];
+        HARNESS_CHECK(!cell.layer.needsLayout);
+        UIImageView *mark = savedMarkIn(row);
+        HARNESS_CHECK((mark && !mark.hidden) == shown);
+        CGFloat width = shown ? 230 : 254;
+        HARNESS_CHECK(CGRectEqualToRect(title.frame, at(76, 10, width, 20)));
+        HARNESS_CHECK(CGRectEqualToRect(artist.frame, at(76, 30, width, 16)));
+        if (!shown) return;
+        HARNESS_CHECK(!star || star == mark);
+        star = mark;
+        HARNESS_CHECK(CGRectEqualToRect(mark.frame, at(314, 20, 16, 16)));
+        HARNESS_CHECK([mark.image.description containsString:@"star.fill"] && [mark.tintColor isEqual:SGRAccent()]);
+        HARNESS_CHECK(!mark.userInteractionEnabled && !mark.isAccessibilityElement);
+    };
+    NSDictionary *arguments = [defaults volatileDomainForName:NSArgumentDomain];
+    void (^choose)(SGRSavedMark) = ^(SGRSavedMark mark) {
+        NSMutableDictionary *domain = [arguments mutableCopy];
+        domain[SGRKeySavedMark] = @(mark);
+        [defaults setVolatileDomain:domain forName:NSArgumentDomain];
+        SGPrefsChanged();
+    };
+    choose(SGRSavedMarkSpotify);
+    expectMark(NO);
+    HARNESS_CHECK(!savedMarkIn(row));
+    choose(SGRSavedMarkStar);
+    expectMark(YES);
+    expectMark(YES);
+
+    [defaults setBool:YES forKey:SGRKeyLikedHideChecks];
+    expectMark(NO);
+    [defaults removeObjectForKey:SGRKeyLikedHideChecks];
+    expectMark(YES);
+
+    cell.accessibilityIdentifier = @"Playlist.NonTrack";
+    expectMark(NO);
+    cell.accessibilityIdentifier = @"Playlist.ItemCell";
+    NSString *track = playlistRowURI;
+    playlistRowURI = nil;
+    expectMark(NO);
+    playlistRowURI = track;
+    page.formatListType = @"playlist";
+    expectMark(NO);
+    page.formatListType = @"liked-songs";
+    control.hidden = NO;
+    expectMark(NO);
+    control.hidden = YES;
+    expectMark(YES);
+
+    [cell prepareForReuse];
+    HARNESS_CHECK(star.hidden);
+    expectMark(YES);
+    [defaults setVolatileDomain:arguments forName:NSArgumentDomain];
+    SGPrefsChanged();
+    playlistRowURI = nil;
+    [page.view removeFromSuperview];
+}
+
 @interface MarkerProbe : UIView
 @property(nonatomic) NSUInteger reads;
 @end
@@ -370,7 +489,10 @@ static void expect(NSString *what, CGRect line, CGFloat from, CGFloat to) {
 @interface RowsScene : UIResponder <UIWindowSceneDelegate> @end
 @implementation RowsScene
 - (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options {
-    checkPlaceholder([[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene]);
+    UIWindow *window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+    checkPlaceholder(window);
+    checkLikedMark(window, NO);
+    checkLikedMark(window, YES);
     puts("[harness] PASS rows");
     exit(0);
 }

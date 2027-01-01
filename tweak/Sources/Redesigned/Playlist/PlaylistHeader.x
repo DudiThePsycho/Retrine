@@ -1318,7 +1318,11 @@ static void showPlaylist(SGRPlaylistHeaderInfo *info, UIView *block, UIView *roo
     info.playlistCard = !artistPage && !liked;
     BOOL local = SGRPlaylistModelIsLocalFiles(model);
     UIView *page = SGRPlaylistPageOf(root);
+    BOOL wasLiked = page && [objc_getAssociatedObject(page, &kPageLikedFlagKey) boolValue];
     if (page) objc_setAssociatedObject(page, &kPageLikedFlagKey, @(liked), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    // The first rows can lay out before the page's model says "liked-songs".
+    if (page && wasLiked != liked)
+        [SGRFindByIdentifier(page, SGRPlaylistListIdentifier, NULL).subviews makeObjectsPerformSelector:@selector(setNeedsLayout)];
     UIView *more = SGRFindByIdentifier(block, @"Components.UI.ContextMenuButton*", &kMoreKey);
     NSString *uri = artistPage || liked || local ? nil : playlistURI(page, root, model, more);
 
