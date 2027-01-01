@@ -304,6 +304,26 @@ static UIImageView *savedMarkIn(UIView *row) {
     return found;
 }
 
+@interface SPTEncoreLabel : UIView @end
+#ifndef SGR_PLAYLIST_DETAIL
+@implementation SPTEncoreLabel
+- (void)layoutSubviews { [super layoutSubviews]; }
+@end
+#endif
+
+// Encore_TextKit's label (9.2.10) pins its UILabel's four edges, so each of its own passes puts the line back at full width.
+static UILabel *encoreLine(UIView *wrapper, CGFloat pointSize) {
+    UILabel *line = [UILabel new];
+    line.font = [UIFont systemFontOfSize:pointSize];
+    line.lineBreakMode = NSLineBreakByClipping;
+    line.translatesAutoresizingMaskIntoConstraints = NO;
+    [wrapper addSubview:line];
+    [NSLayoutConstraint activateConstraints:@[
+        [line.topAnchor constraintEqualToAnchor:wrapper.topAnchor], [line.leadingAnchor constraintEqualToAnchor:wrapper.leadingAnchor],
+        [line.bottomAnchor constraintEqualToAnchor:wrapper.bottomAnchor], [line.trailingAnchor constraintEqualToAnchor:wrapper.trailingAnchor]]];
+    return line;
+}
+
 // The row of a 390 wide phone (9.2.10): with Spotify's own saved control the glyph is at 314..330, before ⋯ at 350.
 static void checkLikedMark(UIWindow *window, BOOL rtl) {
     CGRect (^at)(CGFloat, CGFloat, CGFloat, CGFloat) = ^(CGFloat x, CGFloat y, CGFloat w, CGFloat h) {
@@ -335,14 +355,32 @@ static void checkLikedMark(UIWindow *window, BOOL rtl) {
     row.accessibilityIdentifier = @"Encore.ListRow";
     [cell.contentView addSubview:row];
     add(row, [UIView new], @"Encore.ImageView", at(16, 4, 48, 48));
-    UILabel *title = (id)add(row, [UILabel new], @"Track.Row.Content.Title", at(76, 10, 254, 20));
-    UILabel *artist = (id)add(row, [UILabel new], @"Track.Row.Content.Subtitle", at(76, 30, 254, 16));
+    UIView *heading = add(row, [SPTEncoreLabel new], @"Track.Row.Content.Title", at(76, 10, 250, 20));
+    UIView *credit = add(row, [SPTEncoreLabel new], @"Track.Row.Content.Subtitle", at(76, 30, 250, 16));
+    UILabel *title = encoreLine(heading, 16), *artist = encoreLine(credit, 13);
     title.text = artist.text = @"A name too long for the room between the artwork and the saved mark";
     add(row, [UIView new], @"Components.UI.ContextMenuButton", at(350, 4, 32, 48));
     UIView *control = add(row, [UIView new], @"Components.UI.CurationButton", at(306, 12, 32, 32));
     control.hidden = YES;
     playlistRowURI = @"spotify:track:5673WA8EEUSPx1ir26lhGW";
 
+    void (^expectLines)(NSString *, CGFloat) = ^(NSString *pass, CGFloat width) {
+        HARNESS_CHECK(!heading.layer.needsLayout && !credit.layer.needsLayout);
+        for (UILabel *line in @[title, artist]) {
+            CGRect box = [line convertRect:line.bounds toView:row], full = [line.superview frame];
+            CGRect expected = at(76, full.origin.y, width, full.size.height);
+            if (!CGRectEqualToRect(box, expected))
+                HARNESS_FAIL(@"%@, %@: the line is at %@, expected %@", rtl ? @"right to left" : @"left to right", pass,
+                             NSStringFromCGRect(box), NSStringFromCGRect(expected));
+        }
+    };
+    void (^expectSettled)(CGFloat) = ^(CGFloat width) {
+        expectLines(@"after the cell's pass", width);
+        [heading setNeedsLayout];
+        [credit setNeedsLayout];
+        [window layoutIfNeeded];
+        expectLines(@"after Encore's own pass", width);
+    };
     __block UIImageView *star = nil;
     void (^expectMark)(BOOL) = ^(BOOL shown) {
         [cell setNeedsLayout];
@@ -350,9 +388,7 @@ static void checkLikedMark(UIWindow *window, BOOL rtl) {
         HARNESS_CHECK(!cell.layer.needsLayout);
         UIImageView *mark = savedMarkIn(row);
         HARNESS_CHECK((mark && !mark.hidden) == shown);
-        CGFloat width = shown ? 230 : 254;
-        HARNESS_CHECK(CGRectEqualToRect(title.frame, at(76, 10, width, 20)));
-        HARNESS_CHECK(CGRectEqualToRect(artist.frame, at(76, 30, width, 16)));
+        expectSettled(shown ? 230 : 250);
         if (!shown) return;
         HARNESS_CHECK(!star || star == mark);
         star = mark;
@@ -373,6 +409,16 @@ static void checkLikedMark(UIWindow *window, BOOL rtl) {
     choose(SGRSavedMarkStar);
     expectMark(YES);
     expectMark(YES);
+
+    // Element sizes a song's text without a pass of the cell.
+    heading.frame = at(76, 10, 90, 20);
+    credit.frame = at(76, 30, 90, 16);
+    [window layoutIfNeeded];
+    expectLines(@"short text", 90);
+    heading.frame = at(76, 10, 250, 20);
+    credit.frame = at(76, 30, 250, 16);
+    [window layoutIfNeeded];
+    expectLines(@"long text again", 230);
 
     [defaults setBool:YES forKey:SGRKeyLikedHideChecks];
     expectMark(NO);

@@ -59,6 +59,8 @@ static char kMeasuredKey;
 static char kRowKey, kPartsKey, kLineKey, kToolbarKey, kSavedMarkKey;
 static char kHiddenRowViewsKey, kShiftedViewsKey, kLikedOrigSubKey, kLikedAppliedSubKey, kHiddenPillsCellKey;
 static NSHashTable<UICollectionView *> *sg_playlistLists;
+// Encore's label around each text line of a row with the saved mark, and the row's cell.
+static NSMapTable<UIView *, UIView *> *sg_markedLines;
 
 static NSUInteger playlistRowPrefsMask(void) {
     return (SGHidden(SGRKeyPlaylistHideRowCovers) ? 1u : 0u) |
@@ -307,6 +309,9 @@ static UILabel *fitLabel(UIView *row, UIView *line) {
 @property(nonatomic, weak) UIView *row;
 @property(nonatomic, strong) UIView *cover, *art, *title, *subtitle, *menu, *secondary, *explicitIcon, *age, *indicator;
 @property(nonatomic, strong) UILabel *main, *detail;
+// Where the row's last pass lets the text run, from the leading edge, and whether Encore's own passes keep to it.
+@property(nonatomic) CGFloat textLeading, textEnd;
+@property(nonatomic) BOOL holdsText;
 @property(nonatomic, strong) NSMutableArray<UIView *> *avatars, *checks;
 @property(nonatomic, strong) NSMutableArray<UIImageView *> *images;
 - (instancetype)initWithRow:(UIView *)row;
@@ -391,16 +396,19 @@ static SGRPlaylistRowParts *rowParts(UIView *cell) {
     return parts;
 }
 
-static void fitLine(UIView *cell, const void *key, UIView *row, UILabel *label, CGFloat leading, CGFloat end,
-                    BOOL rtl, UIView *const __strong *marks, NSUInteger count) {
-    if (label.numberOfLines == 1 && label.lineBreakMode != NSLineBreakByTruncatingTail)
-        label.lineBreakMode = NSLineBreakByTruncatingTail;
-    if (key == &kSubtitleFit && ![label.textColor isEqual:SGRPageSecondary()]) label.textColor = SGRPageSecondary();
+static void fitLine(UIView *cell, SGRPlaylistRowParts *parts, UILabel *label) {
+    if (!CGAffineTransformIsIdentity(label.transform)) return;
+    const void *key = label == parts.main ? &kTitleFit : &kSubtitleFit;
+    objc_setAssociatedObject(cell, key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    UIView *row = parts.row;
+    BOOL rtl = row.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    CGFloat leading = parts.textLeading, end = parts.textEnd;
+    UIView *marks[] = {parts.explicitIcon, parts.age, parts.indicator};
     CGRect box = [label convertRect:label.bounds toView:row];
     CGFloat width = row.bounds.size.width;
     CGFloat start = rtl ? width - CGRectGetMaxX(box) : CGRectGetMinX(box);
     CGFloat stop = start + box.size.width;
-    for (NSUInteger i = 0; i < count; i++) {
+    for (NSUInteger i = 0; i < sizeof(marks) / sizeof(*marks); i++) {
         UIView *mark = marks[i];
         if (!mark || !SGRVisibleThroughRow(mark, row)) continue;
         CGRect badge = [mark convertRect:mark.bounds toView:row];
@@ -476,6 +484,7 @@ static CGFloat placeSavedMark(SGRPlaylistRowParts *parts, BOOL rtl) {
 
 // YES when the cell holds a track row.
 static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
+    parts.holdsText = NO;
     restoreRowCustomizations(cell);
     restoreFit(cell, &kTitleFit);
     restoreFit(cell, &kSubtitleFit);
@@ -548,18 +557,28 @@ static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
     BOOL menuShown = menu && SGRVisibleThroughRow(menu, row);
     CGFloat end = row.bounds.size.width - SGRSideMargin;
     if (menuShown) end = leadingEdge(menu, row, rtl) - SGRGrid;
-    if (marked && menuShown && !showsSpotifySaved(parts)) end = placeSavedMark(parts, rtl) - SGRGrid;
+    BOOL holds = marked && menuShown && !showsSpotifySaved(parts);
+    if (holds) end = placeSavedMark(parts, rtl) - SGRGrid;
     else showSavedMark(row, NO);
     if (!art) leading = SGRSideMargin;
     UILabel *main = CGAffineTransformIsIdentity(parts.main.transform) ? parts.main : nil;
     UILabel *detail = CGAffineTransformIsIdentity(parts.detail.transform) ? parts.detail : nil;
     applyLikedRowSubtitle(cell, row, detail, liked);
-    if (main || detail) {
-        UIView *marks[] = {parts.explicitIcon, parts.age, parts.indicator};
-        NSUInteger count = sizeof(marks) / sizeof(*marks);
-        if (main) fitLine(cell, &kTitleFit, row, main, leading, end, rtl, marks, count);
-        if (detail) fitLine(cell, &kSubtitleFit, row, detail, leading, end, rtl, marks, count);
+    if (detail && ![detail.textColor isEqual:SGRPageSecondary()]) detail.textColor = SGRPageSecondary();
+    parts.textLeading = leading;
+    parts.textEnd = end;
+    UILabel *labels[] = {main, detail};
+    for (NSUInteger i = 0; i < sizeof(labels) / sizeof(*labels); i++) {
+        UILabel *label = labels[i];
+        if (!label) continue;
+        if (label.numberOfLines == 1 && label.lineBreakMode != NSLineBreakByTruncatingTail)
+            label.lineBreakMode = NSLineBreakByTruncatingTail;
+        fitLine(cell, parts, label);
+        if (!holds) continue;
+        if (!sg_markedLines) sg_markedLines = [NSMapTable weakToWeakObjectsMapTable];
+        [sg_markedLines setObject:cell forKey:label.superview];
     }
+    parts.holdsText = holds;
 
     if (!SGRFocus()) applyHairline(cell, row, leading, rtl);
     return YES;
@@ -756,6 +775,20 @@ static void paintPlaceholder(UICollectionViewCell *cell) {
     [SGRExtraCovers() forget:(UIView *)self];
     SGRForgetBarsRow((UIView *)self, SGRBarsPlaylist);
     %orig;
+}
+%end
+
+// Encore pins a line's label to the four edges of this view, so each pass of it, and narrowing the label asks for one,
+// puts the label back at full width.
+%hook SPTEncoreLabel
+- (void)layoutSubviews {
+    %orig;
+    UIView *line = (UIView *)self, *cell = [sg_markedLines objectForKey:line];
+    if (!cell) return;
+    SGRPlaylistRowParts *parts = objc_getAssociatedObject(cell, &kPartsKey);
+    if (!parts.holdsText) return;
+    if (parts.main.superview == line) fitLine(cell, parts, parts.main);
+    else if (parts.detail.superview == line) fitLine(cell, parts, parts.detail);
 }
 %end
 
@@ -1017,5 +1050,5 @@ static void installChipRow(void) {
     }
     installChipRow();
     %init;
-    SGRequireClasses(@[@"_TtC35ListUXPlatform_FreeTierPlaylistImpl25ElementCollectionViewCell", @"SPTEncoreSwipeableTableViewCell"]);
+    SGRequireClasses(@[@"_TtC35ListUXPlatform_FreeTierPlaylistImpl25ElementCollectionViewCell", @"SPTEncoreSwipeableTableViewCell", @"SPTEncoreLabel"]);
 }
