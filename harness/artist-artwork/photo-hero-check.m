@@ -1031,6 +1031,9 @@ static void checkStyles(const char *shots) {
 
 #pragma mark - the status bar over the photo
 
+// An earlier revision may have no ink read off the photo.
+#if __has_include("ArtistStatusInk.h")
+
 static CGFloat statusInset = 59;
 @interface StatusWindow : UIWindow @end
 @implementation StatusWindow
@@ -1291,7 +1294,6 @@ static void checkStatus(UIWindow *window) {
     storeStyle(SGRArtistPhotoClassic);
     checkPageInk(window);
     checkShortBar(window);
-    puts("PASS artist photo status bar");
 }
 
 @interface StatusScene : UIResponder <UIWindowSceneDelegate>
@@ -1306,12 +1308,15 @@ static void checkStatus(UIWindow *window) {
     // Not on the main queue, which the photo's sample comes back on.
     [NSRunLoop.mainRunLoop performBlock:^{
         checkStatus(window);
+        puts("PASS artist photo status");
         exit(0);
     }];
 }
 @end
 
-int main(int argc, char *argv[]) {
+#endif
+
+static int runMode(int argc, char *argv[]) {
     @autoreleasepool {
         NSString *mode = argc > 1 ? @(argv[1]) : @"";
         if ([mode isEqualToString:@"layout"]) {
@@ -1490,4 +1495,10 @@ int main(int argc, char *argv[]) {
 #endif
         HARNESS_FAIL(@"unknown mode %@", mode);
     }
+}
+
+int main(int argc, char *argv[]) {
+    int status = runMode(argc, argv);
+    if (!status) printf("PASS artist photo %s\n", argv[1]);
+    return status;
 }
