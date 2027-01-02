@@ -1193,6 +1193,9 @@
 "settings.appearance.saved_mark.spotify" = "Spotify 的";
 "settings.appearance.saved_mark.subtitle" = "在已保存歌曲上显示 Spotify 的带圈勾号，或用强调色显示勾号、圆点或心形";
 "settings.appearance.saved_mark.title" = "已保存标记";
+"settings.appearance.saved_mark.position" = "星标位置";
+"settings.appearance.saved_mark.trailing" = "行尾";
+"settings.appearance.saved_mark.leading" = "行首";
 "settings.appearance.scroll_veil.subtitle" = "滚动时，专辑、歌单和艺人图片会模糊变暗并融入页面颜色，标题则被顶部栏遮住";
 "settings.appearance.scroll_veil.title" = "滚动时模糊封面";
 "settings.appearance.scrolled_title.subtitle" = "在歌单、专辑、艺人和个人资料页，于“返回”和“更多”之间显示小标题";

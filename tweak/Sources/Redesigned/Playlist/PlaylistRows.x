@@ -33,7 +33,7 @@
 #import "Playlist.h"
 #import "Redesigned/Album/Album.h"
 #import "Redesigned/Kit/SGRPlayingBarsView.h"
-#import "Redesigned/Kit/SGRRefinements.h"
+#import "Redesigned/Kit/SGRLeadingStar.h"
 #import "Redesigned/Theme/SGRTheme.h"
 #import "Settings/SGSavedBadge.h"
 #import "Shared/LikedSongs/LikedMarks.h"
@@ -56,7 +56,7 @@ const CGFloat SGRPlaylistTrackHeight = kArtSide + 2 * SGRTrackArtPadding;
 @end
 static char kMeasuredKey;
 
-static char kRowKey, kPartsKey, kLineKey, kToolbarKey, kSavedMarkKey;
+static char kRowKey, kPartsKey, kLineKey, kToolbarKey, kSavedMarkKey, kLeadingStar;
 static char kHiddenRowViewsKey, kShiftedViewsKey, kLikedOrigSubKey, kLikedAppliedSubKey, kHiddenPillsCellKey;
 static NSHashTable<UICollectionView *> *sg_playlistLists;
 // Encore's label around each text line of a row with the saved mark, and the row's cell.
@@ -307,7 +307,7 @@ static UILabel *fitLabel(UIView *row, UIView *line) {
 
 @interface SGRPlaylistRowParts : NSObject
 @property(nonatomic, weak) UIView *row;
-@property(nonatomic, strong) UIView *cover, *art, *title, *subtitle, *menu, *secondary, *explicitIcon, *age, *indicator;
+@property(nonatomic, strong) UIView *cover, *art, *title, *subtitle, *menu, *secondary, *explicitIcon, *age, *indicator, *rank;
 @property(nonatomic, strong) UILabel *main, *detail;
 // Where the row's last pass lets the text run, from the leading edge, and whether Encore's own passes keep to it.
 @property(nonatomic) CGFloat textLeading, textEnd;
@@ -337,6 +337,7 @@ static UILabel *fitLabel(UIView *row, UIView *line) {
         NSString *key = view.accessibilityIdentifier;
         if (!self->_art && SGClassEndsWith(view.class, @"ImageViewHolder")) self->_art = view;
         if (!self->_cover && [key isEqual:@"Encore.ImageView"]) self->_cover = view;
+        if (!self->_rank && [key isEqual:@"TrackRowElement.Leading"]) self->_rank = view;
         if (!self->_title && [key isEqual:@"Track.Row.Content.Title"]) self->_title = view;
         if (!self->_subtitle && [key isEqual:@"Track.Row.Content.Subtitle"]) self->_subtitle = view;
         if (!self->_secondary && [key isEqual:@"TrackRowElement.Trailing.SecondaryAction"]) self->_secondary = view;
@@ -492,14 +493,20 @@ static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
     UIView *row = parts.row;
     // The Music app's highlight under the finger (SGRPress.h), on the rows only: not the pills or a heading.
     SGRPressRow(cell, row != nil);
-    if (!row) return NO;
+    if (!row) {
+        SGRForgetLeadingStar(cell, &kLeadingStar);
+        return NO;
+    }
     clearSurface(row);
 
     BOOL liked = SGRPlaylistPageIsLiked(cell);
     BOOL hideCovers = liked ? SGHidden(SGRKeyLikedHideRowCovers) : SGHidden(SGRKeyPlaylistHideRowCovers);
     BOOL marked = wantsSavedMark(cell, parts, liked);
     // Spotify places ⋯ and sizes the text after this pass, which would leave the mark nowhere and undo the fit.
-    if (marked) [row layoutIfNeeded];
+    BOOL leadingStar = SGRLeadingStarOn() && (liked ? marked : isTrackRow(cell, parts));
+    if (marked || (leadingStar && parts.rank)) [row layoutIfNeeded];
+    if (leadingStar && !SGRLeadingStarFits(row, parts.rank)) leadingStar = NO;
+    SGRSetLeadingStar(cell, &kLeadingStar, leadingStar ? row : nil, liked);
 
     // From the leading edge: right to left the artwork is on the right and the text ends at its left edge.
     BOOL rtl = row.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
@@ -557,7 +564,7 @@ static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
     BOOL menuShown = menu && SGRVisibleThroughRow(menu, row);
     CGFloat end = row.bounds.size.width - SGRSideMargin;
     if (menuShown) end = leadingEdge(menu, row, rtl) - SGRGrid;
-    BOOL holds = marked && menuShown && !showsSpotifySaved(parts);
+    BOOL holds = !leadingStar && marked && menuShown && !showsSpotifySaved(parts);
     if (holds) end = placeSavedMark(parts, rtl) - SGRGrid;
     else showSavedMark(row, NO);
     if (!art) leading = SGRSideMargin;
@@ -585,6 +592,7 @@ static BOOL applyRow(UIView *cell, SGRPlaylistRowParts *parts) {
 }
 
 static void forgetRowParts(UIView *cell) {
+    SGRForgetLeadingStar(cell, &kLeadingStar);
     SGRPlaylistRowParts *parts = objc_getAssociatedObject(cell, &kPartsKey);
     if (SGCurrentVisualMode() && parts.art) SGRModeRemoveReflection(parts.art);
     restoreLikedSubtitle(parts.detail);
@@ -684,6 +692,7 @@ static void paintPlaceholder(UICollectionViewCell *cell) {
     %orig;
     UICollectionViewCell *cell = (UICollectionViewCell *)self;
     BOOL playlist = SGRPlaylistHeaderOf(cell) != nil;
+    if (!playlist) SGRForgetLeadingStar(cell, &kLeadingStar);
     if (playlist && [cell.reuseIdentifier isEqual:@"SPTFreeTierPlaylistPlaceholderCellIdentifier"]) {
         updateBars(cell, nil);
         SGRClearCellPaint(cell);

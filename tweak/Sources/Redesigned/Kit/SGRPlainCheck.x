@@ -20,6 +20,7 @@
 #import "SGRKit.h"
 #import "SGRAddChoice.h"
 #import "SGRAddSymbol.h"
+#import "SGRLeadingStar.h"
 #import "Redesigned/Theme/SGRTheme.h"
 #import "Shared/AppBackground/SGBackgroundContrast.h"
 
@@ -36,6 +37,19 @@ SGRSavedMark SGRSavedMarkChosen(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{ mark = SGRSavedMarkFrom(SGInt(SGRKeySavedMark, -1), SGHidden(SGRKeyPlainCheck)); });
     return mark;
+}
+
+SGRSavedMarkPosition SGRSavedMarkPositionChosen(void) {
+    static SGRSavedMarkPosition position;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        position = SGRSavedMarkPositionFrom(SGInt(SGRKeySavedMarkPosition, SGRSavedMarkPositionTrailing));
+    });
+    return position;
+}
+
+BOOL SGRLeadingStarOn(void) {
+    return SGRSavedMarkChosen() == SGRSavedMarkStar && SGRSavedMarkPositionChosen() == SGRSavedMarkPositionLeading;
 }
 
 BOOL SGRPlainCheckOn(void) {
@@ -309,6 +323,7 @@ static void giveBack(UIButton *button, UIView *animation) {
 
 static void showState(UIButton *button) {
     NSString *identifier = button.accessibilityIdentifier;
+    if (SGRLeadingStarOn() && (SGRSavedControl(button) || SGRLeadingStarSuppresses(button))) SGRSavedControlChanged(button);
     BOOL undo = [identifier isEqualToString:@"Components.UI.CurateUndoButton"];
     if (!undo && ![identifier hasPrefix:@"Components.UI.AddToButton"]) return;
     if (undo && (SGRSavedMarkChosen() == SGRSavedMarkSpotify || !button.imageView.image)) return;
@@ -437,6 +452,7 @@ static char kCheckboxObservation;
 @property (nonatomic) BOOL suppressing;
 @property (nonatomic) BOOL inSavedIn;
 @property (nonatomic, weak) UIControl *checkbox;
+@property (nonatomic, weak) UIControl *curation;
 @property (nonatomic, weak) UIView *iconView;
 @end
 @implementation SGRCurationIconState
@@ -480,15 +496,35 @@ static UIControl *curationButtonFor(UIView *iconView, BOOL *checkbox) {
     return nil;
 }
 
+static void *curationToken(UIView *view) {
+    return *(void **)((char *)(__bridge void *)view + iconOffset);
+}
+
+BOOL SGRCanMoveSavedControl(UIView *button) {
+    if (inSavedInSheet(button) || inPlayer(button)) return NO;
+    if (![button.accessibilityIdentifier isEqual:@"Components.UI.CurationButton"]) return YES;
+    if (!checkAltFill) return NO;
+    return SGFirstView(button, ^BOOL(UIView *view) {
+        if (![view isKindOfClass:iconViewClass] || curationToken(view) != checkAltFill) return NO;
+        BOOL checkbox = NO;
+        return curationButtonFor(view, &checkbox) == button;
+    }) != nil;
+}
+
 static id curationContents(UIView *view, id nativeContents, BOOL fromSetter) {
     SGRCurationIconState *state = objc_getAssociatedObject(view, &kCurationState);
     if (!fromSetter && state.suppressing) nativeContents = state.savedContents;
     BOOL checkbox = NO;
     UIControl *button = curationButtonFor(view, &checkbox);
     // First Save switches between sibling icons; neither UIControl.selected nor the icon token describes the checkbox.
-    void *icon = button && !checkbox ? *(void **)((char *)(__bridge void *)view + iconOffset) : NULL;
+    void *icon = button && !checkbox ? curationToken(view) : NULL;
     BOOL saved = checkbox ? [button.accessibilityIdentifier isEqual:@"Encore.CheckBoxButton.Selected"] : icon == checkAltFill;
     BOOL savedIn = checkbox || (icon && inSavedInSheet(button));
+    if (state.curation && state.curation != button) {
+        SGRSavedControlChanged(state.curation);
+        state.curation = nil;
+    }
+    if (button && !savedIn && SGRLeadingStarOn()) SGRSavedControlChanged(button);
     BOOL active = savedIn || (SGRSavedMarkChosen() != SGRSavedMarkSpotify && (saved || SGRPlainCheckOn()));
     if (!checkbox && state.checkbox) {
         state.checkbox = nil;
@@ -513,6 +549,7 @@ static id curationContents(UIView *view, id nativeContents, BOOL fromSetter) {
         objc_setAssociatedObject(view, &kCurationState, state, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     state.savedContents = nativeContents;
+    if (!savedIn && SGRLeadingStarOn()) state.curation = button;
     if (checkbox && state.checkbox != button) {
         state.checkbox = button;
         state.iconView = view;
@@ -600,6 +637,7 @@ void SGRPlainCheckRefreshCurationIcon(UIView *view) {
     if (!SGRedesignedUI()) return;
     SGRPlayerAddStyle style = SGRPlayerAddStyleChosen();
     sPlainCheckHooksActive = SGRSavedMarkChosen() != SGRSavedMarkSpotify || style == SGRPlayerAddStyleStar || style == SGRPlayerAddStyleHeart;
+    SGRSavedMarkPositionChosen();
     %init;
     iconViewClass = objc_getClass("SPTEncoreIconView");
     if (!iconViewClass) return;

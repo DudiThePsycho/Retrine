@@ -1193,6 +1193,9 @@
 "settings.appearance.saved_mark.spotify" = "Как в Spotify";
 "settings.appearance.saved_mark.subtitle" = "Показывать галочку Spotify в круге у сохранённых песен или галочку, точку либо сердце в цвете акцента";
 "settings.appearance.saved_mark.title" = "Метка сохранения";
+"settings.appearance.saved_mark.position" = "Положение звезды";
+"settings.appearance.saved_mark.trailing" = "В конце строки";
+"settings.appearance.saved_mark.leading" = "В начале строки";
 "settings.appearance.scroll_veil.subtitle" = "Фото альбомов, плейлистов и исполнителей размываются и переходят в цвет страницы при прокрутке, а заголовок скрывается под верхней панелью";
 "settings.appearance.scroll_veil.title" = "Размытие обложек при прокрутке";
 "settings.appearance.scrolled_title.subtitle" = "Показывать компактный заголовок между «Назад» и «Ещё» в плейлистах, альбомах, у исполнителей и в профилях";

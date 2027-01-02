@@ -13,6 +13,7 @@
 #import "../harness-wait.h"
 #define SGR_TRACK_LINKS_RESTYLE 1
 #import "track-only.h"
+extern BOOL fixtureLeadingStar;
 
 static NSString *const firstURI = @"spotify:track:0000000000000000000001";
 @interface SGAlbumQueuePage : NSObject @end
@@ -652,6 +653,23 @@ static void check(UIView *page) {
                       fabs(CGRectGetMidX(frame) - 318) < .001 && fabs(CGRectGetMidY(frame) - 32) < .001);
     };
     checkDisk(disk);
+    fixtureLeadingStar = YES;
+    CGRect countWithDownload = count.frame;
+    UIView *stack = child(row, UIView.class, CGRectMake(286, 8, 48, 48), @"Encore.StackView");
+    UIButton *undo = child(stack, UIButton.class, stack.bounds, @"Components.UI.CurateUndoButton");
+    stack.hidden = YES;
+    layout(cell);
+    HARNESS_CHECK(!SGFirstView(row, ^BOOL(UIView *v) { return [v.accessibilityIdentifier isEqual:SGRPlainCheckIdentifier]; }));
+    stack.hidden = NO;
+    checkDisk(disk);
+    UIView *star = SGFirstView(row, ^BOOL(UIView *v) { return [v.accessibilityIdentifier isEqual:SGRPlainCheckIdentifier]; });
+    HARNESS_CHECK(star.superview == row && CGRectEqualToRect(star.frame, CGRectMake(3, 27, 10, 10)));
+    HARNESS_CHECK(!undo.hidden && !undo.userInteractionEnabled && CGRectEqualToRect(count.frame, countWithDownload));
+    stack.hidden = YES;
+    HARNESS_CHECK(!star.superview && undo.userInteractionEnabled);
+    [stack removeFromSuperview];
+    layout(cell);
+    fixtureLeadingStar = NO;
     disk.hidden = YES;
     [cell layoutIfNeeded];
     HARNESS_CHECK(disk.contentMode == UIViewContentModeScaleToFill);
@@ -1004,7 +1022,25 @@ static void check(UIView *page) {
         setNeutral(YES);
         layout(cell);
         HARNESS_CHECK(bandIn(cell));
+        fixtureLeadingStar = YES;
+        UIView *saved = child(row, UIButton.class, CGRectMake(rtl ? 56 : 256, 8, 48, 48), @"Components.UI.AddedToButton");
+        layout(cell);
+        UIView *playingStar = SGFirstView(row, ^BOOL(UIView *v) { return [v.accessibilityIdentifier isEqual:SGRPlainCheckIdentifier]; });
+        HARNESS_CHECK(playingStar.superview == row && bandIn(cell) && !dotIn(row));
+        HARNESS_CHECK(playingStar.center.x == (rtl ? 352 : 8));
+        saved.hidden = YES;
+        [cell layoutIfNeeded];
+        HARNESS_CHECK(!playingStar.superview && bandIn(cell) && (dotIn(row) != nil) == numbers);
+        saved.hidden = NO;
+        [cell layoutIfNeeded];
+        HARNESS_CHECK(playingStar.superview == row && !dotIn(row));
         [cell prepareForReuse];
+        HARNESS_CHECK(!playingStar.superview && saved.userInteractionEnabled);
+        saved.hidden = YES;
+        saved.hidden = NO;
+        HARNESS_CHECK(!playingStar.superview);
+        [saved removeFromSuperview];
+        fixtureLeadingStar = NO;
         plain();
         NSParagraphStyle *original = [title.attributedText attribute:NSParagraphStyleAttributeName atIndex:0 effectiveRange:NULL];
         HARNESS_CHECK(original.firstLineHeadIndent == 16 && original.headIndent == 0 && CGRectEqualToRect(title.frame, box.bounds));

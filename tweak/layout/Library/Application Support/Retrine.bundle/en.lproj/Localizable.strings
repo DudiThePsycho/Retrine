@@ -1184,12 +1184,15 @@
 "settings.appearance.round_artist_play.title" = "Round artist Play";
 "settings.appearance.saved_mark.dot" = "Dot";
 "settings.appearance.saved_mark.heart" = "Heart";
+"settings.appearance.saved_mark.leading" = "Leading";
 "settings.appearance.saved_mark.plain_checkmark" = "Plain checkmark";
 "settings.appearance.saved_mark.plain_plus" = "Plain checkmark also removes the circle around the plus.";
+"settings.appearance.saved_mark.position" = "Star position";
 "settings.appearance.saved_mark.spotify" = "Spotify's";
 "settings.appearance.saved_mark.star" = "Star";
 "settings.appearance.saved_mark.subtitle" = "Show Spotify's circled tick on saved songs, or a checkmark, dot, or heart in the accent color";
 "settings.appearance.saved_mark.title" = "Saved mark";
+"settings.appearance.saved_mark.trailing" = "Trailing";
 "settings.appearance.scroll_veil.subtitle" = "Album, playlist and artist pictures blur and dim into the page's color as you scroll, and the title is cut off under the top bar";
 "settings.appearance.scroll_veil.title" = "Blur covers on scroll";
 "settings.appearance.scrolled_title.subtitle" = "Show the small title between Back and More on playlists, albums, artists and profiles";

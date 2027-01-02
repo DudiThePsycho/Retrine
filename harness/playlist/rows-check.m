@@ -293,6 +293,7 @@ static void checkPlaceholder(UIWindow *window) {
 @end
 
 extern NSString *playlistRowURI;
+extern BOOL fixtureLeadingStar;
 
 static UIImageView *savedMarkIn(UIView *row) {
     UIImageView *found = nil;
@@ -352,6 +353,7 @@ static void checkLikedMark(UIWindow *window, BOOL rtl) {
     UIView *row = [UIView new];
     row.semanticContentAttribute = rtl ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
     row.frame = cell.bounds;
+    row.traitOverrides.displayScale = 3;
     row.accessibilityIdentifier = @"Encore.ListRow";
     [cell.contentView addSubview:row];
     add(row, [UIView new], @"Encore.ImageView", at(16, 4, 48, 48));
@@ -407,6 +409,57 @@ static void checkLikedMark(UIWindow *window, BOOL rtl) {
     expectMark(NO);
     HARNESS_CHECK(!savedMarkIn(row));
     choose(SGRSavedMarkStar);
+    fixtureLeadingStar = YES;
+    void (^leading)(BOOL) = ^(BOOL shown) {
+        UIImageView *mark = savedMarkIn(row);
+        HARNESS_CHECK((mark != nil) == shown);
+        if (!shown) return;
+        HARNESS_CHECK(!mark.hidden && CGRectEqualToRect(mark.frame, at(3, 23, 10, 10)));
+        HARNESS_CHECK([mark.image.description containsString:@"star.fill"] && [mark.tintColor isEqual:SGRAccent()]);
+        HARNESS_CHECK([mark.accessibilityIdentifier isEqual:SGRPlainCheckIdentifier] && !mark.userInteractionEnabled && !mark.isAccessibilityElement);
+    };
+    void (^layoutLeading)(BOOL) = ^(BOOL shown) {
+        [cell setNeedsLayout];
+        [cell layoutIfNeeded];
+        leading(shown);
+        expectSettled(250);
+    };
+    layoutLeading(YES);
+    [defaults setBool:YES forKey:SGRKeyLikedHideChecks];
+    layoutLeading(NO);
+    [defaults removeObjectForKey:SGRKeyLikedHideChecks];
+    NSString *likedURI = playlistRowURI;
+    playlistRowURI = nil;
+    layoutLeading(NO);
+    playlistRowURI = likedURI;
+    page.formatListType = @"playlist";
+    UIView *wrapper = add(row, [UIView new], nil, at(306, 12, 32, 32));
+    UIButton *undo = (id)add(wrapper, [UIButton new], @"Components.UI.CurateUndoButton", wrapper.bounds);
+    wrapper.hidden = YES;
+    layoutLeading(NO);
+    wrapper.hidden = NO;
+    leading(YES);
+    HARNESS_CHECK(!undo.hidden && !undo.userInteractionEnabled);
+    wrapper.alpha = 0;
+    leading(NO);
+    wrapper.alpha = 1;
+    leading(YES);
+    UIView *rank = add(row, [UIView new], @"TrackRowElement.Leading", at(16, 4, 12, 48));
+    add(rank, [UILabel new], @"Encore.Label", CGRectMake(rtl ? -4 : -8, 16, 24, 16));
+    layoutLeading(NO);
+    HARNESS_CHECK(undo.userInteractionEnabled && !undo.layer.mask);
+    rank.hidden = YES;
+    layoutLeading(YES);
+    [cell prepareForReuse];
+    leading(NO);
+    HARNESS_CHECK(undo.userInteractionEnabled);
+    wrapper.hidden = YES;
+    wrapper.hidden = NO;
+    leading(NO);
+    [rank removeFromSuperview];
+    [wrapper removeFromSuperview];
+    fixtureLeadingStar = NO;
+    page.formatListType = @"liked-songs";
     expectMark(YES);
     expectMark(YES);
 

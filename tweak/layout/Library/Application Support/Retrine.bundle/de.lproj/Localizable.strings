@@ -1184,6 +1184,9 @@
 "settings.appearance.saved_mark.star" = "Stern";
 "settings.appearance.saved_mark.subtitle" = "Zeigt Spotifys eingekreistes Häkchen bei gespeicherten Songs oder ein Häkchen, einen Punkt oder ein Herz in der Akzentfarbe";
 "settings.appearance.saved_mark.title" = "Gespeichert-Symbol";
+"settings.appearance.saved_mark.position" = "Sternposition";
+"settings.appearance.saved_mark.trailing" = "Am Ende";
+"settings.appearance.saved_mark.leading" = "Am Anfang";
 "settings.appearance.scroll_veil.subtitle" = "Album-, Playlist- und Künstlerbilder verschwimmen beim Scrollen in die Seitenfarbe, und der Titel wird unter der oberen Leiste abgeschnitten";
 "settings.appearance.scroll_veil.title" = "Cover beim Scrollen weichzeichnen";
 "settings.appearance.scrolled_title.subtitle" = "Zeigt den kleinen Titel zwischen Zurück und Mehr auf Playlists, Alben, Künstlern und Profilen";

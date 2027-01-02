@@ -1096,6 +1096,9 @@
 "settings.appearance.saved_mark.spotify" = "Di Spotify";
 "settings.appearance.saved_mark.subtitle" = "Mostra la spunta cerchiata di Spotify sui brani salvati, oppure una spunta, un punto o un cuore nel colore principale";
 "settings.appearance.saved_mark.title" = "Simbolo salvato";
+"settings.appearance.saved_mark.position" = "Posizione della stella";
+"settings.appearance.saved_mark.trailing" = "Alla fine";
+"settings.appearance.saved_mark.leading" = "All’inizio";
 "settings.appearance.scroll_veil.subtitle" = "Le immagini di album, playlist e artisti si sfumano nel colore della pagina mentre scorri e il titolo viene tagliato sotto la barra superiore";
 "settings.appearance.scroll_veil.title" = "Sfoca copertine allo scorrimento";
 "settings.appearance.scrolled_title.subtitle" = "Mostra il titolo piccolo tra Indietro e Altro su playlist, album, artisti e profili";

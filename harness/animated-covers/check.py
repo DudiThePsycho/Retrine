@@ -112,6 +112,7 @@ def build(out, host=False):
         src / "Redesigned/Player/PlayerQueue.m", src / "Shared/Player/SGQueueEdit.m", src / "Shared/Player/SGQueueHistory.m",
         src / "Shared/AdBlock/Protobuf.m", src / "Shared/SpotifyMetadata/SGShowCover.m",
         kit / "SGRMotionPolicy.m", kit / "SGRPlayingBarsView.m", out / "election.o",
+        kit / "SGRLeadingStar.m", root / "harness/shared/leading-star.m",
         kit / "SGRRestyle.m", out / "hero.o", src / "Core/SGLog.m", src / "Core/SGViewTree.m",
         src / "Settings/SGMarquee.m",
         src / "Shared/AnimatedArtwork/SGMotionTicket.m",

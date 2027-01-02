@@ -1002,6 +1002,9 @@
 "settings.appearance.saved_mark.spotify" = "Od Spotify";
 "settings.appearance.saved_mark.subtitle" = "U uložených skladeb zobrazí fajfku v kroužku od Spotify, nebo fajfku, tečku či srdce v barvě zvýraznění";
 "settings.appearance.saved_mark.title" = "Značka uložení";
+"settings.appearance.saved_mark.position" = "Poloha hvězdičky";
+"settings.appearance.saved_mark.trailing" = "Na konci";
+"settings.appearance.saved_mark.leading" = "Na začátku";
 "settings.appearance.scroll_veil.subtitle" = "Obrázky alb, playlistů a interpretů se při posouvání rozostří a ztmavnou do barvy stránky a název zmizí pod horní lištou";
 "settings.appearance.scroll_veil.title" = "Rozostřit cover arty při posouvání";
 "settings.appearance.scrolled_title.subtitle" = "Zobrazí malý název mezi tlačítky Zpět a Více u playlistů, alb, interpretů a profilů";

@@ -1193,6 +1193,9 @@
 "settings.appearance.saved_mark.spotify" = "De Spotify";
 "settings.appearance.saved_mark.subtitle" = "Muestra la marca circular de Spotify en canciones guardadas, o una marca, punto o corazón del color de énfasis";
 "settings.appearance.saved_mark.title" = "Marca de guardado";
+"settings.appearance.saved_mark.position" = "Posición de la estrella";
+"settings.appearance.saved_mark.trailing" = "Al final";
+"settings.appearance.saved_mark.leading" = "Al principio";
 "settings.appearance.scroll_veil.subtitle" = "Las portadas de álbumes, playlists y artistas se desenfocan y funden con el color de la página al desplazarte, y el título se recorta bajo la barra superior";
 "settings.appearance.scroll_veil.title" = "Desenfocar portadas al desplazar";
 "settings.appearance.scrolled_title.subtitle" = "Muestra el título pequeño entre Atrás y Más en playlists, álbumes, artistas y perfiles";

@@ -16,6 +16,7 @@ xcrun clang -target "$(uname -m)-apple-ios17.0-macabi" -fobjc-arc -g -O0 -isysro
     "$HERE/../catalyst-start.c" "$OUT/AlbumRows.m" "$HERE/ordinal-check.m" "$HERE/../shared/bars-player.m" \
     "$SRC/Core/SGLog.m" "$SRC/Core/SGPrefs.m" "$SRC/Core/SGViewTree.m" "$SRC/Core/SGLocalize.m" \
     "$SRC/Redesigned/Kit/SGRPlayingBarsView.m" "$SRC/Redesigned/Kit/SGRRestyle.m" \
+    "$SRC/Redesigned/Kit/SGRLeadingStar.m" "$HERE/../shared/leading-star.m" \
     "$SRC/Redesigned/Album/AlbumCredits.m" "$SRC/Redesigned/Album/AlbumSpotifyCounts.m" \
     "$SRC/Redesigned/Album/AlbumPlaysPlace.m" "$SRC/Redesigned/Album/AlbumPlaysText.m" \
     "$SRC/Shared/AdBlock/Protobuf.m" "$SRC/Shared/SpotifyMetadata/SGSpotifyCounts.m" \

@@ -999,6 +999,9 @@
 "settings.appearance.saved_mark.spotify" = "Spotify";
 "settings.appearance.saved_mark.subtitle" = "Показувати галочку в колі Spotify на збережених піснях або галочку, крапку чи серце в акцентному кольорі";
 "settings.appearance.saved_mark.title" = "Позначка збереженого";
+"settings.appearance.saved_mark.position" = "Розташування зірки";
+"settings.appearance.saved_mark.trailing" = "У кінці рядка";
+"settings.appearance.saved_mark.leading" = "На початку рядка";
 "settings.appearance.scroll_veil.subtitle" = "Зображення альбомів, плейлистів і виконавців розмиваються й темнішають у колір сторінки під час прокручування, а назва обрізається під верхньою панеллю";
 "settings.appearance.scroll_veil.title" = "Розмивати обкладинки під час прокручування";
 "settings.appearance.scrolled_title.subtitle" = "Показувати малу назву між «Назад» і «Ще» у плейлистах, альбомах, виконавців і профілях";

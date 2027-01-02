@@ -1149,6 +1149,9 @@
 "settings.appearance.saved_mark.spotify" = "Spotify 기본";
 "settings.appearance.saved_mark.subtitle" = "저장된 노래에 Spotify의 원 안 체크표시 또는 강조 색상의 체크표시, 점, 하트를 표시합니다";
 "settings.appearance.saved_mark.title" = "저장 표시";
+"settings.appearance.saved_mark.position" = "별 위치";
+"settings.appearance.saved_mark.trailing" = "행 끝";
+"settings.appearance.saved_mark.leading" = "행 앞";
 "settings.appearance.play_page_color.subtitle" = "켜면 재생 버튼에 페이지 색상을, 끄면 강조 색상을 사용합니다. 시각 모드에서는 플레이리스트와 앨범에 모드별 재생 버튼 색상을 사용합니다.";
 "settings.appearance.play_page_color.title" = "페이지 색상의 재생 버튼";
 "settings.appearance.playing_bars.subtitle" = "대기열, 플레이리스트, 아티스트 페이지와 앨범에서 현재 곡을 움직이는 막대로 표시합니다";

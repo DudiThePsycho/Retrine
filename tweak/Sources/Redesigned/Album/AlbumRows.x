@@ -60,6 +60,7 @@
 #import "Core/SGCore.h"
 #import "Redesigned/ContextMenu/PageURI.h"
 #import "Redesigned/Kit/SGRPlayingBarsView.h"
+#import "Redesigned/Kit/SGRLeadingStar.h"
 #import "Shared/Player/PlayerState.h"
 #import "Settings/SGPageStyle.h"
 #import "Settings/SGSavedBadge.h"
@@ -90,7 +91,7 @@ static const CGFloat kExplicitSide = 12;
 static const CGFloat kMenuPitch = kTrackControlWidth - SGStatusBadgeSize / 2;
 
 static char kRowKey, kSubtitleKey, kLineKey, kTitleKey, kBadgeKey, kAgeBadgeKey, kArtistKey, kChangeKey, kRowSizeKey;
-static char kAlbumKey, kMenuKey, kCountKey, kCountChangeKey;
+static char kAlbumKey, kMenuKey, kCountKey, kCountChangeKey, kLeadingStar;
 static NSMutableSet<NSString *> *sg_loggedMenus;
 
 static void clearSurface(UIView *view) {
@@ -930,12 +931,6 @@ static BOOL shownUnder(UIView *view, UIView *top) {
     return YES;
 }
 
-static BOOL savedControl(UIView *view) {
-    NSString *identifier = view.accessibilityIdentifier;
-    return [identifier hasPrefix:@"Components.UI.AddToButton"] || [identifier isEqual:@"Components.UI.CurationButton"] ||
-           [identifier isEqual:@"Components.UI.CurateUndoButton"];
-}
-
 static BOOL controlPlaced(UIView *control, UIView *row) {
     if (!control || !shownUnder(control, row)) return NO;
     for (UIView *part = control; part && part != row; part = part.superview)
@@ -951,7 +946,8 @@ static NSArray<UIView *> *trailingControls(UIView *menu, UIView *row, UIView *__
     UIView *stack = menu.superview;
     while (stack && stack != row && ![stack.accessibilityIdentifier isEqualToString:@"Encore.StackView"]) stack = stack.superview;
     SGForEachView(row, ^(UIView *v) {
-        if (savedControl(v)) {
+        if (SGRSavedControl(v)) {
+            if (SGRLeadingStarSuppresses(v)) return;
             if (saved && (!*saved || controlPlaced(v, row))) *saved = v;
         } else if (!stack || stack == row || ![v isKindOfClass:UIControl.class] || ![v isDescendantOfView:stack]) return;
         [controls addObject:v];
@@ -2215,6 +2211,8 @@ static void applyRow(UIView *cell, UIView *page) {
     NSString *uri = SGRCreativeWorkURI(page);
     BOOL local = [uri isEqual:@"spotify:local-files"];
     UIView *row = SGRFindByIdentifier(cell, @"Components.UI.RetrievalRow*", &kRowKey);
+    BOOL show = [uri hasPrefix:@"spotify:show:"];
+    if (!row || show || local) SGRForgetLeadingStar(cell, &kLeadingStar);
     if (!row) {
         if (local && SGRAlbumGlassImport((id)cell)) {
             // The import row still has zero size during its cell's first pass.
@@ -2238,7 +2236,6 @@ static void applyRow(UIView *cell, UIView *page) {
         if (v == cell) break;
     }
 
-    BOOL show = [uri hasPrefix:@"spotify:show:"];
     if (show || local) restoreNeutral(cell);
     if (show) {
         SGRShowDressRow((id)cell, row);
@@ -2309,6 +2306,7 @@ static void applyRow(UIView *cell, UIView *page) {
     BOOL hideArtist = title && albumArtist && artist && SGRCreditRepeatsAlbum(albumArtist, artist.text, title.text);
     UIView *menu = SGRFindByIdentifier(row, @"Components.UI.ContextMenuButton*", &kMenuKey);
     UIView *saved = nil;
+    BOOL star = SGRLeadingStarOn() && SGRSetLeadingStar(cell, &kLeadingStar, row, NO);
     NSArray *controls = trailingControls(menu, row, &saved);
     SGRAlbumDownload *download = reserveDownload(cell, row, menu, saved, title, line, frames, rtl);
     UILabel *below = nil;
@@ -2391,7 +2389,7 @@ static void applyRow(UIView *cell, UIView *page) {
     }
     if (mark) SGRMountBars(cell, row, number.frame, 0, kCACornerCurveContinuous, YES, indicator, number.text.length ? number : nil);
     else SGRWithdrawBars(cell);
-    if (playing) applyNeutral(cell, row, wrapper, number.inGutter && number.text.length, fit ? fit.firstLineMiddle : naturalTitleMiddle(row, title), rtl);
+    if (playing) applyNeutral(cell, row, wrapper, !star && number.inGutter && number.text.length, fit ? fit.firstLineMiddle : naturalTitleMiddle(row, title), rtl);
     if (neutral) SGRFieldStyleNeutralTrack(cell, title, wrapper, row, playing);
     else SGRFieldStyleTrack(cell, title, wrapper, mark ? row.subviews.lastObject : nil, row, SGRAlbumResolvedColor(cell));
     applyMore(cell, row, page);
@@ -2466,7 +2464,7 @@ static void rowLaidOut(UIView *view) {
 - (void)didMoveToWindow {
     %orig;
     if (!self.window) return;
-    if ([self.accessibilityIdentifier isEqual:kDownloadID] || savedControl(self)) {
+    if ([self.accessibilityIdentifier isEqual:kDownloadID] || SGRSavedControl(self)) {
         UIView *cell = cellOf(self);
         if (cell && trackPage((id)cell)) [cell setNeedsLayout];
         return;
@@ -2636,6 +2634,7 @@ static void motionBatch(UICollectionView *list, NSInteger delta) {
         // A show's episodes use the same retrieval row, with a thumbnail in the album number column.
         if (page) applyRow(cell, page);
         else {
+            SGRForgetLeadingStar(cell, &kLeadingStar);
             restoreLabels(cell);
             restoreOrdinal(cell);
             forgetOrdinalCell(cell);
@@ -2656,6 +2655,7 @@ static void motionBatch(UICollectionView *list, NSInteger delta) {
 }
 - (void)prepareForReuse {
     UICollectionViewCell *cell = (UICollectionViewCell *)self;
+    SGRForgetLeadingStar(cell, &kLeadingStar);
     objc_setAssociatedObject(cell, &kMeasuredTrackRow, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     BOOL barsSlot = ((SGROrdinal *)objc_getAssociatedObject(cell, &kOrdinal)).superview && (!sg_trackNumbers || SGRHasMountedBars(cell));
     [UIView performWithoutAnimation:^{

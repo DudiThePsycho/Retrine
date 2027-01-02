@@ -1115,6 +1115,9 @@
 "settings.appearance.saved_mark.spotify" = "Của Spotify";
 "settings.appearance.saved_mark.subtitle" = "Hiển thị dấu kiểm trong vòng tròn của Spotify trên bài hát đã lưu, hoặc dấu kiểm, chấm tròn hay trái tim theo màu nhấn";
 "settings.appearance.saved_mark.title" = "Dấu đã lưu";
+"settings.appearance.saved_mark.position" = "Vị trí ngôi sao";
+"settings.appearance.saved_mark.trailing" = "Cuối hàng";
+"settings.appearance.saved_mark.leading" = "Đầu hàng";
 "settings.appearance.scroll_veil.subtitle" = "Ảnh album, danh sách phát và nghệ sĩ mờ dần và tối vào màu trang khi bạn cuộn, tiêu đề được cắt gọn dưới thanh trên";
 "settings.appearance.scroll_veil.title" = "Làm mờ ảnh bìa khi cuộn";
 "settings.appearance.scrolled_title.subtitle" = "Hiển thị tiêu đề nhỏ giữa Quay lại và Thêm trên danh sách phát, album, nghệ sĩ và hồ sơ";
