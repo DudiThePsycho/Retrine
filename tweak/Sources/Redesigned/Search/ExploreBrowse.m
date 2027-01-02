@@ -28,9 +28,6 @@ static const int64_t kExploreRecentWindowSeconds = 30 * 24 * 3600;
 
 static char kControllerKey;
 static char kExploreCacheKey;
-static char kWritingInsetKey;
-static char kWrittenInsetKey;
-static char kExtraInsetKey;
 
 @interface SGRExploreCachedData : NSObject
 @property (nonatomic, copy) NSArray<SGSpotifyRelease *> *releases;
@@ -120,6 +117,12 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     NSUInteger _pendingArtistMetaBatches;
     BOOL _fetchHadError;
     BOOL _disappeared;
+    BOOL _initialSyncDone;
+    BOOL _observedCategoryCards;
+    NSUInteger _snapshotVersion;
+    NSUInteger _measuredSnapshotVersion;
+    CGFloat _measuredWidth;
+    CGFloat _cachedPreferredHeight;
 }
 
 - (instancetype)initWithOwner:(UIViewController *)owner {
@@ -148,6 +151,8 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     _generation++;
     _statsGeneration++;
     _statsInFlight = NO;
+    _initialSyncDone = NO;
+    SGRExploreCancelDeferredInset(_list);
     if (_cancelArtistPage) _cancelArtistPage();
     _cancelArtistPage = nil;
     for (dispatch_block_t cancel in _cancelArtistMetaBatches) cancel();
@@ -169,9 +174,12 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
 
 - (void)teardownDisabled {
     [self cancelRequests];
+    _initialSyncDone = NO;
+    _observedCategoryCards = NO;
     _listeningSummary = nil;
     [_experienceView purgeImages];
     _experienceView.snapshot = nil;
+    _snapshotVersion++;
     [self applyLayout];
 }
 
@@ -238,24 +246,49 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
 
 + (void)layoutForController:(UIViewController *)controller list:(UICollectionView *)list headerRow:(UIView *)row {
     if (!controller || !list) return;
-    SGRExploreController *ctrl = [self controllerFor:controller create:SGEnabled(SGRKeySearchExploreCards)];
+    BOOL enabled = SGEnabled(SGRKeySearchExploreCards);
+    SGRExploreController *ctrl = [self controllerFor:controller create:enabled];
     if (!ctrl) return;
-    ctrl.list = list;
-    if (!SGEnabled(SGRKeySearchExploreCards)) {
+    BOOL listChanged = (ctrl.list != list);
+    if (listChanged) {
+        ctrl.list = list;
+        ctrl->_observedCategoryCards = NO;
+        ctrl->_initialSyncDone = NO;
+    }
+    if (!enabled) {
         [ctrl teardownDisabled];
         return;
+    }
+    // Fast path during active Browse scrolling: avoid full view-tree walks, stats checks,
+    // or inset/offset churn on every collapsing-header layout tick.
+    BOOL isScrolling = list.dragging || list.decelerating;
+    if (isScrolling && ctrl->_initialSyncDone && !ctrl->_disappeared) {
+        if (ctrl->_experienceView.superview == list &&
+            fabs(list.bounds.size.width - ctrl->_measuredWidth) < 0.5) {
+            CGFloat desired = ctrl->_cachedPreferredHeight;
+            if (ctrl->_measuredSnapshotVersion != ctrl->_snapshotVersion) {
+                desired = [ctrl->_experienceView preferredHeightForWidth:list.bounds.size.width];
+                ctrl->_cachedPreferredHeight = desired;
+                ctrl->_measuredSnapshotVersion = ctrl->_snapshotVersion;
+            }
+            SGRExploreApplyListInset(list, ctrl->_experienceView, desired);
+            return;
+        }
     }
     if (![ctrl isActiveForWork]) {
         [ctrl cancelRequests];
         [ctrl applyLayout];
         return;
     }
-    [ctrl syncPlayerState:SGPlayerState()];
-    [ctrl scheduleListeningStatsIfNeeded];
-    if (!ctrl->_experienceView.snapshot) {
+    if (!ctrl->_initialSyncDone) {
+        ctrl->_initialSyncDone = YES;
+        [ctrl syncPlayerState:SGPlayerState()];
+        [ctrl scheduleListeningStatsIfNeeded];
+        [ctrl applyCurrentSnapshot];
+        [ctrl startRemoteFetchIfNeeded];
+    } else if (!ctrl->_experienceView.snapshot) {
         [ctrl applyCurrentSnapshot];
     }
-    [ctrl startRemoteFetchIfNeeded];
     [ctrl applyLayout];
 }
 
@@ -263,6 +296,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     SGRExploreController *ctrl = [self controllerFor:controller create:SGEnabled(SGRKeySearchExploreCards)];
     if (!ctrl) return;
     ctrl->_disappeared = NO;
+    ctrl->_initialSyncDone = NO;
     if (!SGEnabled(SGRKeySearchExploreCards)) {
         [ctrl teardownDisabled];
         return;
@@ -271,6 +305,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         [ctrl applyLayout];
         return;
     }
+    ctrl->_initialSyncDone = YES;
     [ctrl syncPlayerState:SGPlayerState()];
     [ctrl scheduleListeningStatsIfNeeded];
     [ctrl applyCurrentSnapshot];
@@ -282,6 +317,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     SGRExploreController *ctrl = [self controllerFor:controller create:NO];
     if (!ctrl) return;
     ctrl->_disappeared = YES;
+    ctrl->_initialSyncDone = NO;
     [ctrl cancelRequests];
 }
 
@@ -292,11 +328,15 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
             [ctrl teardownDisabled];
             continue;
         }
+        if (SGRSearchHidesKind(SGRSearchContentGenre)) {
+            ctrl->_observedCategoryCards = NO;
+        }
         if (![ctrl isActiveForWork]) {
             [ctrl cancelRequests];
             [ctrl applyLayout];
             continue;
         }
+        ctrl->_initialSyncDone = YES;
         [ctrl syncPlayerState:SGPlayerState()];
         [ctrl scheduleListeningStatsIfNeeded];
         [ctrl applyCurrentSnapshot];
@@ -338,7 +378,10 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         if (SGRExploreIsActionableURI(tile.uri)) [weakSelf openSpotifyURI:tile.uri];
     };
     _experienceView.onHeightDidChange = ^(CGFloat height) {
-        [weakSelf applyLayout];
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        strongSelf->_snapshotVersion++;
+        [strongSelf applyLayout];
     };
 }
 
@@ -445,7 +488,18 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
 #pragma mark - Live Data Extraction (Real Data Only)
 
 - (BOOL)listHasCategoryCards {
-    return SGRExploreListHasVisibleCategoryCards(_list, SGRSearchHidesKind(SGRSearchContentGenre));
+    if (SGRSearchHidesKind(SGRSearchContentGenre)) {
+        _observedCategoryCards = NO;
+        return NO;
+    }
+    // Latch once observed on this list so cells scrolling below the fold under a tall Explore
+    // header do not oscillate showsBrowseCategoriesHeader or force repeated subview walks.
+    if (_observedCategoryCards) return YES;
+    if (SGRExploreListHasVisibleCategoryCards(_list, NO)) {
+        _observedCategoryCards = YES;
+        return YES;
+    }
+    return NO;
 }
 
 - (BOOL)isActivelySearching {
@@ -684,6 +738,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     _experienceView.calendar = cal;
     _experienceView.showsBrowseCategoriesHeader = (!snapshot.isEmpty && [self listHasCategoryCards]);
     _experienceView.snapshot = snapshot;
+    _snapshotVersion++;
 
     [self fetchMissingImagesForSnapshot:snapshot];
     [self fetchMissingTrackCoversForSnapshot:snapshot];
@@ -942,46 +997,27 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
 
 - (void)applyLayout {
     UICollectionView *list = _list;
-    if (!list || objc_getAssociatedObject(list, &kWritingInsetKey)) return;
+    if (!list) return;
 
     BOOL want = [self isActiveForWork];
     CGFloat width = list.bounds.size.width;
     CGFloat extra = 0;
 
     if (want && width > 0 && _experienceView.snapshot && !_experienceView.snapshot.isEmpty) {
-        _experienceView.showsBrowseCategoriesHeader = [self listHasCategoryCards];
-        extra = [_experienceView preferredHeightForWidth:width];
-    }
-
-    if (extra > 0) {
-        if (_experienceView.superview != list) [list addSubview:_experienceView];
-        _experienceView.hidden = NO;
-        CGRect frame = CGRectMake(0, -extra, width, extra);
-        if (!CGRectEqualToRect(_experienceView.frame, frame)) {
-            _experienceView.frame = frame;
+        BOOL showCategoriesHeader = [self listHasCategoryCards];
+        if (_experienceView.showsBrowseCategoriesHeader != showCategoriesHeader) {
+            _experienceView.showsBrowseCategoriesHeader = showCategoriesHeader;
+            _snapshotVersion++;
         }
-    } else {
-        _experienceView.hidden = YES;
-        if (_experienceView.superview == list) [_experienceView removeFromSuperview];
+        if (_measuredSnapshotVersion != _snapshotVersion || fabs(_measuredWidth - width) >= 0.5) {
+            _cachedPreferredHeight = [_experienceView preferredHeightForWidth:width];
+            _measuredWidth = width;
+            _measuredSnapshotVersion = _snapshotVersion;
+        }
+        extra = _cachedPreferredHeight;
     }
 
-    UIEdgeInsets inset = list.contentInset;
-    NSNumber *written = objc_getAssociatedObject(list, &kWrittenInsetKey);
-    CGFloat prior = (written && fabs(written.doubleValue - inset.top) < 0.5)
-        ? [objc_getAssociatedObject(list, &kExtraInsetKey) doubleValue]
-        : 0;
-    if (fabs(extra - prior) < 0.5) return;
-
-    BOOL atRest = !list.dragging && !list.decelerating && list.contentOffset.y <= -list.adjustedContentInset.top + 2.0;
-    inset.top += extra - prior;
-    objc_setAssociatedObject(list, &kWritingInsetKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    objc_setAssociatedObject(list, &kWrittenInsetKey, @(inset.top), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    objc_setAssociatedObject(list, &kExtraInsetKey, @(extra), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    list.contentInset = inset;
-    if (atRest) {
-        list.contentOffset = CGPointMake(list.contentOffset.x, -list.adjustedContentInset.top);
-    }
-    objc_setAssociatedObject(list, &kWritingInsetKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    SGRExploreApplyListInset(list, _experienceView, extra);
 }
 
 @end

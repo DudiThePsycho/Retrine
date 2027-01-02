@@ -52,4 +52,18 @@ NS_ASSUME_NONNULL_BEGIN
 // and Browse categories are not hidden by user preferences.
 BOOL SGRExploreListHasVisibleCategoryCards(UICollectionView * _Nullable list, BOOL hidesGenres);
 
+// Applies `desiredExtra` top inset and frames `experienceView` at y = -effectiveExtra above `list`'s
+// content using SGRExploreResolveTopInset. Idempotent across Spotify header-collapse nudges and
+// resets, defers non-teardown height changes while scrolling and reconciles once scrolling settles.
+// Returns YES if `list.contentInset` was updated immediately.
+BOOL SGRExploreApplyListInset(UICollectionView * _Nullable list,
+                              UIView * _Nullable experienceView,
+                              CGFloat desiredExtra);
+
+// Cancels any pending scroll-settle reconciliation watcher associated with `list`.
+void SGRExploreCancelDeferredInset(UICollectionView * _Nullable list);
+
+// YES while a deferred height update is waiting for `list` to finish scrolling.
+BOOL SGRExploreHasDeferredInset(UICollectionView * _Nullable list);
+
 NS_ASSUME_NONNULL_END

@@ -261,6 +261,76 @@ static void checkPlaybackStateMatching(void) {
     HARNESS_CHECK(!SGRExploreURIMatchesPlayback(nil, @"spotify:playlist:pl1", @"spotify:track:t1", NO));
 }
 
+static void checkTopInsetStateMachine(void) {
+    SGRExploreInsetState state = { NO, 0, 0 };
+
+    // 1. Initial load: baseline 158pt + Explore 580pt -> 738pt, snaps offset at rest.
+    SGRExploreInsetDecision d = SGRExploreResolveTopInset(state, 158.0, 580.0, NO, YES);
+    HARNESS_CHECK(d.shouldWriteInset);
+    HARNESS_CHECK(d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.targetTop - 738.0) < 0.01);
+    HARNESS_CHECK(fabs(d.effectiveExtra - 580.0) < 0.01);
+    state = d.nextState;
+
+    // 2. Repeated Spotify header-collapse nudges (-1pt, -56pt, +56pt) must NEVER double-add extra.
+    d = SGRExploreResolveTopInset(state, 737.0, 580.0, NO, NO);
+    HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.targetTop - 737.0) < 0.01);
+    state = d.nextState;
+
+    d = SGRExploreResolveTopInset(state, 682.0, 580.0, NO, NO);
+    HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.targetTop - 682.0) < 0.01);
+    state = d.nextState;
+
+    // Repeated layout ticks at collapsed 682pt converge with zero writes.
+    for (int i = 0; i < 5; i++) {
+        d = SGRExploreResolveTopInset(state, 682.0, 580.0, NO, NO);
+        HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+        state = d.nextState;
+    }
+
+    // Header expands back +56pt to 738pt -> zero writes.
+    d = SGRExploreResolveTopInset(state, 738.0, 580.0, NO, NO);
+    HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+    state = d.nextState;
+
+    // 3. Spotify completely resets contentInset.top back to baseline 158pt while partially scrolled at -450pt:
+    //    atTopRest MUST be NO (compared against previous effective top 738, not reset 158), restoring 738 without snapping offset.
+    HARNESS_CHECK(!SGRExploreIsAtTopRest(state, 158.0, 0.0, -450.0, NO));
+    HARNESS_CHECK(SGRExploreIsAtTopRest(state, 158.0, 0.0, -738.0, NO));
+    d = SGRExploreResolveTopInset(state, 158.0, 580.0, NO, SGRExploreIsAtTopRest(state, 158.0, 0.0, -450.0, NO));
+    HARNESS_CHECK(d.shouldWriteInset);
+    HARNESS_CHECK(!d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.targetTop - 738.0) < 0.01);
+    state = d.nextState;
+    d = SGRExploreResolveTopInset(state, 738.0, 580.0, NO, NO);
+    HARNESS_CHECK(!d.shouldWriteInset);
+    state = d.nextState;
+
+    // 4. Active scrolling defers non-teardown inset changes and never snaps offset.
+    d = SGRExploreResolveTopInset(state, 720.0, 620.0, YES, NO);
+    HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.effectiveExtra - 580.0) < 0.01);
+    state = d.nextState;
+
+    // 5. Toggle Explore OFF while collapsed at 682pt (base=102) -> cleanly restores to 102pt, never double-subtracts.
+    d = SGRExploreResolveTopInset(state, 682.0, 0.0, NO, NO);
+    HARNESS_CHECK(d.shouldWriteInset);
+    HARNESS_CHECK(fabs(d.targetTop - 102.0) < 0.01);
+    state = d.nextState;
+    d = SGRExploreResolveTopInset(state, 102.0, 0.0, NO, NO);
+    HARNESS_CHECK(!d.shouldWriteInset);
+    HARNESS_CHECK(fabs(d.targetTop - 102.0) < 0.01);
+
+    // 6. Toggle Explore OFF after Spotify already reset contentInset.top to 158pt -> no negative inset or double-subtract.
+    SGRExploreInsetState resetCase = { YES, 158.0, 580.0 };
+    d = SGRExploreResolveTopInset(resetCase, 158.0, 0.0, NO, NO);
+    HARNESS_CHECK(!d.shouldWriteInset);
+    HARNESS_CHECK(fabs(d.targetTop - 158.0) < 0.01);
+    HARNESS_CHECK(fabs(d.nextState.appliedExtra) < 0.01);
+}
+
 int main(void) {
     @autoreleasepool {
         checkZeroFakeData();
@@ -271,6 +341,7 @@ int main(void) {
         checkFollowedReleaseGenreResolution();
         checkActionableURIsAndArtistSelection();
         checkPlaybackStateMatching();
+        checkTopInsetStateMachine();
         NSLog(@"PASS explore-cards-host");
     }
     return 0;

@@ -86,6 +86,13 @@ void SGRAnimate(SGRMotion motion, void (^animations)(void), void (^completion)(B
 @implementation SPTEncoreLabel
 @end
 
+@interface SGRExploreHarnessScrollList : UICollectionView
+@property (nonatomic) BOOL simulatedDragging;
+@end
+@implementation SGRExploreHarnessScrollList
+- (BOOL)isDragging { return _simulatedDragging || [super isDragging]; }
+@end
+
 static NSCalendar *utcCalendar(void) {
     NSCalendar *cal = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
     cal.timeZone = [NSTimeZone timeZoneForSecondsFromGMT:0];
@@ -306,12 +313,106 @@ static void checkCategoryCardDetectionAndGlassOffMotif(UIView *host) {
     [list removeFromSuperview];
 }
 
+static void checkBrowseScrollInsetRegression(UIView *host) {
+    SGRExploreHarnessScrollList *list = [[SGRExploreHarnessScrollList alloc] initWithFrame:CGRectMake(0, 0, 390, 844)
+                                                                      collectionViewLayout:[UICollectionViewFlowLayout new]];
+    list.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    list.contentSize = CGSizeMake(390, 1800);
+    list.contentInset = UIEdgeInsetsMake(158.0, 0, 100.0, 0);
+    list.contentOffset = CGPointMake(0, -158.0);
+    [host addSubview:list];
+
+    UIView *explore = [[UIView alloc] initWithFrame:CGRectZero];
+
+    // a) Initial apply adds extra=580 once (158 -> 738) and positions header at y=-580.
+    HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 580.0));
+    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentOffset.y - (-738.0)) < 0.5);
+    HARNESS_CHECK(explore.superview == list && fabs(explore.frame.origin.y - (-580.0)) < 0.5);
+
+    // b) Spotify nudging contentInset.top by -1pt and -56pt (collapsing header) across repeated passes
+    //    must NEVER double-add extra (never 1317/1318) and must converge with 0 extra writes.
+    list.contentInset = UIEdgeInsetsMake(737.0, 0, 100.0, 0);
+    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
+    HARNESS_CHECK(fabs(list.contentInset.top - 737.0) < 0.5);
+
+    list.contentInset = UIEdgeInsetsMake(682.0, 0, 100.0, 0);
+    for (int pass = 0; pass < 4; pass++) {
+        HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
+        HARNESS_CHECK(fabs(list.contentInset.top - 682.0) < 0.5);
+    }
+
+    // c) Spotify resetting contentInset.top back to baseline (158pt) while user is partially scrolled
+    //    re-applies extra ONCE (738pt) and MUST NOT snap contentOffset.y back to -738pt:
+    //    first when UIKit itself clamps -450 -> -158 on inset shrink, and second when -450 is observed directly.
+    list.contentInset = UIEdgeInsetsMake(738.0, 0, 100.0, 0);
+    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
+    list.contentOffset = CGPointMake(0, -450.0);
+    list.contentInset = UIEdgeInsetsMake(158.0, 0, 100.0, 0);
+    CGFloat offsetAfterReset = list.contentOffset.y;
+    HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 580.0));
+    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentOffset.y - offsetAfterReset) < 0.5);
+    HARNESS_CHECK(list.contentOffset.y > -700.0);
+
+    list.contentInset = UIEdgeInsetsMake(158.0, 0, 100.0, 0);
+    list.contentOffset = CGPointMake(0, -450.0);
+    HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 580.0));
+    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentOffset.y - (-450.0)) < 0.5);
+    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
+    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
+
+    // d) Active user dragging down past -738 toward 0 and +300 while a new height (620pt) arrives:
+    //    contentOffset.y never snaps back, contentInset.top stays untouched during drag, and once
+    //    dragging settles (without another manual layout call) the deferred 620pt height reconciles automatically.
+    list.simulatedDragging = YES;
+    list.contentOffset = CGPointMake(0, 0.0);
+    list.contentInset = UIEdgeInsetsMake(682.0, 0, 100.0, 0);
+    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 620.0));
+    HARNESS_CHECK(SGRExploreHasDeferredInset(list));
+    HARNESS_CHECK(fabs(list.contentInset.top - 682.0) < 0.5);
+    HARNESS_CHECK(fabs(explore.frame.size.height - 580.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentOffset.y - 0.0) < 0.5);
+
+    list.contentOffset = CGPointMake(0, 300.0);
+    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 620.0));
+    HARNESS_CHECK(SGRExploreHasDeferredInset(list));
+    HARNESS_CHECK(fabs(list.contentInset.top - 682.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentOffset.y - 300.0) < 0.5);
+
+    // Scroll settles: watcher must automatically apply deferred 620pt height (base 102 + 620 = 722)
+    // while keeping contentOffset.y at 300pt, then tear itself down.
+    list.simulatedDragging = NO;
+    NSDate *settleDeadline = [NSDate dateWithTimeIntervalSinceNow:1.0];
+    while (SGRExploreHasDeferredInset(list) && [settleDeadline timeIntervalSinceNow] > 0) {
+        [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
+    }
+    HARNESS_CHECK(!SGRExploreHasDeferredInset(list));
+    HARNESS_CHECK(fabs(explore.frame.size.height - 620.0) < 0.5);
+    HARNESS_CHECK(fabs(explore.frame.origin.y - (-620.0)) < 0.5);
+    HARNESS_CHECK(fabs(list.contentInset.top - 722.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentOffset.y - 300.0) < 0.5);
+
+    // e) Toggling Explore OFF restores contentInset.top cleanly to collapsed baseline 102pt and detaches header.
+    HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 0.0));
+    HARNESS_CHECK(!SGRExploreHasDeferredInset(list));
+    HARNESS_CHECK(fabs(list.contentInset.top - 102.0) < 0.5);
+    HARNESS_CHECK(explore.superview == nil && explore.hidden);
+    // Repeated OFF pass does not double-subtract.
+    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 0.0));
+    HARNESS_CHECK(fabs(list.contentInset.top - 102.0) < 0.5);
+
+    [list removeFromSuperview];
+}
+
 static void runExploreChecks(UIWindow *window) {
     NSCalendar *cal = utcCalendar();
     NSDate *now = utcDate(2027, 1, 2);
     CGFloat width = 390.0;
 
     checkCategoryCardDetectionAndGlassOffMotif(window.rootViewController.view);
+    checkBrowseScrollInsetRegression(window.rootViewController.view);
 
     SGRExploreExperienceView *view = [[SGRExploreExperienceView alloc] initWithFrame:CGRectMake(0, 0, width, 1000)];
     view.referenceDate = now;

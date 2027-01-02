@@ -277,6 +277,90 @@ NSArray<NSString *> *SGRExploreMetadataPills(SGRExploreCardItem *item, NSDate *r
     return pills;
 }
 
+BOOL SGRExploreIsAtTopRest(
+    SGRExploreInsetState state,
+    double currentAdjustedTop,
+    double autoTopInset,
+    double contentOffsetY,
+    BOOL isScrolling) {
+    if (isScrolling) return NO;
+    double safeAuto = (isfinite(autoTopInset) && autoTopInset > 0) ? autoTopInset : 0.0;
+    double effectivePrevTop = (state.initialized && state.appliedExtra > 0.5)
+        ? (state.baseTop + state.appliedExtra + safeAuto)
+        : currentAdjustedTop;
+    return contentOffsetY <= -effectivePrevTop + 2.0;
+}
+
+SGRExploreInsetDecision SGRExploreResolveTopInset(
+    SGRExploreInsetState state,
+    double currentTop,
+    double desiredExtra,
+    BOOL isScrolling,
+    BOOL atTopRest) {
+    if (!isfinite(currentTop) || currentTop < 0) currentTop = 0;
+    if (!isfinite(desiredExtra) || desiredExtra < 0) desiredExtra = 0;
+
+    SGRExploreInsetDecision decision = { state, currentTop, state.appliedExtra, NO, NO };
+
+    if (!state.initialized) {
+        state.initialized = YES;
+        state.baseTop = currentTop;
+        state.appliedExtra = 0;
+    }
+
+    // Never mutate contentInset or contentOffset mid-drag/deceleration for non-teardown updates.
+    if (isScrolling && desiredExtra > 0.5) {
+        if (state.appliedExtra > 0.5 && currentTop >= state.appliedExtra - 0.5) {
+            double expectedTop = state.baseTop + state.appliedExtra;
+            double distWithExtra = fabs(currentTop - expectedTop);
+            double distWithoutExtra = fabs(currentTop - state.baseTop);
+            if (distWithExtra <= distWithoutExtra) {
+                state.baseTop = fmax(0.0, currentTop - state.appliedExtra);
+            }
+        }
+        decision.nextState = state;
+        decision.targetTop = currentTop;
+        decision.effectiveExtra = state.appliedExtra;
+        decision.shouldWriteInset = NO;
+        decision.shouldSnapOffsetToTop = NO;
+        return decision;
+    }
+
+    double baseTop = state.baseTop;
+    if (state.appliedExtra <= 0.5) {
+        baseTop = currentTop;
+    } else {
+        double expectedTop = state.baseTop + state.appliedExtra;
+        if (fabs(currentTop - expectedTop) < 0.5) {
+            baseTop = state.baseTop;
+        } else if (currentTop < state.appliedExtra - 0.5) {
+            baseTop = currentTop;
+        } else {
+            double distWithExtra = fabs(currentTop - expectedTop);
+            double distWithoutExtra = fabs(currentTop - state.baseTop);
+            BOOL looksResetToBase = (distWithoutExtra < distWithExtra) &&
+                (fabs(currentTop - state.baseTop) <= fmax(24.0, state.appliedExtra * 0.35));
+            if (looksResetToBase) {
+                baseTop = currentTop;
+            } else {
+                baseTop = fmax(0.0, currentTop - state.appliedExtra);
+            }
+        }
+    }
+
+    double targetTop = fmax(0.0, baseTop + desiredExtra);
+    BOOL needsWrite = fabs(targetTop - currentTop) >= 0.5;
+
+    state.baseTop = baseTop;
+    state.appliedExtra = desiredExtra;
+    decision.nextState = state;
+    decision.targetTop = targetTop;
+    decision.effectiveExtra = desiredExtra;
+    decision.shouldWriteInset = needsWrite;
+    decision.shouldSnapOffsetToTop = needsWrite && atTopRest && !isScrolling;
+    return decision;
+}
+
 SGRExploreMotifSpec SGRExploreMotifForTile(NSString *title, double red, double green, double blue) {
     NSUInteger seed = stableHash(trimmedString(title).lowercaseString, red, green, blue);
     SGRExploreMotifSpec spec;

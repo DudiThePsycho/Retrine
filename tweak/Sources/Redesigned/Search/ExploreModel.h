@@ -66,6 +66,38 @@ typedef struct {
     double accentDotOpacity;
 } SGRExploreMotifSpec;
 
+typedef struct {
+    BOOL initialized;
+    double baseTop;
+    double appliedExtra;
+} SGRExploreInsetState;
+
+typedef struct {
+    SGRExploreInsetState nextState;
+    double targetTop;
+    double effectiveExtra;
+    BOOL shouldWriteInset;
+    BOOL shouldSnapOffsetToTop;
+} SGRExploreInsetDecision;
+
+// Computes whether the list is resting at the top against the effective previous top inset
+// (before any Spotify reset stripped appliedExtra), so partial-scroll resets never snap back to top.
+BOOL SGRExploreIsAtTopRest(
+    SGRExploreInsetState state,
+    double currentAdjustedTop,
+    double autoTopInset,
+    double contentOffsetY,
+    BOOL isScrolling);
+
+// Idempotent, bounded top-inset state machine for hosting the Explore header above Spotify's
+// collapsing Browse header without double-adding `extra` when Spotify nudges or resets contentInset.top.
+SGRExploreInsetDecision SGRExploreResolveTopInset(
+    SGRExploreInsetState state,
+    double currentTop,
+    double desiredExtra,
+    BOOL isScrolling,
+    BOOL atTopRest);
+
 // Strictly parses an ISO YYYY-MM-DD release date; returns nil for partial, malformed, or impossible dates.
 NSDate * _Nullable SGRExploreParseReleaseDate(NSString * _Nullable isoDate, NSCalendar * _Nullable calendar);
 

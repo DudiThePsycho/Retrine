@@ -5,6 +5,7 @@
 #import "Redesigned/Kit/SGRMotionBudget.h"
 #import "Redesigned/Kit/SGRPalette.h"
 #import "Redesigned/Kit/SGRTokens.h"
+#import <objc/runtime.h>
 
 static const CGFloat kSectionMargin = 20.0;
 static const CGFloat kSectionGap = 24.0;
@@ -1041,4 +1042,162 @@ BOOL SGRExploreListHasVisibleCategoryCards(UICollectionView *list, BOOL hidesGen
         if (found) return YES;
     }
     return NO;
+}
+
+static char kExploreWritingInsetKey;
+static char kExploreInsetStateKey;
+
+@interface SGRExploreInsetBox : NSObject
+@property (nonatomic) SGRExploreInsetState state;
+@property (nonatomic) BOOL hasDeferredExtra;
+@property (nonatomic) CGFloat deferredExtra;
+@property (nonatomic, weak) UICollectionView *list;
+@property (nonatomic, weak) UIView *experienceView;
+@property (nonatomic, strong) NSTimer *settleTimer;
+@property (nonatomic, weak) UIGestureRecognizer *observedPan;
+- (void)armSettleWatcherForList:(UICollectionView *)list experienceView:(UIView *)experienceView extra:(CGFloat)extra;
+- (void)cancelSettleWatcher;
+@end
+
+@implementation SGRExploreInsetBox
+
+- (void)dealloc {
+    [self cancelSettleWatcher];
+}
+
+- (void)cancelSettleWatcher {
+    _hasDeferredExtra = NO;
+    [_settleTimer invalidate];
+    _settleTimer = nil;
+    if (_observedPan) {
+        [_observedPan removeTarget:self action:@selector(panStateChanged:)];
+        _observedPan = nil;
+    }
+}
+
+- (void)armSettleWatcherForList:(UICollectionView *)list experienceView:(UIView *)experienceView extra:(CGFloat)extra {
+    _list = list;
+    _experienceView = experienceView;
+    _deferredExtra = extra;
+    _hasDeferredExtra = YES;
+
+    UIGestureRecognizer *pan = list.panGestureRecognizer;
+    if (pan && pan != _observedPan) {
+        if (_observedPan) [_observedPan removeTarget:self action:@selector(panStateChanged:)];
+        [pan addTarget:self action:@selector(panStateChanged:)];
+        _observedPan = pan;
+    }
+
+    if (!_settleTimer.valid) {
+        __weak typeof(self) weakSelf = self;
+        NSTimer *timer = [NSTimer timerWithTimeInterval:0.05 repeats:YES block:^(NSTimer *tick) {
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf) {
+                [tick invalidate];
+                return;
+            }
+            [strongSelf reconcileIfSettled];
+        }];
+        _settleTimer = timer;
+        // Run in default mode so the watcher stays idle during active touch tracking and fires once scroll settles.
+        [NSRunLoop.mainRunLoop addTimer:timer forMode:NSDefaultRunLoopMode];
+    }
+}
+
+- (void)panStateChanged:(UIGestureRecognizer *)pan {
+    if (pan.state == UIGestureRecognizerStateEnded ||
+        pan.state == UIGestureRecognizerStateCancelled ||
+        pan.state == UIGestureRecognizerStateFailed) {
+        [self reconcileIfSettled];
+    }
+}
+
+- (void)reconcileIfSettled {
+    UICollectionView *list = _list;
+    if (!list || !_hasDeferredExtra) {
+        [self cancelSettleWatcher];
+        return;
+    }
+    if (list.dragging || list.decelerating) return;
+    CGFloat extra = _deferredExtra;
+    UIView *experienceView = _experienceView;
+    [self cancelSettleWatcher];
+    SGRExploreApplyListInset(list, experienceView, extra);
+}
+
+@end
+
+void SGRExploreCancelDeferredInset(UICollectionView *list) {
+    if (!list) return;
+    SGRExploreInsetBox *box = objc_getAssociatedObject(list, &kExploreInsetStateKey);
+    [box cancelSettleWatcher];
+}
+
+BOOL SGRExploreHasDeferredInset(UICollectionView *list) {
+    if (!list) return NO;
+    SGRExploreInsetBox *box = objc_getAssociatedObject(list, &kExploreInsetStateKey);
+    return box.hasDeferredExtra;
+}
+
+BOOL SGRExploreApplyListInset(UICollectionView *list, UIView *experienceView, CGFloat desiredExtra) {
+    if (!list || objc_getAssociatedObject(list, &kExploreWritingInsetKey)) return NO;
+
+    SGRExploreInsetBox *box = objc_getAssociatedObject(list, &kExploreInsetStateKey);
+    if (!box) {
+        box = [SGRExploreInsetBox new];
+        objc_setAssociatedObject(list, &kExploreInsetStateKey, box, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+
+    UIEdgeInsets inset = list.contentInset;
+    BOOL isScrolling = list.dragging || list.decelerating;
+    CGFloat currentAdjustedTop = list.adjustedContentInset.top;
+    CGFloat autoTopInset = MAX(0.0, currentAdjustedTop - inset.top);
+    BOOL atTopRest = SGRExploreIsAtTopRest(
+        box.state,
+        (double)currentAdjustedTop,
+        (double)autoTopInset,
+        (double)list.contentOffset.y,
+        isScrolling);
+
+    CGFloat clampedDesired = MAX(0.0, desiredExtra);
+    SGRExploreInsetDecision decision = SGRExploreResolveTopInset(
+        box.state,
+        (double)inset.top,
+        (double)clampedDesired,
+        isScrolling,
+        atTopRest);
+    box.state = decision.nextState;
+
+    if (isScrolling && clampedDesired > 0.5 && fabs(clampedDesired - decision.effectiveExtra) >= 0.5) {
+        [box armSettleWatcherForList:list experienceView:experienceView extra:clampedDesired];
+    } else {
+        [box cancelSettleWatcher];
+    }
+
+    CGFloat effectiveExtra = (CGFloat)decision.effectiveExtra;
+    CGFloat width = list.bounds.size.width;
+    if (experienceView) {
+        if (effectiveExtra > 0.5 && width > 0) {
+            if (experienceView.superview != list) [list addSubview:experienceView];
+            experienceView.hidden = NO;
+            CGRect frame = CGRectMake(0, -effectiveExtra, width, effectiveExtra);
+            if (!CGRectEqualToRect(experienceView.frame, frame)) {
+                experienceView.frame = frame;
+            }
+        } else {
+            experienceView.hidden = YES;
+            if (experienceView.superview == list) [experienceView removeFromSuperview];
+        }
+    }
+
+    if (!decision.shouldWriteInset) return NO;
+
+    inset.top = (CGFloat)decision.targetTop;
+    objc_setAssociatedObject(list, &kExploreWritingInsetKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    list.contentInset = inset;
+    if (decision.shouldSnapOffsetToTop) {
+        list.contentOffset = CGPointMake(list.contentOffset.x, -list.adjustedContentInset.top);
+    }
+    objc_setAssociatedObject(list, &kExploreWritingInsetKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    return YES;
 }
