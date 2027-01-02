@@ -14,8 +14,14 @@
     NSArray *past = keepHistory ? _historyTracker.rawPast : SGQueueHistoryStatePast(state);
     BOOL dj = djOwnsQueue(state);
     SGDJPlayableSnapshot *snapshot = dj ? SGDJQueuePlayableSnapshot() : nil;
-    NSArray *next = dj ? snapshot.tracks : (_optimisticMove || _pendingMove ? _tracks : SGPlayerUpcomingTracks(state, kMaxRows));
-    [self showTracks:next past:past current:state.track dj:snapshot];
+    BOOL preview = !dj && (_optimisticMove || _pendingMove);
+    NSArray *next = dj ? snapshot.tracks : (preview ? _tracks : SGPlayerUpcomingTracks(state, kMaxRows));
+    NSArray *playlist = _playlistTracks;
+    if (!preview) {
+        NSArray *future = dj ? snapshot.tracks : ([state respondsToSelector:@selector(future)] ? state.future : nil);
+        playlist = playlistFromQueue(future);
+    }
+    [self showTracks:next past:past current:state.track dj:snapshot playlist:playlist];
 }
 
 - (void)takeState:(SPTPlayerState *)state {
@@ -62,7 +68,10 @@
     if (_pendingMove && _snapshot) {
         // Keep UIKit's drop in view until the new revision provides a write base.
         NSArray *preview = _pendingMove(_snapshot);
-        if (preview) _tracks = SGQueueHistoryFilterTracks(preview, kMaxRows, NO);
+        if (preview) {
+            _tracks = SGQueueHistoryFilterTracks(preview, kMaxRows, NO);
+            _playlistTracks = playlistTracks(SGQueueEntries(preview));
+        }
     }
     _reportedKey = key;
     _snapshot = nil;
@@ -73,5 +82,5 @@
 
 - (void)updateHistoryVisibility {
     if (!_heldShow && _showsHistory != SGFlag(SGRKeyPlayerQueueHistory, YES))
-        [self showTracks:_tracks past:_historyTracker.rawPast current:_current dj:_displayedDJ];
+        [self showTracks:_tracks past:_historyTracker.rawPast current:_current dj:_displayedDJ playlist:_playlistTracks];
 }

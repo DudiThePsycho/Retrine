@@ -394,9 +394,24 @@
 "home.welcome.evening" = "Good evening";
 "home.welcome.morning" = "Good morning";
 
+"library.category.albums" = "Albums";
+"library.category.artists" = "Artists";
+"library.category.clear_hint" = "Double tap to clear filter";
+"library.category.downloads" = "Downloads";
+"library.category.playlists" = "Playlists";
+"library.category.songs" = "Songs";
 "library.filter.singles" = "Singles";
 "library.pin.move_earlier" = "Move earlier";
 "library.pin.move_later" = "Move later";
+"library.section.clear_filter" = "Clear";
+"library.section.recently_added" = "Recently added";
+"library.toolbar.downloads.a11y" = "Downloads";
+"library.toolbar.downloads.hint" = "Open downloads or filter downloaded items";
+"library.toolbar.menu.profile" = "Profile";
+"library.toolbar.menu.recents" = "Recents";
+"library.toolbar.menu.search" = "Search";
+"library.toolbar.more.a11y" = "More";
+"library.toolbar.more.hint" = "Sort, change layout, search, or open profile";
 
 "liked.added" = "Added to Liked Songs";
 
@@ -2929,6 +2944,8 @@
 "settings.layout.later" = "You can change this later in Retrine → App layout.";
 "settings.layout.reopen" = "Reopen Spotify after it closes to use this layout.";
 
+"settings.library.category_card.subtitle" = "Show a grouped glass category card and Recently added header above your library";
+"settings.library.category_card.title" = "Category card";
 "settings.library.compact.note" = "Folders keep their chips. Whenever the menu cannot reach Spotify's controls, the chips stay.";
 "settings.library.compact.subtitle" = "Hides the filter chips under the title. A menu beside it sorts, switches between list and grid, and clears a filter, through Spotify's own controls.";
 "settings.library.compact.title" = "Compact library";
@@ -2968,9 +2985,11 @@
 "settings.library.playing_color.subtitle" = "Use the current song's cover color behind the Library header";
 "settings.library.playing_color.title" = "Playing song's color";
 "settings.library.preview.a11y" = "Preview of Your Library";
+"settings.library.preview.category_card" = "Category card";
 "settings.library.preview.chips" = "Filter chips";
 "settings.library.preview.menu" = "Sort and view menu";
 "settings.library.preview.pinned_row" = "Pinned covers row";
+"settings.library.preview.recently_added" = "Recently added";
 "settings.library.preview.search_bar" = "Persistent search bar";
 "settings.library.preview.sort_row" = "Sort order and view";
 "settings.library.preview.title" = "Your Library";
@@ -5081,6 +5100,8 @@
 "settings.player.queue.no_matches" = "No matching tracks.";
 "settings.player.queue.now" = "Now Playing";
 "settings.player.queue.playing_next" = "Playing Next";
+"settings.player.queue.playlist_failed" = "Could not open Add to playlist";
+"settings.player.queue.recently_played" = "Recently played";
 "settings.player.queue.remove" = "Remove";
 "settings.player.queue.search" = "Search queue";
 "settings.player.queue.sleep" = "Sleep Timer";

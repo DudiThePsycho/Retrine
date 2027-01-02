@@ -32,15 +32,20 @@ run() {
     grep -q "$expected" "$OUT/run.log" || { echo "FAILED: $*"; exit 1; }
 }
 
-run "PASS floating library" check -harness.below26 YES -spotifyglass.redesign.untested YES -spotifyglass.redesign.library.playingColor YES
+run "PASS floating library" check -harness.below26 YES -spotifyglass.redesign.untested YES -spotifyglass.redesign.library.categoryCard NO -spotifyglass.redesign.library.playingColor YES
 if [ "${1:-}" = playing-colour ]; then exit 0; fi
-run "PASS all off" check
-run "PASS all off" check wrapped
-run "PASS all singles off" check singlesoff
-run "PASS all singles" check singles
-run "PASS all singles" check singles wrapped -tag large-text -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-run "PASS all singles" check singles -tag rtl -AppleTextDirection YES -NSForceRightToLeftWritingDirection YES
-run "PASS all singles" check singles -harness.below26 YES -spotifyglass.redesign.untested YES
+run "PASS all categorycard" check categorycard
+run "PASS all categorycard" check categorycard singles
+run "PASS all categorycard" check categorycard wrapped
+run "PASS all categorycard" check categorycard -tag rtl -AppleTextDirection YES -NSForceRightToLeftWritingDirection YES
+run "PASS all categorycard" check categorycard -harness.below26 YES -spotifyglass.redesign.untested YES
+run "PASS all off" check -spotifyglass.redesign.library.categoryCard NO
+run "PASS all off" check wrapped -spotifyglass.redesign.library.categoryCard NO
+run "PASS all singles off" check singlesoff -spotifyglass.redesign.library.categoryCard NO
+run "PASS all singles" check singles -spotifyglass.redesign.library.categoryCard NO
+run "PASS all singles" check singles wrapped -spotifyglass.redesign.library.categoryCard NO -tag large-text -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+run "PASS all singles" check singles -spotifyglass.redesign.library.categoryCard NO -tag rtl -AppleTextDirection YES -NSForceRightToLeftWritingDirection YES
+run "PASS all singles" check singles -spotifyglass.redesign.library.categoryCard NO -harness.below26 YES -spotifyglass.redesign.untested YES
 run "PASS Download Center first, compact unwrapped" check compact download
 run "PASS Download Center first, compact wrapped" check compact wrapped download
 run "PASS all compact" check compact late

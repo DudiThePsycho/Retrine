@@ -657,6 +657,7 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
         [key isEqual:SGRKeyLibraryKeepFilter] || [key isEqual:SGRKeyLibrarySearchStays] ||
         [key isEqual:SGRKeyLibraryHideLikedSongs] || [key isEqual:SGRKeyLibraryHideYourEpisodes] ||
         [key isEqual:SGRKeyLibraryHideLocalFiles] || [key isEqual:SGRKeyLibrarySingles] ||
+        [key isEqual:SGRKeyLibraryCategoryCard] ||
         [key isEqual:SGRKeyAlbumNeutralPlayingTrack] || [key isEqual:SGRKeyAlbumHidePlayingSavedMark] ||
         [key isEqual:SGRKeyAlbumRecommendations] ||
         [key isEqual:SGRKeyAlbumHideType] || [key isEqual:SGRKeyAlbumHideYear] ||

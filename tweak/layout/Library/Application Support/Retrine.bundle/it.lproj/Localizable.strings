@@ -437,9 +437,24 @@
 "home.welcome.back" = "Bentornato";
 "home.welcome.evening" = "Buonasera";
 "home.welcome.morning" = "Buongiorno";
+"library.category.albums" = "Album";
+"library.category.artists" = "Artisti";
+"library.category.clear_hint" = "Tocca due volte per cancellare il filtro";
+"library.category.downloads" = "Download";
+"library.category.playlists" = "Playlist";
+"library.category.songs" = "Brani";
 "library.filter.singles" = "Singoli";
 "library.pin.move_earlier" = "Sposta prima";
 "library.pin.move_later" = "Sposta dopo";
+"library.section.clear_filter" = "Cancella";
+"library.section.recently_added" = "Aggiunti di recente";
+"library.toolbar.downloads.a11y" = "Download";
+"library.toolbar.downloads.hint" = "Apri i download o filtra gli elementi scaricati";
+"library.toolbar.menu.profile" = "Profilo";
+"library.toolbar.menu.recents" = "Recenti";
+"library.toolbar.menu.search" = "Cerca";
+"library.toolbar.more.a11y" = "Altro";
+"library.toolbar.more.hint" = "Ordina, cambia layout, cerca o apri il profilo";
 
 "liked.added" = "Aggiunto ai Brani che ti piacciono";
 
@@ -2674,6 +2689,8 @@
 
 "settings.layout.later" = "Puoi cambiarlo più tardi in Retrine → Layout app.";
 "settings.layout.reopen" = "Riapri Spotify dopo la chiusura per usare questo layout.";
+"settings.library.category_card.subtitle" = "Mostra una scheda categorie in vetro raggruppata e l'intestazione Aggiunti di recente sopra la libreria";
+"settings.library.category_card.title" = "Scheda categorie";
 "settings.library.compact.note" = "Le cartelle mantengono i loro chip. Ogni volta che il menu non riesce a raggiungere i controlli di Spotify, i chip restano.";
 "settings.library.compact.subtitle" = "Nasconde i chip filtro sotto il titolo. Un menu accanto ordina, passa tra elenco e griglia e cancella un filtro tramite i controlli di Spotify.";
 "settings.library.compact.title" = "Libreria compatta";
@@ -2707,6 +2724,7 @@
 "settings.library.playing_color.subtitle" = "Usa il colore della copertina del brano attuale dietro l'intestazione della Libreria";
 "settings.library.playing_color.title" = "Colore del brano in riproduzione";
 "settings.library.preview.a11y" = "Anteprima di La tua libreria";
+"settings.library.preview.category_card" = "Scheda categorie";
 "settings.library.preview.chips" = "Chip filtro";
 "settings.library.preview.menu" = "Menu ordina e visualizza";
 "settings.library.preview.sort_row" = "Ordinamento e vista";
@@ -4734,6 +4752,8 @@
 "settings.player.queue.no_matches" = "Nessun brano corrispondente.";
 "settings.player.queue.now" = "In riproduzione";
 "settings.player.queue.playing_next" = "In coda";
+"settings.player.queue.playlist_failed" = "Impossibile aprire Aggiungi alla playlist";
+"settings.player.queue.recently_played" = "Ascoltati di recente";
 "settings.player.queue.search" = "Cerca nella coda";
 "settings.player.queue.sleep" = "Timer di spegnimento";
 "settings.player.queue.sleep.album" = "Fine dell'album o della playlist";
@@ -6371,6 +6391,7 @@
 "settings.library.layout.subtitle" = "Scegli tra Elenco, Compatto, Griglia o Griglia piccola";
 "settings.library.layout.title" = "Layout";
 "settings.library.preview.pinned_row" = "Riga copertine fissate";
+"settings.library.preview.recently_added" = "Aggiunti di recente";
 "settings.library.preview.search_bar" = "Barra di ricerca fissa";
 "settings.library.search.placeholder" = "Cerca nella tua Libreria";
 "settings.library.search_stays.subtitle" = "Fissa una barra di ricerca traslucida sotto l'intestazione della Libreria";

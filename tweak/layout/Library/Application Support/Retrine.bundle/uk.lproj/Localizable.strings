@@ -443,9 +443,24 @@
 "home.welcome.back" = "З поверненням";
 "home.welcome.evening" = "Добрий вечір";
 "home.welcome.morning" = "Добрий ранок";
+"library.category.albums" = "Альбоми";
+"library.category.artists" = "Виконавці";
+"library.category.clear_hint" = "Торкніться двічі, щоб зняти фільтр";
+"library.category.downloads" = "Завантаження";
+"library.category.playlists" = "Плейлисти";
+"library.category.songs" = "Треки";
 "library.filter.singles" = "Сингли";
 "library.pin.move_earlier" = "Перемістити раніше";
 "library.pin.move_later" = "Перемістити пізніше";
+"library.section.clear_filter" = "Зняти";
+"library.section.recently_added" = "Нещодавно додані";
+"library.toolbar.downloads.a11y" = "Завантаження";
+"library.toolbar.downloads.hint" = "Відкрити завантаження або фільтрувати завантажені елементи";
+"library.toolbar.menu.profile" = "Профіль";
+"library.toolbar.menu.recents" = "Нещодавні";
+"library.toolbar.menu.search" = "Пошук";
+"library.toolbar.more.a11y" = "Більше";
+"library.toolbar.more.hint" = "Сортувати, змінити макет, шукати або відкрити профіль";
 "liked.added" = "Додано до улюблених пісень";
 "liked.all" = "Вибрати все";
 
@@ -2383,6 +2398,8 @@
 "settings.labs.widget.header" = "Віджет на головному екрані";
 "settings.layout.later" = "Ви можете змінити це пізніше в Retrine → Макет додатка.";
 "settings.layout.reopen" = "Знову відкрийте Spotify після закриття, щоб застосувати цей макет.";
+"settings.library.category_card.subtitle" = "Показувати згруповану скляну картку категорій і заголовок «Нещодавно додані» над бібліотекою";
+"settings.library.category_card.title" = "Картка категорій";
 "settings.library.compact.note" = "Папки зберігають свої плашки. Коли меню не може дістатися елементів керування Spotify, плашки залишаються.";
 "settings.library.compact.subtitle" = "Ховає плашки фільтрів під назвою. Меню біля неї сортує, перемикає список і сітку та знімає фільтр через власні елементи керування Spotify.";
 "settings.library.compact.title" = "Компактна бібліотека";
@@ -2420,6 +2437,7 @@
 "settings.library.playing_color.subtitle" = "Використовувати колір обкладинки поточної пісні позаду заголовка бібліотеки";
 "settings.library.playing_color.title" = "Колір пісні, що грає";
 "settings.library.preview.a11y" = "Попередній перегляд «Вашої бібліотеки»";
+"settings.library.preview.category_card" = "Картка категорій";
 "settings.library.preview.chips" = "Плашки фільтрів";
 "settings.library.preview.menu" = "Меню сортування й вигляду";
 "settings.library.preview.sort_row" = "Порядок сортування та вигляд";
@@ -4426,6 +4444,8 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.player.queue.no_matches" = "Немає відповідних треків.";
 "settings.player.queue.now" = "Зараз грає";
 "settings.player.queue.playing_next" = "Далі";
+"settings.player.queue.playlist_failed" = "Не вдалося відкрити «Додати до плейлиста»";
+"settings.player.queue.recently_played" = "Нещодавно прослухані";
 "settings.player.queue.search" = "Пошук у черзі";
 "settings.player.queue.sleep" = "Таймер сну";
 "settings.player.queue.sleep.album" = "Кінець альбому або плейлиста";
@@ -6244,6 +6264,7 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.library.layout.subtitle" = "Оберіть: Список, Компактний, Сітка або Мала сітка";
 "settings.library.layout.title" = "Макет";
 "settings.library.preview.pinned_row" = "Рядок закріплених обкладинок";
+"settings.library.preview.recently_added" = "Нещодавно додані";
 "settings.library.preview.search_bar" = "Закріплений рядок пошуку";
 "settings.library.search.placeholder" = "Пошук у Бібліотеці";
 "settings.library.search_stays.subtitle" = "Закріпити скляний рядок пошуку під заголовком Бібліотеки";

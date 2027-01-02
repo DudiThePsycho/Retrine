@@ -343,9 +343,24 @@
 "home.welcome.back" = "Bienvenido de nuevo";
 "home.welcome.evening" = "Buenas noches";
 "home.welcome.morning" = "Buenos días";
+"library.category.albums" = "Álbumes";
+"library.category.artists" = "Artistas";
+"library.category.clear_hint" = "Toca dos veces para quitar el filtro";
+"library.category.downloads" = "Descargas";
+"library.category.playlists" = "Playlists";
+"library.category.songs" = "Canciones";
 "library.filter.singles" = "Sencillos";
 "library.pin.move_earlier" = "Mover antes";
 "library.pin.move_later" = "Mover después";
+"library.section.clear_filter" = "Quitar";
+"library.section.recently_added" = "Añadido recientemente";
+"library.toolbar.downloads.a11y" = "Descargas";
+"library.toolbar.downloads.hint" = "Abrir descargas o filtrar elementos descargados";
+"library.toolbar.menu.profile" = "Perfil";
+"library.toolbar.menu.recents" = "Recientes";
+"library.toolbar.menu.search" = "Buscar";
+"library.toolbar.more.a11y" = "Más";
+"library.toolbar.more.hint" = "Ordenar, cambiar diseño, buscar o abrir perfil";
 "menu.song_options" = "Opciones de la canción";
 "player.landscape.exit" = "Salir de pantalla completa";
 "player.track.position" = "Posición de la pista";
@@ -2496,6 +2511,8 @@
 "settings.labs.title" = "Laboratorios";
 "settings.labs.widget.header" = "Widget de la pantalla de inicio";
 
+"settings.library.category_card.subtitle" = "Muestra una tarjeta de categorías de cristal agrupada y el encabezado Añadido recientemente sobre tu biblioteca";
+"settings.library.category_card.title" = "Tarjeta de categorías";
 "settings.library.compact.note" = "Las carpetas mantienen sus filtros. Cuando el menú no alcanza los controles de Spotify, los filtros permanecen.";
 "settings.library.compact.subtitle" = "Oculta los chips de filtro bajo el título. Un menú al lado ordena, cambia entre lista y cuadrícula y borra un filtro mediante los propios controles de Spotify.";
 "settings.library.compact.title" = "Biblioteca compacta";
@@ -2530,6 +2547,7 @@
 "playlist.liked.release" = "%lu lanzamiento";
 "playlist.liked.releases" = "%lu lanzamientos";
 "settings.library.preview.a11y" = "Vista previa de Tu biblioteca";
+"settings.library.preview.category_card" = "Tarjeta de categorías";
 "settings.library.preview.chips" = "Chips de filtro";
 "settings.library.preview.menu" = "Menú de orden y vista";
 "settings.library.preview.sort_row" = "Orden y vista";
@@ -4519,6 +4537,8 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.player.queue.menu" = "A continuación";
 "settings.player.queue.now" = "Sonando ahora";
 "settings.player.queue.playing_next" = "A continuación";
+"settings.player.queue.playlist_failed" = "No se pudo abrir Añadir a playlist";
+"settings.player.queue.recently_played" = "Escuchado recientemente";
 "settings.player.queue.sleep" = "Temporizador";
 "settings.player.queue.sleep.album" = "Fin del álbum o playlist";
 "settings.player.queue.sleep.deadline" = "Se detiene a las %@";
@@ -6273,6 +6293,7 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.library.layout.subtitle" = "Elige entre Lista, Compacto, Cuadrícula o Cuadrícula pequeña";
 "settings.library.layout.title" = "Diseño";
 "settings.library.preview.pinned_row" = "Fila de portadas fijadas";
+"settings.library.preview.recently_added" = "Añadido recientemente";
 "settings.library.preview.search_bar" = "Barra de búsqueda fija";
 "settings.library.search.placeholder" = "Buscar en Tu Biblioteca";
 "settings.library.search_stays.subtitle" = "Fija una barra de búsqueda translúcida debajo del encabezado de Biblioteca";

@@ -343,9 +343,24 @@
 "home.welcome.back" = "С возвращением";
 "home.welcome.evening" = "Добрый вечер";
 "home.welcome.morning" = "Доброе утро";
+"library.category.albums" = "Альбомы";
+"library.category.artists" = "Исполнители";
+"library.category.clear_hint" = "Нажмите дважды, чтобы сбросить фильтр";
+"library.category.downloads" = "Скачанные";
+"library.category.playlists" = "Плейлисты";
+"library.category.songs" = "Треки";
 "library.filter.singles" = "Синглы";
 "library.pin.move_earlier" = "Переместить раньше";
 "library.pin.move_later" = "Переместить позже";
+"library.section.clear_filter" = "Сбросить";
+"library.section.recently_added" = "Недавно добавленные";
+"library.toolbar.downloads.a11y" = "Скачанные";
+"library.toolbar.downloads.hint" = "Открыть скачанное или отфильтровать скачанные объекты";
+"library.toolbar.menu.profile" = "Профиль";
+"library.toolbar.menu.recents" = "Недавние";
+"library.toolbar.menu.search" = "Поиск";
+"library.toolbar.more.a11y" = "Ещё";
+"library.toolbar.more.hint" = "Сортировка, смена макета, поиск или открытие профиля";
 "menu.song_options" = "Параметры трека";
 "player.landscape.exit" = "Выйти из полноэкранного режима";
 "player.track.position" = "Позиция трека";
@@ -2497,6 +2512,8 @@
 "settings.labs.title" = "Эксперименты";
 "settings.labs.widget.header" = "Виджет на экране «Домой»";
 
+"settings.library.category_card.subtitle" = "Показывать сгруппированную стеклянную карточку категорий и заголовок «Недавно добавленные» над медиатекой";
+"settings.library.category_card.title" = "Карточка категорий";
 "settings.library.compact.note" = "В папках фильтры остаются. Если меню не может обратиться к элементам управления Spotify, фильтры тоже остаются.";
 "settings.library.compact.subtitle" = "Скрывает кнопки фильтров под заголовком. Меню рядом сортирует, переключает вид списка и сетки и сбрасывает фильтр через штатные элементы Spotify.";
 "settings.library.compact.title" = "Компактная медиатека";
@@ -2531,6 +2548,7 @@
 "playlist.liked.release" = "Релизов: %lu";
 "playlist.liked.releases" = "Релизов: %lu";
 "settings.library.preview.a11y" = "Предпросмотр «Моей медиатеки»";
+"settings.library.preview.category_card" = "Карточка категорий";
 "settings.library.preview.chips" = "Кнопки фильтров";
 "settings.library.preview.menu" = "Меню сортировки и вида";
 "settings.library.preview.sort_row" = "Порядок сортировки и вид";
@@ -4523,6 +4541,8 @@
 "settings.player.queue.menu" = "Далее";
 "settings.player.queue.now" = "Сейчас играет";
 "settings.player.queue.playing_next" = "Далее";
+"settings.player.queue.playlist_failed" = "Не удалось открыть «Добавить в плейлист»";
+"settings.player.queue.recently_played" = "Недавно прослушанные";
 "settings.player.queue.sleep" = "Таймер сна";
 "settings.player.queue.sleep.album" = "В конце альбома или плейлиста";
 "settings.player.queue.sleep.deadline" = "Остановка в %@";
@@ -6278,6 +6298,7 @@
 "settings.library.layout.subtitle" = "Выберите: Список, Компактный, Сетка или Мелкая сетка";
 "settings.library.layout.title" = "Макет";
 "settings.library.preview.pinned_row" = "Ряд закреплённых обложек";
+"settings.library.preview.recently_added" = "Недавно добавленные";
 "settings.library.preview.search_bar" = "Закреплённая строка поиска";
 "settings.library.search.placeholder" = "Поиск в Медиатеке";
 "settings.library.search_stays.subtitle" = "Закрепить стеклянную строку поиска под заголовком Медиатеки";

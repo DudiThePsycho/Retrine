@@ -368,9 +368,24 @@
 "home.welcome.evening" = "晚上好";
 "home.welcome.morning" = "早上好";
 
+"library.category.albums" = "專輯";
+"library.category.artists" = "藝人";
+"library.category.clear_hint" = "點兩下即可清除篩選";
+"library.category.downloads" = "已下載";
+"library.category.playlists" = "播放清單";
+"library.category.songs" = "歌曲";
 "library.filter.singles" = "單曲";
 "library.pin.move_earlier" = "前移";
 "library.pin.move_later" = "後移";
+"library.section.clear_filter" = "清除";
+"library.section.recently_added" = "最近新增";
+"library.toolbar.downloads.a11y" = "已下載";
+"library.toolbar.downloads.hint" = "開啟已下載內容或篩選已下載項目";
+"library.toolbar.menu.profile" = "個人檔案";
+"library.toolbar.menu.recents" = "最近項目";
+"library.toolbar.menu.search" = "搜尋";
+"library.toolbar.more.a11y" = "更多";
+"library.toolbar.more.hint" = "排序、變更版面配置、搜尋或開啟個人檔案";
 
 "liked.added" = "已新增至已按讚的歌曲";
 
@@ -2623,6 +2638,8 @@
 "settings.layout.later" = "你稍後可以在 Retrine → 應用版面配置中更改。";
 "settings.layout.reopen" = "Spotify 關閉後重新開啟即可使用此版面配置。";
 
+"settings.library.category_card.subtitle" = "在音樂庫上方顯示分組玻璃分類卡片與「最近新增」標題";
+"settings.library.category_card.title" = "分類卡片";
 "settings.library.compact.note" = "資料夾保留其篩選標籤。只要選單無法存取 Spotify 的控制項，這些標籤就會保留。";
 "settings.library.compact.subtitle" = "隱藏標題下方的篩選標籤。旁邊的選單可透過 Spotify 內建控制項排序、切換清單與網格視圖、清除篩選。";
 "settings.library.compact.title" = "緊湊音樂庫";
@@ -2656,6 +2673,7 @@
 "settings.library.playing_color.subtitle" = "在音樂庫標題背後使用目前歌曲的封面顏色";
 "settings.library.playing_color.title" = "正在播放歌曲的顏色";
 "settings.library.preview.a11y" = "「你的音樂庫」預覽";
+"settings.library.preview.category_card" = "分類卡片";
 "settings.library.preview.chips" = "篩選標籤";
 "settings.library.preview.menu" = "排序與視圖選單";
 "settings.library.preview.sort_row" = "排序方式和視圖";
@@ -4735,6 +4753,8 @@
 "settings.player.queue.no_matches" = "沒有相符的歌曲。";
 "settings.player.queue.now" = "現正播放";
 "settings.player.queue.playing_next" = "接下來播放";
+"settings.player.queue.playlist_failed" = "無法開啟加到播放清單";
+"settings.player.queue.recently_played" = "最近播放";
 "settings.player.queue.search" = "搜尋播放佇列";
 "settings.player.queue.sleep" = "睡眠計時器";
 "settings.player.queue.sleep.album" = "本專輯或播放清單結束";
@@ -6361,6 +6381,7 @@
 "settings.library.layout.subtitle" = "在列表、精簡、格狀或小格狀之間選擇";
 "settings.library.layout.title" = "版面配置";
 "settings.library.preview.pinned_row" = "已釘選封面列";
+"settings.library.preview.recently_added" = "最近新增";
 "settings.library.preview.search_bar" = "常駐搜尋列";
 "settings.library.search.placeholder" = "在你的音樂庫中搜尋";
 "settings.library.search_stays.subtitle" = "將玻璃搜尋列釘選在音樂庫標頭下方";

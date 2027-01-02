@@ -32,6 +32,7 @@
 #import "Shared/Player/SleepTimer.h"
 #import "Shared/SpotifyMetadata/SGShowCover.h"
 #import "Shared/SpotifyMetadata/SGSpotifyTrack.h"
+#import "Shared/SpotifyMetadata/SGSpotifyAlbumIdentity.h"
 #import "Player.h"
 #import "Redesigned/Kit/SGRModeFinish.h"
 #import "PlayerMix.h"
@@ -372,6 +373,7 @@ typedef NS_ENUM(NSUInteger, SGRQueueDragFinish) {
     CGFloat _startOffset;
     BOOL _commitSwipe;
     NSArray<SPTPlayerTrack *> *_tracks;
+    NSArray<NSString *> *_playlistTracks;
     SPTPlayerTrack *_current;
     NSArray *_signature;
     BOOL _djOwned;
@@ -467,7 +469,6 @@ typedef NS_ENUM(NSUInteger, SGRQueueDragFinish) {
 
     SGAutoplay _autoplay;
     BOOL _autoplayWasOff, _observingAutoplay;
-    __weak UISwitch *_autoplaySwitch;
     NSMutableDictionary<NSString *, SGRQueueMeta *> *_meta;
     NSMutableSet<NSString *> *_askedMeta;
     NSMutableSet<NSString *> *_pendingMeta;
@@ -556,9 +557,11 @@ typedef NS_ENUM(NSUInteger, SGRQueueDragFinish) {
         // With nothing to come, a message as the Music app's queue shows one: in white at 0.45, under the toggles rather than over the middle of the list (placeEmpty).
         _empty.textColor = [UIColor colorWithWhite:1 alpha:kMusicEmptyAlpha];
     }
-    _upNext = [[SGRQueueUpNextHeader alloc] initWithReuseIdentifier:nil];
-    if (!self.embedded) _upNext.title.textColor = SGRStockSecondary();
-    [_upNext.blend setInk:_upNext.title.textColor];
+    if (!_musicStyle) {
+        _upNext = [[SGRQueueUpNextHeader alloc] initWithReuseIdentifier:nil];
+        if (!self.embedded) _upNext.title.textColor = UIColor.whiteColor;
+        [_upNext.blend setInk:self.embedded ? SGRSecondary() : SGRStockSecondary()];
+    }
     _covers = [NSCache new];
     _covers.countLimit = kMaxRows + SGQueueHistoryMaxRows + 1;
     _covers.totalCostLimit = 5 * 1024 * 1024; // One complete queue of 48 pt RGBA thumbnails at 3x.
@@ -666,7 +669,7 @@ typedef NS_ENUM(NSUInteger, SGRQueueDragFinish) {
 
 - (void)syncVisibleQueue {
     if (![self queueIsVisible]) return;
-    if (_musicStyle && !_observingAutoplay) {
+    if (!_observingAutoplay) {
         SGAddAutoplayObserver(self);
         _observingAutoplay = YES;
     }
@@ -725,6 +728,26 @@ typedef NS_ENUM(NSUInteger, SGRQueueDragFinish) {
 - (void)traitCollectionDidChange:(UITraitCollection *)previous {
     [super traitCollectionDidChange:previous];
     _empty.font = SGCategoryCappedFont(UIFontTextStyleBody, UIFontWeightRegular, UIContentSizeCategoryAccessibilityMedium);
+}
+
+static NSArray<NSString *> *playlistTracks(NSArray<SGQueueEntry *> *entries) {
+    NSMutableOrderedSet<NSString *> *uris = [NSMutableOrderedSet orderedSet];
+    for (SGQueueEntry *entry in entries) {
+        if (entry.part == SGQueuePartHidden) continue;
+        NSString *uri = SGQueueHistoryTrackURI(entry.track);
+        if (SGSpotifyValidURI(uri, @"track")) [uris addObject:uri];
+    }
+    return uris.array;
+}
+
+static NSArray<NSString *> *playlistFromQueue(NSArray *future) {
+    // Retain untitled items, including Spotify's repeat delimiter, until entries have been classified.
+    NSMutableArray *tracks = [NSMutableArray array];
+    Class trackClass = NSClassFromString(@"SPTPlayerTrack");
+    for (id track in [future isKindOfClass:NSArray.class] ? future : nil) {
+        if ([track isKindOfClass:trackClass]) [tracks addObject:track];
+    }
+    return playlistTracks(SGQueueEntries(tracks));
 }
 
 #import "Redesigned/Player/PlayerQueueHistory.inc"
@@ -812,20 +835,22 @@ typedef NS_ENUM(NSUInteger, SGRQueueDragFinish) {
     return nil;
 }
 
-- (void)showTracks:(NSArray *)next past:(NSArray *)past current:(SPTPlayerTrack *)current dj:(SGDJPlayableSnapshot *)snapshot {
+- (void)showTracks:(NSArray *)next past:(NSArray *)past current:(SPTPlayerTrack *)current dj:(SGDJPlayableSnapshot *)snapshot
+          playlist:(NSArray<NSString *> *)playlist {
     if (_reordering || _returning || _collectingDrop) {
-        _heldShow = @[next ?: NSNull.null, past ?: NSNull.null, current ?: NSNull.null, snapshot ?: NSNull.null];
+        _heldShow = @[next ?: NSNull.null, past ?: NSNull.null, current ?: NSNull.null, snapshot ?: NSNull.null, playlist ?: @[]];
         return;
     }
     dispatch_block_t restore = [self readingPositionFor:current];
     if (_musicStyle && !_query.length && !restore && self.isViewLoaded && self.tableView.window) [self noteAdvanceAtRest:current];
     _displayedDJ = snapshot;
-    if (_musicStyle && !snapshot && !_fromEditor && !_editor.busy) {
+    if (_musicStyle && !snapshot && next != _tracks && !_fromEditor && !_editor.busy) {
         _fromEditor = YES;
         [[self editor] queueIs:next ?: @[]];
         _fromEditor = NO;
     }
     _tracks = snapshot ? snapshot.tracks : queueTracks(next, kMaxRows, NO);
+    _playlistTracks = playlist;
     // An empty reverse before the queue answers isn't authoritative. Keep the rows being read,
     // not a pending offset: the fetch then anchors wherever the user has moved in the meantime.
     BOOL holdHistory = restore && _reportedKey && !_completedKey && self.tableView.contentOffset.y < [self restOffset];
@@ -836,10 +861,9 @@ typedef NS_ENUM(NSUInteger, SGRQueueDragFinish) {
 }
 
 - (void)presentGroupsRestoring:(dispatch_block_t)restore {
-    if (_musicStyle) {
-        _autoplay = [self autoplayHere];
-        if (_autoplay == SGAutoplayOff) _autoplayWasOff = YES;
-    }
+    _autoplay = [self autoplayHere];
+    if (_musicStyle && _autoplay == SGAutoplayOff) _autoplayWasOff = YES;
+    if (_upNext) [self configureBar:_upNext.bar];
     NSArray *signature = [self signature];
     NSArray *previousMatches = _query.length ? [_groups valueForKey:@"tracks"] : nil;
     // Rebuilt every time, so the rows hold the very objects Spotify reported last (a move hands them back).
@@ -916,7 +940,7 @@ static char kCellBadgeKey;
     return @[_query ?: @"", @(SGRExplicitBadgeStyleNow()), @(_showsHistory), _showsHistory ? signatureOf(_historyTracker.tracks) : @[], signatureOf(_current ? @[_current] : @[]),
              signatureOf(_tracks), _musicStyle ? [self sourcesOf:_tracks] : @[], @([self canEditQueue]),
              // The Clear queue heading needs a writable snapshot even while the editor keeps the grips live.
-             @(_snapshot && _lastQueueWritable),
+             @(_snapshot && _lastQueueWritable), @(_playlistTracks.count > 0),
              _musicStyle ? @(_autoplay) : @0, _musicStyle ? @(_autoplayWasOff) : @NO];
 }
 
@@ -969,7 +993,7 @@ static NSString *playingFrom(NSArray<SPTPlayerTrack *> *run) {
     NSMutableArray<SGRQueueGroup *> *groups = [NSMutableArray array];
     NSArray<SPTPlayerTrack *> *historyTracks = _historyTracker.tracks;
     if (_showsHistory && historyTracks.count) {
-        SGRQueueGroup *history = groupOf(SGL(@"settings.player.queue.history", @"History"), nil, historyTracks, NO);
+        SGRQueueGroup *history = groupOf(SGL(@"settings.player.queue.recently_played", @"Recently played"), nil, historyTracks, NO);
         history.history = YES;
         [groups addObject:history];
     }
@@ -1154,13 +1178,17 @@ static NSString *playingFrom(NSArray<SPTPlayerTrack *> *run) {
         if (submitted) [self submitTracks:submitted snapshot:queue];
     }
     NSArray *shown = submitted ?: queue.nextTracks;
+    NSArray<SGQueueEntry *> *entries = nil;
     if (_musicStyle && !submitted) {
         _fromEditor = YES;
         [[self editor] queueIs:queue.nextTracks ?: @[]];
         _fromEditor = NO;
-        if (_editor.entries.count || !queue.nextTracks.count) shown = [_editor.entries valueForKey:@"track"];
+        if (_editor.entries.count || !queue.nextTracks.count) {
+            entries = _editor.entries;
+            shown = [entries valueForKey:@"track"];
+        }
     }
-    [self showTracks:shown past:queue.prevTracks current:queue.track dj:nil];
+    [self showTracks:shown past:queue.prevTracks current:queue.track dj:nil playlist:entries ? playlistTracks(entries) : playlistFromQueue(shown)];
     [self takeState:SGPlayerState()];
 }
 
@@ -1191,23 +1219,33 @@ static UIViewController *topIn(UIView *from);
 }
 
 - (void)showAutoplay:(BOOL)on {
-    [_autoplaySwitch setOn:on animated:YES];
-    if (_pinnedHeading.onAutoplay) [_pinnedHeading.autoplaySwitch.control setOn:on animated:YES];
+    SGAutoplay state = _autoplay == SGAutoplayUnavailable ? SGAutoplayUnavailable : on ? SGAutoplayOn : SGAutoplayOff;
+    if (!_musicStyle) {
+        [_upNext.bar showAutoplay:state];
+        return;
+    }
+    for (NSInteger section = 0; section < self.tableView.numberOfSections; section++) {
+        SGRQueueMusicHeader *header = (id)[self.tableView headerViewForSection:section];
+        if ([header isKindOfClass:SGRQueueMusicHeader.class]) [header showAutoplay:state];
+    }
+    [_pinnedHeading showAutoplay:state];
 }
 
 - (void)followAutoplay {
-    if (!_musicStyle || ![self queueIsVisible]) return;
+    if (![self queueIsVisible]) return;
     SGAutoplay now = [self autoplayHere];
     if (now == _autoplay) return;
     SGAutoplay before = _autoplay;
     _autoplay = now;
-    if (now == SGAutoplayOff) _autoplayWasOff = YES;
-    BOOL needsReload = (now == SGAutoplayUnavailable) != (before == SGAutoplayUnavailable);
-    if (!needsReload && (_autoplaySwitch || _pinnedHeading.onAutoplay)) {
-        [self showAutoplay:now == SGAutoplayOn];
+    [self showAutoplay:now == SGAutoplayOn];
+    if (!_musicStyle) return;
+    BOOL firstOff = now == SGAutoplayOff && !_autoplayWasOff;
+    if (firstOff) _autoplayWasOff = YES;
+    BOOL needsReload = firstOff || (now == SGAutoplayUnavailable) != (before == SGAutoplayUnavailable);
+    if (needsReload && !_heldShow && !_reordering && !_returning) {
+        [self presentGroupsRestoring:[self readingPositionFor:_current]];
+    } else if (!needsReload) {
         _signature = [self signature];
-    } else if (!_heldShow) {
-        [self presentGroupsRestoring:nil];
     }
 }
 
@@ -1294,7 +1332,7 @@ static UIViewController *topIn(UIView *from);
         NSMutableArray<SPTPlayerTrack *> *next = [NSMutableArray arrayWithCapacity:entries.count];
         for (SGQueueEntry *entry in entries) [next addObject:entry.track];
         strongSelf->_fromEditor = YES;
-        [strongSelf showTracks:next past:strongSelf->_historyTracker.rawPast current:strongSelf->_current dj:nil];
+        [strongSelf showTracks:next past:strongSelf->_historyTracker.rawPast current:strongSelf->_current dj:nil playlist:playlistTracks(entries)];
         strongSelf->_fromEditor = NO;
     }];
     _editor.busyChangedWithoutEntries = ^{
@@ -1302,7 +1340,7 @@ static UIViewController *topIn(UIView *from);
         if (![list queueIsVisible] || !list->_musicStyle || list->_snapshot || list->_djOwned || list->_heldShow) return;
         // The displayed report can already include an add that the editor hasn't read yet.
         list->_fromEditor = YES;
-        [list showTracks:list->_tracks past:list->_historyTracker.rawPast current:list->_current dj:nil];
+        [list showTracks:list->_tracks past:list->_historyTracker.rawPast current:list->_current dj:nil playlist:list->_playlistTracks];
         list->_fromEditor = NO;
     };
     return _editor;
@@ -1337,7 +1375,42 @@ static UIViewController *topIn(UIView *from);
     };
 }
 
+- (void)addQueueToPlaylist {
+    if (!_playlistTracks.count) return;
+    NSURLComponents *components = [NSURLComponents componentsWithString:@"spotify:add-to-playlist"];
+    components.queryItems = @[[NSURLQueryItem queryItemWithName:@"entities" value:[_playlistTracks componentsJoinedByString:@","]]];
+    if (!SGOpenSpotifyURI(components.URL)) {
+        [SGAlbumQueueNotice showIn:self.view.window title:SGL(@"settings.player.queue.playlist_failed", @"Could not open Add to playlist")
+                            detail:nil symbol:@"exclamationmark.circle"];
+    }
+}
+
+- (void)toggleQueueAutoplay {
+    SGAutoplay state = [self autoplayHere];
+    if (state != SGAutoplayUnavailable) [self setAutoplay:state == SGAutoplayOff];
+}
+
+- (NSSet<NSString *> *)clearableKeys {
+    if (_displayedDJ || _djOwned || !queueEditable(_snapshot, _reportPlayer)) return nil;
+    NSMutableSet<NSString *> *keys = [NSMutableSet set];
+    for (SGQueueEntry *entry in _editor.entries) {
+        if (entry.part == SGQueuePartQueued && entry.key.length) [keys addObject:entry.key];
+    }
+    return keys;
+}
+
+- (void)configureBar:(SGRQueueHeaderBar *)bar {
+    bar.tintColor = self.embedded || _musicStyle ? SGRPrimary() : UIColor.whiteColor;
+    [bar showAutoplay:_autoplay];
+    bar.save.enabled = _playlistTracks.count > 0;
+    bar.clearQueue.enabled = [self clearableKeys].count > 0;
+    [bar.autoplay addTarget:self action:@selector(toggleQueueAutoplay) forControlEvents:UIControlEventTouchUpInside];
+    [bar.save addTarget:self action:@selector(addQueueToPlaylist) forControlEvents:UIControlEventTouchUpInside];
+    [bar.clearQueue addTarget:self action:@selector(confirmClearQueueFrom:) forControlEvents:UIControlEventTouchUpInside];
+}
+
 - (void)confirmClearQueueFrom:(UIView *)source {
+    if (![self clearableKeys].count) return;
     __weak typeof(self) weakSelf = self;
     SGAskToErase(SGL(@"settings.player.queue.clear_queue.title", @"Clear queue?"),
                  SGL(@"settings.player.queue.clear_queue.message", @"The songs you queued are removed. The album or playlist plays on."),
@@ -1354,11 +1427,7 @@ static UIViewController *topIn(UIView *from);
 }
 
 - (void)clearQueuedTracks {
-    if (![self canEditQueue]) return;
-    NSMutableSet<NSString *> *keys = [NSMutableSet set];
-    for (SGQueueEntry *entry in [self editor].entries) {
-        if (entry.part == SGQueuePartQueued && entry.key.length) [keys addObject:entry.key];
-    }
+    NSSet<NSString *> *keys = [self clearableKeys];
     if (!keys.count) return;
     [[self editor] remove:keys];
 }
@@ -1579,7 +1648,7 @@ static UIViewController *topIn(UIView *from);
 // Filter the displayed history window; do not backfill it with older tracks or submit a queue to Spotify.
 - (void)clearHistory {
     [_historyTracker clear];
-    if (!_heldShow) [self showTracks:_tracks past:@[] current:_current dj:_displayedDJ];
+    if (!_heldShow) [self showTracks:_tracks past:@[] current:_current dj:_displayedDJ playlist:_playlistTracks];
 }
 
 @end

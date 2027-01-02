@@ -343,9 +343,24 @@
 "home.welcome.back" = "欢迎回来";
 "home.welcome.evening" = "晚上好";
 "home.welcome.morning" = "早上好";
+"library.category.albums" = "专辑";
+"library.category.artists" = "艺人";
+"library.category.clear_hint" = "轻点两下以清除筛选";
+"library.category.downloads" = "已下载";
+"library.category.playlists" = "歌单";
+"library.category.songs" = "歌曲";
 "library.filter.singles" = "单曲";
 "library.pin.move_earlier" = "向前移动";
 "library.pin.move_later" = "向后移动";
+"library.section.clear_filter" = "清除";
+"library.section.recently_added" = "最近添加";
+"library.toolbar.downloads.a11y" = "已下载";
+"library.toolbar.downloads.hint" = "打开已下载内容或筛选已下载项目";
+"library.toolbar.menu.profile" = "个人资料";
+"library.toolbar.menu.recents" = "最近";
+"library.toolbar.menu.search" = "搜索";
+"library.toolbar.more.a11y" = "更多";
+"library.toolbar.more.hint" = "排序、更改布局、搜索或打开个人资料";
 "menu.song_options" = "歌曲选项";
 "player.landscape.exit" = "退出全屏";
 "player.track.position" = "播放位置";
@@ -2496,6 +2511,8 @@
 "settings.labs.title" = "实验室";
 "settings.labs.widget.header" = "主屏幕小组件";
 
+"settings.library.category_card.subtitle" = "在音乐库上方显示分组玻璃分类卡片和“最近添加”标题";
+"settings.library.category_card.title" = "分类卡片";
 "settings.library.compact.note" = "文件夹保留其筛选标签。只要菜单无法访问 Spotify 的控件，这些标签就会保留。";
 "settings.library.compact.subtitle" = "隐藏标题下方的筛选标签。旁边的菜单可通过 Spotify 自带控件排序、切换列表与网格视图、清除筛选。";
 "settings.library.compact.title" = "紧凑音乐库";
@@ -2530,6 +2547,7 @@
 "playlist.liked.release" = "%lu 张发行作品";
 "playlist.liked.releases" = "%lu 张发行作品";
 "settings.library.preview.a11y" = "“你的音乐库”预览";
+"settings.library.preview.category_card" = "分类卡片";
 "settings.library.preview.chips" = "筛选标签";
 "settings.library.preview.menu" = "排序与视图菜单";
 "settings.library.preview.sort_row" = "排序方式和视图";
@@ -4519,6 +4537,8 @@
 "settings.player.queue.menu" = "接下来播放";
 "settings.player.queue.now" = "正在播放";
 "settings.player.queue.playing_next" = "接下来播放";
+"settings.player.queue.playlist_failed" = "无法打开添加到歌单";
+"settings.player.queue.recently_played" = "最近播放";
 "settings.player.queue.sleep" = "睡眠定时器";
 "settings.player.queue.sleep.album" = "专辑或歌单结束时";
 "settings.player.queue.sleep.deadline" = "%@ 停止播放";
@@ -6273,6 +6293,7 @@
 "settings.library.layout.subtitle" = "在列表、紧凑、网格或小网格之间选择";
 "settings.library.layout.title" = "布局";
 "settings.library.preview.pinned_row" = "置顶封面行";
+"settings.library.preview.recently_added" = "最近添加";
 "settings.library.preview.search_bar" = "常驻搜索栏";
 "settings.library.search.placeholder" = "在音乐库中搜索";
 "settings.library.search_stays.subtitle" = "在音乐库标题下方固定玻璃质感搜索栏";

@@ -318,9 +318,24 @@
 "home.welcome.back" = "Chào mừng trở lại";
 "home.welcome.evening" = "Chào buổi tối";
 "home.welcome.morning" = "Chào buổi sáng";
+"library.category.albums" = "Album";
+"library.category.artists" = "Nghệ sĩ";
+"library.category.clear_hint" = "Chạm hai lần để xóa bộ lọc";
+"library.category.downloads" = "Nội dung tải xuống";
+"library.category.playlists" = "Danh sách phát";
+"library.category.songs" = "Bài hát";
 "library.filter.singles" = "Đĩa đơn";
 "library.pin.move_earlier" = "Chuyển lên trước";
 "library.pin.move_later" = "Chuyển ra sau";
+"library.section.clear_filter" = "Xóa";
+"library.section.recently_added" = "Mới thêm gần đây";
+"library.toolbar.downloads.a11y" = "Nội dung tải xuống";
+"library.toolbar.downloads.hint" = "Mở nội dung tải xuống hoặc lọc các mục đã tải";
+"library.toolbar.menu.profile" = "Hồ sơ";
+"library.toolbar.menu.recents" = "Gần đây";
+"library.toolbar.menu.search" = "Tìm kiếm";
+"library.toolbar.more.a11y" = "Thêm";
+"library.toolbar.more.hint" = "Sắp xếp, đổi bố cục, tìm kiếm hoặc mở hồ sơ";
 "menu.song_options" = "Tùy chọn bài hát";
 "player.landscape.exit" = "Thoát toàn màn hình";
 "player.track.position" = "Vị trí phát";
@@ -2418,6 +2433,8 @@
 "settings.labs.title" = "Phòng thí nghiệm";
 "settings.labs.widget.header" = "Tiện ích màn hình chính";
 
+"settings.library.category_card.subtitle" = "Hiển thị thẻ danh mục kính được nhóm và tiêu đề Mới thêm gần đây phía trên thư viện";
+"settings.library.category_card.title" = "Thẻ danh mục";
 "settings.library.compact.note" = "Thư mục vẫn giữ các thẻ lọc. Bất cứ khi nào menu không điều khiển được Spotify, các thẻ lọc sẽ giữ nguyên.";
 "settings.library.compact.subtitle" = "Ẩn các thẻ lọc dưới tiêu đề. Một menu bên cạnh dùng để sắp xếp, chuyển đổi giữa danh sách và lưới, và xóa bộ lọc thông qua điều khiển gốc của Spotify.";
 "settings.library.compact.title" = "Thư viện gọn";
@@ -2452,6 +2469,7 @@
 "playlist.liked.release" = "%lu bản phát hành";
 "playlist.liked.releases" = "%lu bản phát hành";
 "settings.library.preview.a11y" = "Xem trước Thư viện của bạn";
+"settings.library.preview.category_card" = "Thẻ danh mục";
 "settings.library.preview.chips" = "Thẻ lọc";
 "settings.library.preview.menu" = "Menu sắp xếp và xem";
 "settings.library.preview.sort_row" = "Thứ tự sắp xếp và kiểu xem";
@@ -4441,6 +4459,8 @@
 "settings.player.queue.menu" = "Phát tiếp theo";
 "settings.player.queue.now" = "Đang phát";
 "settings.player.queue.playing_next" = "Phát tiếp theo";
+"settings.player.queue.playlist_failed" = "Không thể mở Thêm vào danh sách phát";
+"settings.player.queue.recently_played" = "Nghe gần đây";
 "settings.player.queue.sleep" = "Hẹn giờ tắt";
 "settings.player.queue.sleep.album" = "Hết album hoặc playlist";
 "settings.player.queue.sleep.deadline" = "Dừng lúc %@";
@@ -6195,6 +6215,7 @@
 "settings.library.layout.subtitle" = "Chọn giữa Danh sách, Thu gọn, Lưới hoặc Lưới nhỏ";
 "settings.library.layout.title" = "Bố cục";
 "settings.library.preview.pinned_row" = "Hàng ảnh bìa đã ghim";
+"settings.library.preview.recently_added" = "Mới thêm gần đây";
 "settings.library.preview.search_bar" = "Thanh tìm kiếm cố định";
 "settings.library.search.placeholder" = "Tìm trong Thư viện của bạn";
 "settings.library.search_stays.subtitle" = "Ghim thanh tìm kiếm kính mờ bên dưới tiêu đề Thư viện";

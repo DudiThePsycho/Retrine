@@ -388,9 +388,24 @@
 "home.welcome.evening" = "Guten Abend";
 "home.welcome.morning" = "Guten Morgen";
 
+"library.category.albums" = "Alben";
+"library.category.artists" = "Künstler";
+"library.category.clear_hint" = "Doppeltippen, um den Filter zu löschen";
+"library.category.downloads" = "Downloads";
+"library.category.playlists" = "Playlists";
+"library.category.songs" = "Songs";
 "library.filter.singles" = "Singles";
 "library.pin.move_earlier" = "Nach vorne verschieben";
 "library.pin.move_later" = "Nach hinten verschieben";
+"library.section.clear_filter" = "Löschen";
+"library.section.recently_added" = "Zuletzt hinzugefügt";
+"library.toolbar.downloads.a11y" = "Downloads";
+"library.toolbar.downloads.hint" = "Downloads öffnen oder heruntergeladene Elemente filtern";
+"library.toolbar.menu.profile" = "Profil";
+"library.toolbar.menu.recents" = "Zuletzt";
+"library.toolbar.menu.search" = "Suche";
+"library.toolbar.more.a11y" = "Mehr";
+"library.toolbar.more.hint" = "Sortieren, Layout ändern, suchen oder Profil öffnen";
 
 "liked.added" = "Zu Lieblingssongs hinzugefügt";
 
@@ -2904,6 +2919,8 @@
 "settings.layout.later" = "Du kannst dies später unter Retrine → App-Layout ändern.";
 "settings.layout.reopen" = "Öffne Spotify nach dem Schließen erneut, um dieses Layout zu nutzen.";
 
+"settings.library.category_card.subtitle" = "Zeigt über deiner Bibliothek eine gruppierte Glas-Kategoriekarte und die Überschrift „Zuletzt hinzugefügt“";
+"settings.library.category_card.title" = "Kategoriekarte";
 "settings.library.compact.note" = "Ordner behalten ihre Chips. Wenn das Menü Spotifys Steuerung nicht erreichen kann, bleiben die Chips.";
 "settings.library.compact.subtitle" = "Blendet die Filter-Chips unter dem Titel aus. Ein Menü daneben sortiert, wechselt zwischen Liste und Raster und löscht einen Filter über Spotifys eigene Steuerung.";
 "settings.library.compact.title" = "Kompakte Bibliothek";
@@ -2943,9 +2960,11 @@
 "settings.library.playing_color.subtitle" = "Coverfarbe des aktuellen Songs hinter dem Bibliotheks-Header verwenden";
 "settings.library.playing_color.title" = "Farbe des laufenden Songs";
 "settings.library.preview.a11y" = "Vorschau der Bibliothek";
+"settings.library.preview.category_card" = "Kategoriekarte";
 "settings.library.preview.chips" = "Filter-Chips";
 "settings.library.preview.menu" = "Sortier- und Ansichtsmenü";
 "settings.library.preview.pinned_row" = "Reihe angehefteter Cover";
+"settings.library.preview.recently_added" = "Zuletzt hinzugefügt";
 "settings.library.preview.search_bar" = "Dauerhafte Suchleiste";
 "settings.library.preview.sort_row" = "Sortierung und Ansicht";
 "settings.library.preview.title" = "Bibliothek";
@@ -5061,6 +5080,8 @@
 "settings.player.queue.no_matches" = "Keine passenden Titel.";
 "settings.player.queue.now" = "Läuft gerade";
 "settings.player.queue.playing_next" = "Als Nächstes";
+"settings.player.queue.playlist_failed" = "„Zur Playlist hinzufügen“ konnte nicht geöffnet werden";
+"settings.player.queue.recently_played" = "Zuletzt gehört";
 "settings.player.queue.remove" = "Entfernen";
 "settings.player.queue.search" = "Warteschlange durchsuchen";
 "settings.player.queue.sleep" = "Sleep-Timer";

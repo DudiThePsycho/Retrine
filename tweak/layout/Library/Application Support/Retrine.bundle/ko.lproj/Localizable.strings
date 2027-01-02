@@ -82,9 +82,24 @@
 "home.welcome.back" = "다시 오신 것을 환영합니다";
 "home.welcome.evening" = "좋은 저녁입니다";
 "home.welcome.morning" = "좋은 아침입니다";
+"library.category.albums" = "앨범";
+"library.category.artists" = "아티스트";
+"library.category.clear_hint" = "필터를 지우려면 두 번 탭하세요";
+"library.category.downloads" = "오프라인 저장";
+"library.category.playlists" = "플레이리스트";
+"library.category.songs" = "곡";
 "library.filter.singles" = "싱글";
 "library.pin.move_earlier" = "앞으로 이동";
 "library.pin.move_later" = "뒤로 이동";
+"library.section.clear_filter" = "지우기";
+"library.section.recently_added" = "최근 추가됨";
+"library.toolbar.downloads.a11y" = "오프라인 저장";
+"library.toolbar.downloads.hint" = "오프라인 저장 열기 또는 저장된 항목 필터링";
+"library.toolbar.menu.profile" = "프로필";
+"library.toolbar.menu.recents" = "최근 항목";
+"library.toolbar.menu.search" = "검색";
+"library.toolbar.more.a11y" = "더보기";
+"library.toolbar.more.hint" = "정렬, 레이아웃 변경, 검색 또는 프로필 열기";
 "menu.chapters" = "챕터";
 "menu.releases" = "이 곡이 수록된 발매작 보기";
 "menu.releases.current" = "현재 발매작";
@@ -434,6 +449,8 @@
 "settings.player.queue.go_show" = "팟캐스트로 이동";
 "settings.player.queue.move_top" = "맨 위로 이동";
 "settings.player.queue.playing_next" = "다음 재생";
+"settings.player.queue.playlist_failed" = "플레이리스트에 추가를 열 수 없습니다";
+"settings.player.queue.recently_played" = "최근 재생";
 "settings.player.queue.remove" = "제거";
 "settings.player.queue.sleep" = "수면 타이머";
 "settings.player.queue.sleep.album" = "앨범 또는 플레이리스트가 끝나면";
@@ -2227,6 +2244,8 @@
 "settings.labs.title" = "실험실";
 "settings.labs.widget.header" = "홈 화면 위젯";
 
+"settings.library.category_card.subtitle" = "라이브러리 상단에 그룹화된 글래스 카테고리 카드와 최근 추가됨 헤더를 표시합니다";
+"settings.library.category_card.title" = "카테고리 카드";
 "settings.library.compact.note" = "폴더에서는 필터 칩이 유지됩니다. 메뉴가 Spotify 컨트롤에 액세스할 수 없을 때마다 칩이 계속 표시됩니다.";
 "settings.library.compact.subtitle" = "제목 아래의 필터 칩을 숨깁니다. 제목 옆 메뉴에서 Spotify 기본 컨트롤을 통해 정렬, 목록 및 그리드 전환, 필터 해제를 할 수 있습니다.";
 "settings.library.compact.title" = "컴팩트 라이브러리";
@@ -2261,6 +2280,7 @@
 "playlist.liked.release" = "릴리스 %lu개";
 "playlist.liked.releases" = "릴리스 %lu개";
 "settings.library.preview.a11y" = "내 라이브러리 미리보기";
+"settings.library.preview.category_card" = "카테고리 카드";
 "settings.library.preview.chips" = "필터 칩";
 "settings.library.preview.menu" = "정렬 및 보기 메뉴";
 "settings.library.preview.sort_row" = "정렬 순서 및 보기";
@@ -6200,6 +6220,7 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.library.layout.subtitle" = "목록, 간단히, 그리드 또는 작은 그리드 중 선택";
 "settings.library.layout.title" = "레이아웃";
 "settings.library.preview.pinned_row" = "고정된 커버 행";
+"settings.library.preview.recently_added" = "최근 추가됨";
 "settings.library.preview.search_bar" = "고정 검색 막대";
 "settings.library.search.placeholder" = "내 라이브러리에서 검색";
 "settings.library.search_stays.subtitle" = "라이브러리 헤더 아래에 글래스 검색 막대 고정";
