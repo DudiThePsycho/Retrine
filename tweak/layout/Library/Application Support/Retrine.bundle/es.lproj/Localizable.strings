@@ -1031,6 +1031,8 @@
 "settings.album.recommendations" = "Álbumes recomendados";
 "settings.album.recommendations.subtitle" = "Mostrar álbumes y EP en lugar de las sugerencias de Spotify.";
 "album.recommendations.heading" = "Te puede gustar";
+"settings.album.hide_playing_saved_mark.subtitle" = "Oculta la marca de guardado solo en la canción que está sonando";
+"settings.album.hide_playing_saved_mark.title" = "Ocultar marca de guardado en la pista actual";
 "settings.album.hide_track_artists.title" = "Artistas repetidos en pistas";
 "settings.album.neutral_playing_track.subtitle" = "Resalta la fila de la canción en reproducción sin el color de énfasis ni las barras de reproducción";
 "settings.album.neutral_playing_track.title" = "Pista en reproducción neutra";

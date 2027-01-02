@@ -822,6 +822,8 @@
 "settings.album.recommendations" = "專輯推薦";
 "settings.album.recommendations.subtitle" = "以專輯和迷你專輯取代 Spotify 的推薦內容。";
 "album.recommendations.heading" = "你可能喜歡";
+"settings.album.hide_playing_saved_mark.subtitle" = "只隱藏目前播放歌曲的已儲存標記";
+"settings.album.hide_playing_saved_mark.title" = "隱藏正在播放歌曲的已儲存標記";
 "settings.album.hide_track_artists.title" = "重複曲目的藝人";
 "settings.album.logo_effect.subtitle" = "使用為藝人選擇的標誌效果。";
 "settings.album.logo_effect.title" = "專輯標誌效果";

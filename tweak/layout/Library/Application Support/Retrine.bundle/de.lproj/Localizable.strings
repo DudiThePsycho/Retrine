@@ -1031,6 +1031,8 @@
 "settings.album.recommendations" = "Albumempfehlungen";
 "settings.album.recommendations.subtitle" = "Alben und EPs statt der Vorschläge von Spotify anzeigen.";
 "album.recommendations.heading" = "Das könnte dir gefallen";
+"settings.album.hide_playing_saved_mark.subtitle" = "Blendet die Markierung „Gespeichert“ nur beim aktuell gespielten Titel aus";
+"settings.album.hide_playing_saved_mark.title" = "Speichermarkierung beim laufenden Titel ausblenden";
 "settings.album.hide_track_artists.title" = "Wiederholte Titelkünstler";
 "settings.album.logo_effect.subtitle" = "Verwendet den für Künstler gewählten Logo-Effekt.";
 "settings.album.logo_effect.title" = "Logo-Effekt auf Album-Logos";

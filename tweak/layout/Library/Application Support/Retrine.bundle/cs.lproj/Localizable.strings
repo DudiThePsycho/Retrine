@@ -775,6 +775,8 @@
 "settings.album.recommendations" = "Doporučená alba";
 "settings.album.recommendations.subtitle" = "Místo doporučení Spotify zobrazit alba a EP.";
 "album.recommendations.heading" = "Mohlo by se ti líbit";
+"settings.album.hide_playing_saved_mark.subtitle" = "Skryje značku uložení jen u právě přehrávané skladby";
+"settings.album.hide_playing_saved_mark.title" = "Skrýt značku uložení u hrající skladby";
 "settings.album.hide_track_artists.title" = "Opakovaní interpreti skladeb";
 "settings.album.neutral_playing_track.subtitle" = "Zvýrazní řádek hrající skladby bez barvy zvýraznění a ukazatele přehrávání";
 "settings.album.neutral_playing_track.title" = "Neutrální hrající skladba";

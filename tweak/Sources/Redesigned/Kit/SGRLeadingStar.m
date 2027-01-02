@@ -5,6 +5,7 @@
 
 static const CGFloat kStarSide = 10, kStarCenter = 8, kRankGap = 1;
 static char kStarOwner, kHiddenControl, kStarVisibility;
+static char kRowVisibility;
 
 BOOL SGRLeadingStarFits(UIView *row, UIView *rank) {
     BOOL rtl = row.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
@@ -19,9 +20,9 @@ BOOL SGRLeadingStarFits(UIView *row, UIView *rank) {
     });
 }
 
-BOOL SGRSavedControl(UIView *view) {
+BOOL SGRSavedControl(UIView *view, BOOL includeAdded) {
     NSString *key = view.accessibilityIdentifier;
-    return [key hasPrefix:@"Components.UI.AddToButton"] || ([key isEqual:@"Components.UI.AddedToButton"] && SGRLeadingStarOn()) ||
+    return [key hasPrefix:@"Components.UI.AddToButton"] || (includeAdded && [key isEqual:@"Components.UI.AddedToButton"]) ||
            [key isEqual:@"Components.UI.CurationButton"] || [key isEqual:@"Components.UI.CurateUndoButton"];
 }
 
@@ -64,7 +65,7 @@ static void suppress(UIView *control, BOOL saved) {
 @property(nonatomic, weak) UIView *row, *cell;
 @property(nonatomic, strong) NSHashTable<UIView *> *controls;
 @property(nonatomic, strong) UIImageView *star;
-@property(nonatomic) BOOL liked;
+@property(nonatomic) BOOL liked, conceal, saved;
 - (void)watch:(UIView *)control;
 - (void)update;
 - (void)refresh;
@@ -75,43 +76,71 @@ static void suppress(UIView *control, BOOL saved) {
 - (void)watch:(UIView *)control {
     if ([_controls containsObject:control]) return;
     [_controls addObject:control];
+    if (_conceal) {
+        [control addObserver:self forKeyPath:@"accessibilityIdentifier" options:0 context:&kStarVisibility];
+        if ([control isKindOfClass:UIControl.class])
+            [control addObserver:self forKeyPath:@"selected" options:0 context:&kStarVisibility];
+    }
     __weak typeof(self) weak = self;
     SGRObserveVisibilityForKey(control, &kStarVisibility, ^{ [weak refresh]; });
 }
-- (void)detach {
-    for (UIView *control in _controls) {
-        SGRObserveVisibilityForKey(control, &kStarVisibility, nil);
-        suppress(control, NO);
-    }
-    [_star removeFromSuperview];
-    objc_setAssociatedObject(_row, &kStarOwner, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+- (void)observeValueForKeyPath:(NSString *)path ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    if (context == &kStarVisibility) [self refresh];
+    else [super observeValueForKeyPath:path ofObject:object change:change context:context];
 }
+- (void)unwatch:(UIView *)control {
+    if (_conceal) {
+        [control removeObserver:self forKeyPath:@"accessibilityIdentifier" context:&kStarVisibility];
+        if ([control isKindOfClass:UIControl.class])
+            [control removeObserver:self forKeyPath:@"selected" context:&kStarVisibility];
+    }
+    SGRObserveVisibilityForKey(control, &kStarVisibility, nil);
+    suppress(control, NO);
+}
+- (void)detach {
+    UIView *row = _row;
+    _row = nil;
+    if (row) {
+        SGRObserveVisibilityForKey(row, &kRowVisibility, nil);
+        objc_setAssociatedObject(row, &kStarOwner, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    for (UIView *control in _controls) [self unwatch:control];
+    [_controls removeAllObjects];
+    [_star removeFromSuperview];
+}
+- (void)dealloc { [self detach]; }
 - (void)refresh {
-    BOOL shown = _star.superview != nil;
+    if (!_cell || ![_row isDescendantOfView:_cell]) {
+        [self detach];
+        return;
+    }
+    BOOL saved = _saved;
     [self update];
-    if (shown != (_star.superview != nil)) [_cell setNeedsLayout];
+    if (saved != _saved) [_cell setNeedsLayout];
 }
 - (void)update {
     UIView *row = _row;
     BOOL shown = _liked;
     for (UIView *control in _controls.allObjects) {
-        if (![control isDescendantOfView:row] || !SGRSavedControl(control)) {
-            SGRObserveVisibilityForKey(control, &kStarVisibility, nil);
+        BOOL unnamed = _conceal && [control isKindOfClass:UIControl.class] && !control.accessibilityIdentifier.length;
+        if (![control isDescendantOfView:row] || (!unnamed && !SGRSavedControl(control, YES))) {
+            [self unwatch:control];
             [_controls removeObject:control];
-            suppress(control, NO);
             continue;
         }
-        BOOL saved = YES;
+        BOOL saved = !unnamed;
         for (UIView *part = control; part != row; part = part.superview) {
             if (part.hidden || part.alpha <= .01) { saved = NO; break; }
         }
         if ([control.accessibilityIdentifier hasPrefix:@"Components.UI.AddToButton"])
             saved = saved && [control isKindOfClass:UIControl.class] && [(UIControl *)control isSelected];
         saved = saved && SGRCanMoveSavedControl(control);
+        if (_conceal && SGRLeadingStarSuppresses(control) != saved) [_cell setNeedsLayout];
         suppress(control, saved);
         shown |= saved;
     }
-    if (!shown) {
+    _saved = shown;
+    if (!shown || _conceal) {
         [_star removeFromSuperview];
         return;
     }
@@ -141,9 +170,9 @@ void SGRForgetLeadingStar(UIView *cell, const void *key) {
     objc_setAssociatedObject(cell, key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
-BOOL SGRSetLeadingStar(UIView *cell, const void *key, UIView *row, BOOL liked) {
+static BOOL setSavedMark(UIView *cell, const void *key, UIView *row, BOOL liked, BOOL conceal) {
     SGRStarRow *state = objc_getAssociatedObject(cell, key);
-    if (state && (!row || state.row != row)) {
+    if (state && (!row || state.row != row || state.conceal != conceal)) {
         SGRForgetLeadingStar(cell, key);
         state = nil;
     }
@@ -153,23 +182,38 @@ BOOL SGRSetLeadingStar(UIView *cell, const void *key, UIView *row, BOOL liked) {
         state.controls = [NSHashTable weakObjectsHashTable];
         state.cell = cell;
         state.row = row;
+        state.conceal = conceal;
         objc_setAssociatedObject(cell, key, state, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        objc_setAssociatedObject(row, &kStarOwner, state, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        __weak SGRStarRow *weak = state;
+        objc_setAssociatedObject(row, &kStarOwner, ^{ return weak; }, OBJC_ASSOCIATION_COPY_NONATOMIC);
+        SGRObserveVisibilityForKey(row, &kRowVisibility, ^{ [weak refresh]; });
     }
     state.liked = liked;
     SGForEachView(row, ^(UIView *v) {
-        if (SGRSavedControl(v)) [state watch:v];
+        if (SGRSavedControl(v, YES) || (conceal && [v isKindOfClass:UIControl.class] && !v.accessibilityIdentifier.length))
+            [state watch:v];
     });
     [state update];
-    return state.star.superview != nil;
+    return state.saved;
 }
 
-void SGRSavedControlChanged(UIView *control) {
+BOOL SGRSetLeadingStar(UIView *cell, const void *key, UIView *row, BOOL liked) {
+    return setSavedMark(cell, key, row, liked, NO);
+}
+
+BOOL SGRConcealSavedMark(UIView *cell, const void *key, UIView *row) {
+    return setSavedMark(cell, key, row, NO, YES);
+}
+
+BOOL SGRSavedControlChanged(UIView *control) {
     for (UIView *part = control.superview; part; part = part.superview) {
-        SGRStarRow *state = objc_getAssociatedObject(part, &kStarOwner);
+        SGRStarRow *(^owner)(void) = objc_getAssociatedObject(part, &kStarOwner);
+        SGRStarRow *state = owner ? owner() : nil;
         if (!state) continue;
+        if (!state.conceal && !control.accessibilityIdentifier.length) return NO;
         [state watch:control];
         [state refresh];
-        return;
+        return YES;
     }
+    return NO;
 }

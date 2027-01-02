@@ -1053,6 +1053,8 @@
 "settings.album.recommendations" = "앨범 추천";
 "settings.album.recommendations.subtitle" = "Spotify 추천 대신 앨범과 EP를 표시합니다.";
 "album.recommendations.heading" = "좋아할 만한 앨범";
+"settings.album.hide_playing_saved_mark.subtitle" = "현재 재생 중인 곡에서만 저장 표시를 숨깁니다";
+"settings.album.hide_playing_saved_mark.title" = "재생 중인 곡 저장 표시 숨기기";
 "settings.album.hide_track_artists.title" = "중복되는 트랙 아티스트";
 "settings.album.neutral_playing_track.subtitle" = "강조 색상과 재생 막대 없이 재생 중인 곡의 행을 은은하게 표시합니다";
 "settings.album.neutral_playing_track.title" = "재생 중인 곡 중립 표시";

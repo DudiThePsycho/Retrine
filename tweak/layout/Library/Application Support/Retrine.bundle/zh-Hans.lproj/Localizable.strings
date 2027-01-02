@@ -1031,6 +1031,8 @@
 "settings.album.recommendations" = "专辑推荐";
 "settings.album.recommendations.subtitle" = "用专辑和迷你专辑替代 Spotify 的推荐内容。";
 "album.recommendations.heading" = "你可能喜欢";
+"settings.album.hide_playing_saved_mark.subtitle" = "仅隐藏当前播放歌曲的已保存标记";
+"settings.album.hide_playing_saved_mark.title" = "隐藏正在播放歌曲的已保存标记";
 "settings.album.hide_track_artists.title" = "重复的曲目艺人";
 "settings.album.neutral_playing_track.subtitle" = "突出显示正在播放的歌曲所在行，不使用强调色和播放指示条";
 "settings.album.neutral_playing_track.title" = "中性显示正在播放的歌曲";

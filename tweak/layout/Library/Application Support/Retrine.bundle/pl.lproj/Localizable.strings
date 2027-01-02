@@ -698,6 +698,8 @@
 "settings.album.recommendations" = "Polecane albumy";
 "settings.album.recommendations.subtitle" = "Pokazuj albumy i EP-ki zamiast propozycji Spotify.";
 "album.recommendations.heading" = "Może Ci się spodobać";
+"settings.album.hide_playing_saved_mark.subtitle" = "Ukrywa znacznik zapisania tylko przy aktualnie odtwarzanym utworze";
+"settings.album.hide_playing_saved_mark.title" = "Ukryj znacznik zapisania przy bieżącym utworze";
 "settings.album.hide_track_artists.title" = "Powtórzeni wykonawcy przy utworach";
 "settings.album.neutral_playing_track.subtitle" = "Wyróżnia wiersz odtwarzanego utworu bez koloru akcentu i pasków odtwarzania";
 "settings.album.neutral_playing_track.title" = "Neutralny odtwarzany utwór";

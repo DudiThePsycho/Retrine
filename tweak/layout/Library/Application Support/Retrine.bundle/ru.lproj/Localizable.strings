@@ -1031,6 +1031,8 @@
 "settings.album.recommendations" = "Рекомендуемые альбомы";
 "settings.album.recommendations.subtitle" = "Показывать альбомы и мини-альбомы вместо рекомендаций Spotify.";
 "album.recommendations.heading" = "Вам может понравиться";
+"settings.album.hide_playing_saved_mark.subtitle" = "Скрывает отметку о сохранении только у трека, который сейчас играет";
+"settings.album.hide_playing_saved_mark.title" = "Скрыть отметку о сохранении у текущего трека";
 "settings.album.hide_track_artists.title" = "Повторяющиеся исполнители треков";
 "settings.album.neutral_playing_track.subtitle" = "Выделяет строку текущего трека без цвета акцента и индикатора воспроизведения";
 "settings.album.neutral_playing_track.title" = "Нейтральный текущий трек";

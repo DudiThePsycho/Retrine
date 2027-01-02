@@ -323,7 +323,7 @@ static void giveBack(UIButton *button, UIView *animation) {
 
 static void showState(UIButton *button) {
     NSString *identifier = button.accessibilityIdentifier;
-    if (SGRLeadingStarOn() && (SGRSavedControl(button) || SGRLeadingStarSuppresses(button))) SGRSavedControlChanged(button);
+    if (SGRSavedControl(button, YES) || (SGRLeadingStarOn() && SGRLeadingStarSuppresses(button))) SGRSavedControlChanged(button);
     BOOL undo = [identifier isEqualToString:@"Components.UI.CurateUndoButton"];
     if (!undo && ![identifier hasPrefix:@"Components.UI.AddToButton"]) return;
     if (undo && (SGRSavedMarkChosen() == SGRSavedMarkSpotify || !button.imageView.image)) return;
@@ -524,8 +524,13 @@ static id curationContents(UIView *view, id nativeContents, BOOL fromSetter) {
         SGRSavedControlChanged(state.curation);
         state.curation = nil;
     }
-    if (button && !savedIn && SGRLeadingStarOn()) SGRSavedControlChanged(button);
+    BOOL watched = button && !savedIn && SGRSavedControlChanged(button);
     BOOL active = savedIn || (SGRSavedMarkChosen() != SGRSavedMarkSpotify && (saved || SGRPlainCheckOn()));
+    if (!state && (watched || (active && (checkbox || icon)))) {
+        state = [SGRCurationIconState new];
+        objc_setAssociatedObject(view, &kCurationState, state, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    if (watched) state.curation = button;
     if (!checkbox && state.checkbox) {
         state.checkbox = nil;
         SGRObserveVisibilityForKey(view, &kCheckboxObservation, nil);
@@ -544,12 +549,7 @@ static id curationContents(UIView *view, id nativeContents, BOOL fromSetter) {
         }
         return nativeContents;
     }
-    if (!state) {
-        state = [SGRCurationIconState new];
-        objc_setAssociatedObject(view, &kCurationState, state, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    }
     state.savedContents = nativeContents;
-    if (!savedIn && SGRLeadingStarOn()) state.curation = button;
     if (checkbox && state.checkbox != button) {
         state.checkbox = button;
         state.iconView = view;

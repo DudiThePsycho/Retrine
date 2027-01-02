@@ -953,6 +953,8 @@
 "settings.album.recommendations" = "Album đề xuất";
 "settings.album.recommendations.subtitle" = "Hiển thị album và EP thay cho gợi ý của Spotify.";
 "album.recommendations.heading" = "Có thể bạn thích";
+"settings.album.hide_playing_saved_mark.subtitle" = "Chỉ ẩn dấu đã lưu trên bài hát đang phát";
+"settings.album.hide_playing_saved_mark.title" = "Ẩn dấu đã lưu trên bài đang phát";
 "settings.album.hide_track_artists.title" = "Nghệ sĩ lặp lại của bài hát";
 "settings.album.neutral_playing_track.subtitle" = "Làm nổi bật hàng của bài hát đang phát mà không dùng màu nhấn hay thanh phát";
 "settings.album.neutral_playing_track.title" = "Bài hát đang phát trung tính";

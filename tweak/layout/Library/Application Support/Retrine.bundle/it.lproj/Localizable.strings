@@ -868,6 +868,8 @@
 "settings.album.recommendations" = "Album consigliati";
 "settings.album.recommendations.subtitle" = "Mostra album ed EP al posto dei suggerimenti di Spotify.";
 "album.recommendations.heading" = "Potrebbe piacerti";
+"settings.album.hide_playing_saved_mark.subtitle" = "Nasconde il simbolo di salvataggio solo sul brano in riproduzione";
+"settings.album.hide_playing_saved_mark.title" = "Nascondi il simbolo di salvataggio sul brano attuale";
 "settings.album.hide_track_artists.title" = "Artisti ripetuti nei brani";
 "settings.album.neutral_playing_track.subtitle" = "Evidenzia la riga del brano in riproduzione senza il colore principale né le barre di riproduzione";
 "settings.album.neutral_playing_track.title" = "Brano in riproduzione neutro";

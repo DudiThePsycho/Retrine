@@ -945,11 +945,12 @@ static NSArray<UIView *> *trailingControls(UIView *menu, UIView *row, UIView *__
     NSMutableArray<UIView *> *controls = [NSMutableArray array];
     UIView *stack = menu.superview;
     while (stack && stack != row && ![stack.accessibilityIdentifier isEqualToString:@"Encore.StackView"]) stack = stack.superview;
+    BOOL leading = SGRLeadingStarOn();
     SGForEachView(row, ^(UIView *v) {
-        if (SGRSavedControl(v)) {
+        if (SGRSavedControl(v, leading)) {
             if (SGRLeadingStarSuppresses(v)) return;
             if (saved && (!*saved || controlPlaced(v, row))) *saved = v;
-        } else if (!stack || stack == row || ![v isKindOfClass:UIControl.class] || ![v isDescendantOfView:stack]) return;
+        } else if (!stack || stack == row || ![v isKindOfClass:UIControl.class] || ![v isDescendantOfView:stack] || SGRLeadingStarSuppresses(v)) return;
         [controls addObject:v];
     });
     return controls;
@@ -1116,7 +1117,7 @@ static CGSize wrappedCountSize(SGRAlbumCountLabel *count, CGFloat available, CGF
     return count.wrappedSize;
 }
 
-static UIView *applyCount(UIView *cell, UIView *row, UIView *page, UIView *menu, NSArray<UIView *> *controls,
+static UIView *applyCount(UIView *cell, UIView *row, UIView *page, UIView *menu, NSArray<UIView *> *controls, BOOL concealed,
                           NSArray<UIView *> *line, UILabel *title, UILabel *hiddenArtist,
                           SGRAlbumFrames *frames, NSMutableArray<dispatch_block_t> *checks, UILabel *__strong *below) {
     NSString *album = objc_getAssociatedObject(page, &kAlbumKey);
@@ -1183,7 +1184,7 @@ static UIView *applyCount(UIView *cell, UIView *row, UIView *page, UIView *menu,
     CGSize size = count.naturalSize;
 
     BOOL rtl = row.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
-    if (spotify) {
+    if (spotify && (!concealed || unplaced)) {
         // Both status slots belong to the row even before their glyphs bind.
         CGFloat inset = kTrackControlInset + kTrackControlWidth / 2;
         CGFloat center = unplaced ? (rtl ? CGRectGetMinX(row.bounds) + inset : CGRectGetMaxX(row.bounds) - inset)
@@ -1459,6 +1460,10 @@ static char kNeutralKey;
 
 static BOOL neutralOn(void) {
     return SGFlag(SGRKeyAlbumNeutralPlayingTrack, NO);
+}
+
+static BOOL hidePlayingSavedMark(void) {
+    return SGFlag(SGRKeyAlbumHidePlayingSavedMark, NO);
 }
 
 // What marks a cell's playing row, and what of Spotify's and this file's own it hid.
@@ -1747,7 +1752,7 @@ static void forgetOrdinalCell(UIView *cell) {
         NSString *track = SGURIString(SGPlayerState().track.URI);
         if (self->_track == track || [self->_track isEqual:track]) return;
         self->_track = [track copy];
-        if (neutralOn()) layOutAlbumsAgain();
+        if (neutralOn() || hidePlayingSavedMark()) layOutAlbumsAgain();
     });
 }
 @end
@@ -2236,7 +2241,10 @@ static void applyRow(UIView *cell, UIView *page) {
         if (v == cell) break;
     }
 
-    if (show || local) restoreNeutral(cell);
+    if (show || local) {
+        forgetOrdinalCell(cell);
+        restoreNeutral(cell);
+    }
     if (show) {
         SGRShowDressRow((id)cell, row);
         SGRFieldStyleTrack(cell, titleOf(row), SGRFindByIdentifier(row, @"Components.UI.PlayIndicator", NULL), nil, row, SGRAlbumResolvedColor(cell));
@@ -2289,9 +2297,11 @@ static void applyRow(UIView *cell, UIView *page) {
     BOOL mark = NO;
     UIView *wrapper = SGRFindByIdentifier(row, @"Components.UI.PlayIndicator", NULL);
     if (sg_trackNumbers) [ordinalCells addObject:cell];
-    observeOrdinalSignal(cell, neutral || (sg_trackNumbers && !SGRPlayingBarsEnabled()) ? wrapper : nil);
+    BOOL hideSaved = hidePlayingSavedMark();
+    observeOrdinalSignal(cell, neutral || hideSaved || (sg_trackNumbers && !SGRPlayingBarsEnabled()) ? wrapper : nil);
     SGRObserveIndicator(cell, wrapper, row, nil, nil, nil);
-    BOOL playing = neutral && (indicatorPlays(cell, wrapper, row) || playsRow(row));
+    BOOL current = (neutral || hideSaved) && (indicatorPlays(cell, wrapper, row) || playsRow(row));
+    BOOL playing = neutral && current;
     if (!playing) restoreNeutral(cell);
     UIView *indicator = !neutral && SGRVisibleThroughRow(wrapper, row) ? wrapper : nil;
     restoreLine(objc_getAssociatedObject(cell, &kOrdinal), gutter.width ? line : nil);
@@ -2306,14 +2316,17 @@ static void applyRow(UIView *cell, UIView *page) {
     BOOL hideArtist = title && albumArtist && artist && SGRCreditRepeatsAlbum(albumArtist, artist.text, title.text);
     UIView *menu = SGRFindByIdentifier(row, @"Components.UI.ContextMenuButton*", &kMenuKey);
     UIView *saved = nil;
-    BOOL star = SGRLeadingStarOn() && SGRSetLeadingStar(cell, &kLeadingStar, row, NO);
+    BOOL star = NO, concealed = NO;
+    if (hideSaved && current) concealed = SGRConcealSavedMark(cell, &kLeadingStar, row);
+    else if (SGRLeadingStarOn()) star = SGRSetLeadingStar(cell, &kLeadingStar, row, NO);
+    else SGRForgetLeadingStar(cell, &kLeadingStar);
     NSArray *controls = trailingControls(menu, row, &saved);
     SGRAlbumDownload *download = reserveDownload(cell, row, menu, saved, title, line, frames, rtl);
     UILabel *below = nil;
     // Measure Spotify's column against the artist's final origin, after both badge slots are vacated.
     BOOL spotifyRow = inRow && SGRAlbumUsesSpotifyCounts();
     if (spotifyRow) applyCredit(cell, row, hideArtist, container, subtitle, title, wrapper, frames);
-    UIView *obstacle = inRow ? applyCount(cell, row, page, menu, controls, line, title, hideArtist ? artist : nil, frames, checks, list ? &below : NULL) : nil;
+    UIView *obstacle = inRow ? applyCount(cell, row, page, menu, controls, concealed, line, title, hideArtist ? artist : nil, frames, checks, list ? &below : NULL) : nil;
     if (!spotifyRow) applyCredit(cell, row, hideArtist, container, subtitle, title, wrapper, frames);
     SGRCreditChange *credit = objc_getAssociatedObject(cell, &kChangeKey);
     CGFloat bottom = fitTrack((id)cell, row, credit, title, aligned, artist, line, indicator, frames, list, below);
@@ -2464,13 +2477,18 @@ static void rowLaidOut(UIView *view) {
 - (void)didMoveToWindow {
     %orig;
     if (!self.window) return;
-    if ([self.accessibilityIdentifier isEqual:kDownloadID] || SGRSavedControl(self)) {
+    if (!self.accessibilityIdentifier.length && [self isKindOfClass:UIControl.class] && hidePlayingSavedMark()) {
+        SGRSavedControlChanged(self);
+        return;
+    }
+    if ([self.accessibilityIdentifier isEqual:kDownloadID] || SGRSavedControl(self, YES)) {
+        if ([self.accessibilityIdentifier isEqual:@"Components.UI.AddedToButton"] && !SGRLeadingStarOn() && !hidePlayingSavedMark()) return;
         UIView *cell = cellOf(self);
         if (cell && trackPage((id)cell)) [cell setNeedsLayout];
         return;
     }
     if (![self.accessibilityIdentifier isEqual:@"Components.UI.PlayIndicator"]) return;
-    if (neutralOn()) {
+    if (neutralOn() || hidePlayingSavedMark()) {
         UIView *cell = cellOf(self);
         if (cell && trackPage((id)cell)) [cell setNeedsLayout];
         return;
@@ -2774,7 +2792,7 @@ static void motionBatch(UICollectionView *list, NSInteger delta) {
         if ([morePages() containsObject:page]) layOutRowsAgain(page);
     }];
     for (NSNotificationName name in @[SGRExplicitBadgeDidChangeNotification, UIAccessibilityDarkerSystemColorsStatusDidChangeNotification, UIApplicationDidBecomeActiveNotification,
-                                      SGRAlbumNeutralPlayingTrackDidChangeNotification]) {
+                                      SGRAlbumNeutralPlayingTrackDidChangeNotification, SGRAlbumHidePlayingSavedMarkDidChangeNotification]) {
         [center addObserverForName:name object:nil queue:nil usingBlock:^(NSNotification *note) { layOutAlbumsAgain(); }];
     }
     // The band and the dot are layers of this file's, which a theme does not repaint.

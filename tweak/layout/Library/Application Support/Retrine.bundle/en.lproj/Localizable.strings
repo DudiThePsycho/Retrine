@@ -1035,6 +1035,8 @@
 "settings.album.hide.year.subtitle" = "Release year in the header";
 "settings.album.hide.year.title" = "Release year";
 "settings.album.hide.you_might_like.title" = "You might also like";
+"settings.album.hide_playing_saved_mark.subtitle" = "Hides the saved mark only on the song that's playing";
+"settings.album.hide_playing_saved_mark.title" = "Hide saved mark on playing track";
 "settings.album.hide_track_artists.title" = "Repeated track artists";
 "settings.album.logo_effect.subtitle" = "Uses the logo effect picked for artists.";
 "settings.album.logo_effect.title" = "Logo effect on album logos";

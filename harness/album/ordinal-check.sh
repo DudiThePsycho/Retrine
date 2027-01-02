@@ -41,6 +41,10 @@ check() {
         -spotifyglass.redesign.album.playCounts.source 0 -spotifyglass.redesign.album.trackNumbers "$1" \
         -spotifyglass.redesign.playingBars "$2" -AppleLanguages '(en)' -AppleLocale en_US
 }
+sh "$HERE/../launch-catalyst.sh" "$APP" 'PASS late saved control binding and owner teardown' \
+    --env "ORDINAL_CACHE=$OUT" --args \
+    -spotifyglass.redesign.album.playCounts.place 0 -spotifyglass.redesign.album.playCounts.source 0 \
+    -spotifyglass.redesign.album.trackNumbers NO -spotifyglass.redesign.playingBars NO -AppleLanguages '(en)' -AppleLocale en_US
 sh "$HERE/../launch-catalyst.sh" "$APP" 'PASS intrinsic album wrapping and late counts' \
     --env "ORDINAL_CACHE=$OUT" --args \
     -spotifyglass.redesign.album.playCounts.place 1 -spotifyglass.redesign.album.playCounts.source 1 \

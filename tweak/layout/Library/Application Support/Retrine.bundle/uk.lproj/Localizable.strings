@@ -774,6 +774,8 @@
 "settings.album.recommendations" = "Рекомендовані альбоми";
 "settings.album.recommendations.subtitle" = "Показувати альбоми й мініальбоми замість рекомендацій Spotify.";
 "album.recommendations.heading" = "Вам може сподобатися";
+"settings.album.hide_playing_saved_mark.subtitle" = "Приховує позначку про збереження лише для треку, який зараз грає";
+"settings.album.hide_playing_saved_mark.title" = "Приховати позначку про збереження поточного треку";
 "settings.album.hide_track_artists.title" = "Повторювані виконавці треків";
 "settings.album.neutral_playing_track.subtitle" = "Виділяє рядок пісні, що грає, без акцентного кольору та індикатора відтворення";
 "settings.album.neutral_playing_track.title" = "Нейтральний трек, що грає";
