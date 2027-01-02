@@ -128,6 +128,13 @@ static UILabel *largeTitleIn(UIView *header) {
     });
 }
 
+static CAGradientLayer *headerFadeIn(UIView *header) {
+    for (CALayer *layer in header.layer.sublayers) {
+        if ([layer isKindOfClass:CAGradientLayer.class] && layer.delegate == nil) return (CAGradientLayer *)layer;
+    }
+    return nil;
+}
+
 static NSString *describeMoreMenu(NSArray<UIMenuElement *> *elements) {
     NSMutableArray<NSString *> *sections = [NSMutableArray array];
     for (UIMenuElement *el in elements) {
@@ -253,7 +260,49 @@ void SGRRunCategoryCardChecks(UIView *page, id chipsModel, UICollectionView *chi
     }
     UIView *capsuleGlass = SGFirstView(plus.superview, ^BOOL(UIView *v) { return SGRIsGlassShape(v) && !v.hidden; });
     HARNESS_CHECK(capsuleGlass != nil);
-    printf("PASS top-right glass capsule toolbar (Downloads, +, More) and Library title (%s)\n", rtl ? "RTL" : "LTR");
+
+    // 3b. Native search/recents/download and avatar views stay alpha-locked at 0 even if Spotify resets alpha to 1.0.
+    UIView *searchCtrl = controls[@"search"];
+    UIView *recentsCtrl = controls[@"recents"];
+    UIView *downloadCtrl = controls[@"download"];
+    UIView *avatarBox = controls[@"face"];
+    UIView *avatarButton = findByID(avatarBox, @"Components.UI.SideDrawerButton");
+    HARNESS_CHECK(searchCtrl && recentsCtrl && downloadCtrl && avatarBox && avatarButton);
+    HARNESS_CHECK(searchCtrl.alpha == 0 && downloadCtrl.alpha == 0 && avatarBox.alpha == 0 && avatarButton.alpha == 0);
+    BOOL recentsWasHidden = recentsCtrl.hidden;
+    [searchCtrl setAlpha:1.0];
+    [downloadCtrl setAlpha:1.0];
+    [avatarBox setAlpha:1.0];
+    [avatarButton setAlpha:1.0];
+    recentsCtrl.hidden = NO;
+    [recentsCtrl setAlpha:1.0];
+    [page setNeedsLayout];
+    [page layoutIfNeeded];
+    HARNESS_CHECK(searchCtrl.alpha == 0 && !searchCtrl.userInteractionEnabled && searchCtrl.accessibilityElementsHidden);
+    HARNESS_CHECK(downloadCtrl.alpha == 0 && recentsCtrl.alpha == 0);
+    HARNESS_CHECK(avatarBox.alpha == 0 && !avatarBox.userInteractionEnabled && avatarBox.accessibilityElementsHidden);
+    HARNESS_CHECK(avatarButton.alpha == 0 && !avatarButton.userInteractionEnabled && avatarButton.accessibilityElementsHidden);
+    recentsCtrl.hidden = recentsWasHidden;
+
+    // Toolbar host never falls back to a 48x48 avatar container when plus is absent.
+    plus.hidden = YES;
+    [page setNeedsLayout];
+    [page layoutIfNeeded];
+    UIButton *dlNoPlus = (UIButton *)findByID(header, @"SGR.Library.Toolbar.Downloads");
+    UIButton *moreNoPlus = (UIButton *)findByID(header, @"SGR.Library.Toolbar.More");
+    HARNESS_CHECK(dlNoPlus && moreNoPlus && !SGRIsAvatar(dlNoPlus.superview) && !SGRIsAvatar(moreNoPlus.superview));
+    plus.hidden = NO;
+    [page setNeedsLayout];
+    [page layoutIfNeeded];
+
+    // 3c. Top header backdrop fade covers the visible header band in Category Card mode (dark theme default).
+    CAGradientLayer *darkFade = headerFadeIn(header);
+    HARNESS_CHECK(darkFade != nil && !darkFade.hidden && CGRectEqualToRect(darkFade.frame, header.bounds) && darkFade.colors.count == 3);
+    CGFloat darkWhite = 1.0, darkAlpha = 0.0;
+    [[UIColor colorWithCGColor:(__bridge CGColorRef)darkFade.colors.firstObject] getWhite:&darkWhite alpha:&darkAlpha];
+    HARNESS_CHECK(darkWhite < 0.10 && fabs(darkAlpha - 0.90) < 0.02);
+    HARNESS_CHECK(CGColorGetAlpha((__bridge CGColorRef)darkFade.colors.lastObject) == 0.0);
+    printf("PASS top-right glass capsule toolbar (Downloads, +, More), locked native controls, header fade, and Library title (%s)\n", rtl ? "RTL" : "LTR");
 
     // 4. Category tap actions: Playlists -> active -> switch to Albums -> Downloads (offscreen) -> Clear -> Songs URI.
     [catHeader.categoryRows[SGRLibraryCategoryPlaylists] sendActionsForControlEvents:UIControlEventTouchUpInside];
@@ -462,14 +511,21 @@ void SGRRunCategoryCardChecks(UIView *page, id chipsModel, UICollectionView *chi
         UIButton *liveMoreBtn = (UIButton *)findByID(header, @"SGR.Library.Toolbar.More");
         HARNESS_CHECK(liveHeader && [liveHeader.sectionTitleLabel.textColor isEqual:light.primary]);
         HARNESS_CHECK(liveMoreBtn && liveMoreBtn.overrideUserInterfaceStyle == UIUserInterfaceStyleLight);
+        CAGradientLayer *lightFade = headerFadeIn(header);
+        HARNESS_CHECK(lightFade != nil && !lightFade.hidden && lightFade.colors.count == 3);
+        CGFloat lr = 0.0, lg = 0.0, lb = 0.0, la = 0.0;
+        [[UIColor colorWithCGColor:(__bridge CGColorRef)lightFade.colors.firstObject] getRed:&lr green:&lg blue:&lb alpha:&la];
+        HARNESS_CHECK(lr > 0.90 && lg > 0.90 && lb > 0.90 && fabs(la - 0.90) < 0.02);
 
         // Yield to custom SGAppBackgroundView.
         harnessCustomBackground = (id)[UIView new];
         [NSNotificationCenter.defaultCenter postNotificationName:SGBackgroundHostDidChange object:page];
         HARNESS_CHECK(findByID(page, @"SGR.Library.PlayingTint") == nil);
+        HARNESS_CHECK(headerFadeIn(header).hidden);
         harnessCustomBackground = nil;
         [NSNotificationCenter.defaultCenter postNotificationName:SGBackgroundHostDidChange object:page];
         HARNESS_CHECK(findByID(page, @"SGR.Library.PlayingTint") != nil);
+        HARNESS_CHECK(headerFadeIn(header) != nil && !headerFadeIn(header).hidden);
 
         // Yield to SGRPageAmbient.
         SGSetEnabled(SGRKeyPageAmbient, YES);
@@ -524,6 +580,11 @@ void SGRRunCategoryCardChecks(UIView *page, id chipsModel, UICollectionView *chi
         [NSNotificationCenter.defaultCenter postNotificationName:SGPageThemeDidChange object:nil];
         [page setNeedsLayout];
         [page layoutIfNeeded];
+        CAGradientLayer *restoredDarkFade = headerFadeIn(header);
+        CGFloat rw = 1.0, ra = 0.0;
+        HARNESS_CHECK(restoredDarkFade != nil && !restoredDarkFade.hidden);
+        [[UIColor colorWithCGColor:(__bridge CGColorRef)restoredDarkFade.colors.firstObject] getWhite:&rw alpha:&ra];
+        HARNESS_CHECK(rw < 0.10 && fabs(ra - 0.90) < 0.02);
     }, ^{
         list.contentOffset = CGPointMake(0, list.contentOffset.y + 1);
         [page layoutIfNeeded];
@@ -539,19 +600,29 @@ void SGRRunCategoryCardChecks(UIView *page, id chipsModel, UICollectionView *chi
     [folder removeFromSuperview];
     printf("PASS folder page excludes category card\n");
 
-    // 8. Live toggle OFF removes card and restores chips; live toggle ON brings card back.
+    // 8. Live toggle OFF removes card, cleans up iOS 26 fade, and restores chips + native search/avatar; live toggle ON brings card and locks back.
     SGSetEnabled(SGRKeyLibraryCategoryCard, NO);
     [NSNotificationCenter.defaultCenter postNotificationName:SGRLibraryLayoutDidChangeNotification object:nil];
     [page setNeedsLayout];
     [page layoutIfNeeded];
     HARNESS_CHECK(SGRLibraryCategoryHeaderIn(list, page, NO) == nil);
     HARNESS_CHECK(filters.alpha > 0.99 && !filters.accessibilityElementsHidden);
+    HARNESS_CHECK(searchCtrl.alpha == 1.0 && searchCtrl.userInteractionEnabled && !searchCtrl.accessibilityElementsHidden);
+    HARNESS_CHECK(avatarBox.alpha == 1.0 && avatarBox.userInteractionEnabled && !avatarBox.accessibilityElementsHidden);
+    HARNESS_CHECK(avatarButton.alpha == 1.0 && avatarButton.userInteractionEnabled && !avatarButton.accessibilityElementsHidden);
+    if (!SGBelowiOS26()) HARNESS_CHECK(headerFadeIn(header) == nil);
     SGSetEnabled(SGRKeyLibraryCategoryCard, YES);
     [NSNotificationCenter.defaultCenter postNotificationName:SGRLibraryLayoutDidChangeNotification object:nil];
     [page setNeedsLayout];
     [page layoutIfNeeded];
     HARNESS_CHECK(SGRLibraryCategoryHeaderIn(list, page, NO) != nil);
-    printf("PASS live toggle off/on restores chips and category card cleanly\n");
+    [searchCtrl setAlpha:1.0];
+    [avatarBox setAlpha:1.0];
+    [avatarButton setAlpha:1.0];
+    HARNESS_CHECK(searchCtrl.alpha == 0 && avatarBox.alpha == 0 && avatarButton.alpha == 0);
+    CAGradientLayer *readdedFade = headerFadeIn(header);
+    HARNESS_CHECK(readdedFade != nil && !readdedFade.hidden && CGRectEqualToRect(readdedFade.frame, header.bounds));
+    printf("PASS live toggle off/on restores chips, native search/avatar, fade cleanup, and category card cleanly\n");
 
     printf("PASS all categorycard\n");
     exit(0);

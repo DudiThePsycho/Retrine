@@ -164,7 +164,14 @@ static void library(UIEdgeInsets insets, BOOL rtl) {
     if (SGRLibraryCategoryCardActive()) {
         expectLibraryCategoryMode(page, header, plus, rtl);
         HARNESS_CHECK(filters.alpha == 0 && filters.accessibilityElementsHidden);
-        HARNESS_CHECK(face.alpha == 0 && !face.hidden && search.alpha == 0 && !search.hidden && download.alpha == 0 && !download.hidden);
+        HARNESS_CHECK(face.alpha == 0 && !face.hidden && search.alpha == 0 && !search.hidden && download.alpha == 0 && !download.hidden && recents.alpha == 0);
+        [search setAlpha:1.0];
+        [face setAlpha:1.0];
+        [download setAlpha:1.0];
+        recents.hidden = NO;
+        [recents setAlpha:1.0];
+        [row layoutIfNeeded];
+        HARNESS_CHECK(face.alpha == 0 && search.alpha == 0 && download.alpha == 0 && recents.alpha == 0);
         return;
     }
     expectLibrary(page, header, @[download, search, plus, face], rtl);

@@ -171,6 +171,7 @@ static void watchRow(UIView *row, UIView *header, NSArray<UIView *> *(*place)(UI
 // Watch even the controls that do not yet have a slot. Our own moves only write transform.
 @interface SGRLibrarySlot : NSObject
 @property (nonatomic, weak) UIView *control;
+@property (nonatomic, weak) UIView *row;
 @property (nonatomic, strong) CALayer *observedLayer;
 @end
 
@@ -183,22 +184,30 @@ static NSArray<NSString *> *slotSignals(void) {
     for (NSString *key in slotSignals()) [_observedLayer removeObserver:self forKeyPath:key];
 }
 - (void)observeValueForKeyPath:(NSString *)path ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
-    if (![change[NSKeyValueChangeOldKey] isEqual:change[NSKeyValueChangeNewKey]]) [self.control.superview setNeedsLayout];
+    if (![change[NSKeyValueChangeOldKey] isEqual:change[NSKeyValueChangeNewKey]])
+        [(self.row ?: self.control.superview) setNeedsLayout];
 }
 @end
+
+static void watchSlot(UIView *view, UIView *header, NSArray<UIView *> *(*place)(UIView *)) {
+    UIView *row = view.superview;
+    while (row && row != header && SGRIsAvatar(row)) row = row.superview;
+    watchRow(row, header, place);
+    if (!objc_getAssociatedObject(view, &kSlotKey)) {
+        SGRLibrarySlot *slot = [SGRLibrarySlot new];
+        slot.control = view;
+        slot.row = row;
+        slot.observedLayer = view.layer;
+        objc_setAssociatedObject(view, &kSlotKey, slot, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        for (NSString *key in slotSignals())
+            [slot.observedLayer addObserver:slot forKeyPath:key options:NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew context:NULL];
+    }
+}
 
 static UIView *slotIn(UIView *header, NSString *identifier, NSArray<UIView *> *(*place)(UIView *)) {
     return SGFirstView(header, ^BOOL(UIView *view) {
         if (identifier ? ![view.accessibilityIdentifier isEqual:identifier] : !SGRIsAvatar(view)) return NO;
-        watchRow(view.superview, header, place);
-        if (!objc_getAssociatedObject(view, &kSlotKey)) {
-            SGRLibrarySlot *slot = [SGRLibrarySlot new];
-            slot.control = view;
-            slot.observedLayer = view.layer;
-            objc_setAssociatedObject(view, &kSlotKey, slot, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-            for (NSString *key in slotSignals())
-                [slot.observedLayer addObserver:slot forKeyPath:key options:NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew context:NULL];
-        }
+        watchSlot(view, header, place);
         return SGRGlassGroupPeerHasSlot(view) && SGShownUnder(view, header);
     });
 }
@@ -254,6 +263,7 @@ static void vanishCardHiddenControl(UIView *control) {
     if (!objc_getAssociatedObject(control, &kCardHiddenKey)) {
         objc_setAssociatedObject(control, &kCardHiddenKey, @(control.alpha > 0 ? control.alpha : 1.0), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
+    SGRHideDropdownPeer(control, YES);
     SGRVanish(control);
 }
 
@@ -262,6 +272,7 @@ static void restoreCardHiddenControl(UIView *control) {
     NSNumber *saved = objc_getAssociatedObject(control, &kCardHiddenKey);
     if (!saved) return;
     objc_setAssociatedObject(control, &kCardHiddenKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    SGRHideDropdownPeer(control, NO);
     control.alpha = saved.doubleValue;
     control.userInteractionEnabled = YES;
     control.accessibilityElementsHidden = NO;
@@ -294,6 +305,13 @@ static UIView *controlRow(UIView *header, NSArray<UIView *> *controls) {
     return row;
 }
 
+static BOOL isCardNativeControlID(NSString *identifier) {
+    return [identifier isEqualToString:@"YourLibraryHeader.recents"]
+        || [identifier isEqualToString:@"YourLibraryHeader.downloadCenter"]
+        || [identifier isEqualToString:@"YourLibraryHeader.search"]
+        || [identifier isEqualToString:@"YourLibraryHeader.plus"];
+}
+
 // The root header's controls at its trailing edge, the avatar last, and the title before them. Answers what it
 // placed in the order it reads, nothing while the header has no control laid out.
 static NSArray<UIView *> *placeRoot(UIView *header) {
@@ -301,34 +319,62 @@ static NSArray<UIView *> *placeRoot(UIView *header) {
     SGRVanish(spotifyTitle);
 
     if (SGRLibraryCategoryCardActive()) {
-        // Keep watching Spotify's native row and its controls so late model updates stay tracked.
-        NSMutableArray<UIView *> *native = [NSMutableArray array];
-        for (NSString *identifier in @[@"YourLibraryHeader.recents", @"YourLibraryHeader.downloadCenter",
-                                       @"YourLibraryHeader.search", @"YourLibraryHeader.plus"]) {
-            UIView *found = SGFirstView(header, ^BOOL(UIView *view) {
-                if (![view.accessibilityIdentifier isEqualToString:identifier]) return NO;
-                watchRow(view.superview, header, placeRoot);
-                return !view.hidden && !CGRectIsEmpty(view.bounds);
-            });
-            if (found) [native addObject:found];
-        }
-        UIView *face = SGFirstView(header, ^BOOL(UIView *view) {
-            if (!SGRIsAvatar(view)) return NO;
-            watchRow(view.superview, header, placeRoot);
-            return !view.hidden && !CGRectIsEmpty(view.bounds);
+        // Watch and lock every native control and avatar view (even if initially hidden or zero-bounds)
+        // so EncoreButton state renders or late model updates cannot make them reappear.
+        NSMutableArray<UIView *> *allMatched = [NSMutableArray array];
+        NSMutableArray<UIView *> *visibleNative = [NSMutableArray array];
+        NSMutableArray<UIView *> *nonAvatar = [NSMutableArray array];
+        NSMutableArray<UIView *> *visibleNonAvatar = [NSMutableArray array];
+        __block UIView *plus = nil;
+        SGForEachView(header, ^(UIView *view) {
+            BOOL isPlus = [view.accessibilityIdentifier isEqualToString:@"YourLibraryHeader.plus"];
+            BOOL isNamed = isCardNativeControlID(view.accessibilityIdentifier);
+            BOOL isAvatar = SGRIsAvatar(view);
+            if (!isNamed && !isAvatar) return;
+            watchSlot(view, header, placeRoot);
+            [allMatched addObject:view];
+            BOOL laidOut = !view.hidden && !CGRectIsEmpty(view.bounds);
+            if (laidOut) [visibleNative addObject:view];
+            if (!isAvatar) {
+                [nonAvatar addObject:view];
+                if (laidOut) [visibleNonAvatar addObject:view];
+            }
+            if (isPlus) {
+                BOOL slotted = SGRGlassGroupPeerHasSlot(view) && SGShownUnder(view, header);
+                BOOL currentSlotted = plus && SGRGlassGroupPeerHasSlot(plus) && SGShownUnder(plus, header);
+                if (!plus || (slotted && !currentSlotted)) plus = view;
+            }
         });
-        if (face) [native addObject:face];
-        if (!native.count) return @[];
 
-        UIView *plus = namedControl(native, @"YourLibraryHeader.plus");
         restoreCardHiddenControl(plus);
-        for (UIView *control in native) {
+        for (UIView *control in allMatched) {
             if (control != plus) vanishCardHiddenControl(control);
         }
+        if (!visibleNative.count) return @[];
 
-        UIView *host = plus.superview ?: native.firstObject.superview ?: header;
+        UIView *rowView = controlRow(header, visibleNonAvatar.count ? visibleNonAvatar : (nonAvatar.count ? nonAvatar : visibleNative));
+        UIView *host = (plus.superview && !SGRIsAvatar(plus.superview)) ? plus.superview : nil;
+        if (!host) {
+            for (UIView *control in visibleNonAvatar) {
+                if (control.superview && !SGRIsAvatar(control.superview)) {
+                    host = control.superview;
+                    break;
+                }
+            }
+        }
+        if (!host) {
+            for (UIView *control in nonAvatar) {
+                if (control.superview && !SGRIsAvatar(control.superview)) {
+                    host = control.superview;
+                    break;
+                }
+            }
+        }
+        if (!host && rowView && !SGRIsAvatar(rowView)) host = rowView;
+        if (!host) host = header;
+
         CGRect safe = SGRHeaderBounds(header);
-        CGRect row = controlRow(header, native).frame;
+        CGRect row = rowView.frame;
         if (CGRectIsEmpty(row)) row = CGRectMake(0, safe.origin.y, safe.size.width, 48);
 
         UIButton *downloadsBtn = SGRLibraryToolbarDownloadsButton(header);
@@ -635,7 +681,7 @@ static void paintHeaderLayers(CAGradientLayer *fade, CALayer *backing, SGRThemeP
     }
     if (backing) {
         backing.backgroundColor = host ? NULL : canvas.CGColor;
-        [host coverBacking:backing];
+        if (!backing.hidden) [host coverBacking:backing];
         backing.sublayers.firstObject.backgroundColor = (palette.hairline ?: SGRStockHairline()).CGColor;
     }
 }
@@ -673,7 +719,7 @@ void SGRLibraryRefreshHeaderLayers(UIView *header) {
     CALayer *backing = objc_getAssociatedObject(header, &kBackingKey);
     NSMapTable *saved = objc_getAssociatedObject(header, &kNativeFades);
     SGRThemePalette *palette = SGRThemeEnabled() && header.window ? SGRThemeForPage(@"library") : nil;
-    SGAppBackgroundView *host = backing && !backing.hidden ? SGBackgroundForRoot(SGRLibraryPageAbove(header)) : nil;
+    SGAppBackgroundView *host = (fade || (backing && !backing.hidden)) ? SGBackgroundForRoot(SGRLibraryPageAbove(header)) : nil;
     UIColor *canvas = host ? UIColor.clearColor : palette.canvas;
     if (!fade && !backing && !canvas && !saved) return;
     [CATransaction begin];
@@ -696,15 +742,29 @@ void SGRLibraryRefreshHeaderLayers(UIView *header) {
     [CATransaction commit];
 }
 
+static void watchBackgroundHostChanges(void) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        [NSNotificationCenter.defaultCenter addObserverForName:SGBackgroundHostDidChange object:nil queue:nil usingBlock:^(NSNotification *note) {
+            if (![note.object isKindOfClass:SGClassOnce(objc_lookUpClass("_TtC28YourLibrary_YourLibraryXImpl15YourLibraryView"))]) return;
+            UIView *live = SGRLibraryRootHeaderIn(note.object);
+            if (live) SGRLibraryRefreshHeaderLayers(live);
+        }];
+    });
+}
+
 static CAGradientLayer *libraryFade(UIView *header) {
     CAGradientLayer *fade = objc_getAssociatedObject(header, &kFade);
     if (!fade) {
+        watchBackgroundHostChanges();
         fade = [CAGradientLayer layer];
         fade.locations = @[@0, @0.53, @1];
         [header.layer insertSublayer:fade atIndex:0];
         objc_setAssociatedObject(header, &kFade, fade, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         SGRLibraryRefreshHeaderLayers(header);
-    } else if (SGRThemeStyle) SGRLibraryRefreshHeaderLayers(header);
+    } else if (fade.hidden || SGRThemeStyle || SGRThemeEnabled() || SGBackgroundForRoot(SGRLibraryPageAbove(header))) {
+        SGRLibraryRefreshHeaderLayers(header);
+    }
     return fade;
 }
 
@@ -722,7 +782,8 @@ static void raiseList(UIView *page, UIView *header) {
     }
     CAGradientLayer *fade = libraryFade(header);
     CGRect band = header.bounds;
-    if (filters) band.size.height = MIN(band.size.height, MAX(0, CGRectGetMinY(filters.frame)));
+    if (filters && !objc_getAssociatedObject(filters, &kCardFoldedKey))
+        band.size.height = MIN(band.size.height, MAX(0, CGRectGetMinY(filters.frame)));
     if (!CGRectEqualToRect(band, fade.frame)) fade.frame = band;
 
     CGRect viewport = content.frame;
@@ -749,14 +810,7 @@ static void backRootChips(UIView *header, UIView *filters) {
     }
     BOOL created = !backing;
     if (!backing) {
-        static dispatch_once_t once;
-        dispatch_once(&once, ^{
-            [NSNotificationCenter.defaultCenter addObserverForName:SGBackgroundHostDidChange object:nil queue:nil usingBlock:^(NSNotification *note) {
-                if (![note.object isKindOfClass:SGClassOnce(objc_lookUpClass("_TtC28YourLibrary_YourLibraryXImpl15YourLibraryView"))]) return;
-                UIView *live = SGRLibraryRootHeaderIn(note.object);
-                if (live) SGRLibraryRefreshHeaderLayers(live);
-            }];
-        });
+        watchBackgroundHostChanges();
         backing = [CALayer layer];
         backing.zPosition = -1;
         backing.masksToBounds = YES;
@@ -968,6 +1022,27 @@ static void layoutCategoryCard(UIView *page, UIView *header, UIView *filters) {
     SGRLibrarySyncCategoryCard(page);
 }
 
+static void syncCategoryHeaderFade(UIView *header) {
+    if (!header) return;
+    if (SGRLibraryCategoryCardActive() && !header.hidden && !CGRectIsEmpty(header.bounds)) {
+        CAGradientLayer *fade = libraryFade(header);
+        if (!CGRectEqualToRect(fade.frame, header.bounds)) {
+            [CATransaction begin];
+            [CATransaction setDisableActions:YES];
+            fade.frame = header.bounds;
+            [CATransaction commit];
+        }
+        return;
+    }
+    if (!SGBelowiOS26()) {
+        CAGradientLayer *fade = objc_getAssociatedObject(header, &kFade);
+        if (fade) {
+            [fade removeFromSuperlayer];
+            objc_setAssociatedObject(header, &kFade, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+    }
+}
+
 static void reconcileLibraryInset(UIScrollView *list, UIView *page, UIView *header, UIView *filters) {
     CGFloat headerReserve = CGRectGetMaxY([header convertRect:header.bounds toView:page]);
     CALayer *backing = objc_getAssociatedObject(header, &kBackingKey);
@@ -1092,6 +1167,7 @@ static void layoutRoot(UIView *page) {
     SGRLibrarySyncLayoutToggleIfNeeded(page);
     layoutCategoryCard(page, header, filters);
     backRootChips(header, filters);
+    syncCategoryHeaderFade(header);
     layoutPersistentSearch(page, header, filters);
     if (SGBelowiOS26()) raiseList(page, header);
     else reconcileChildPass(SGRLibraryListIn(page), page, header);
@@ -1176,6 +1252,7 @@ static void layoutFolder(UIView *page) {
     UIView *filters = filterRow(header);
     layoutCategoryCard(page, header, filters);
     backRootChips(header, filters);
+    syncCategoryHeaderFade(header);
     layoutPersistentSearch(page, header, filters);
     reconcileChildPass(SGRLibraryListIn(page), page, header);
     if (!SGRLibraryCompact()) return;
@@ -1264,7 +1341,10 @@ UIView *SGRLibraryPageAbove(UIView *view) {
             dispatch_block_t refresh = ^{
                 for (UIView *page in sg_rootPages.allObjects) {
                     UIView *header = SGRLibraryRootHeaderIn(page);
-                    if (header) SGRLibraryRefreshToolbarButtons(header);
+                    if (header) {
+                        SGRLibraryRefreshToolbarButtons(header);
+                        SGRLibraryRefreshHeaderLayers(header);
+                    }
                     [page setNeedsLayout];
                 }
             };
