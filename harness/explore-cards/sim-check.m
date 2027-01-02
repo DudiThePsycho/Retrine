@@ -88,9 +88,16 @@ void SGRAnimate(SGRMotion motion, void (^animations)(void), void (^completion)(B
 
 @interface SGRExploreHarnessScrollList : UICollectionView
 @property (nonatomic) BOOL simulatedDragging;
+@property (nonatomic) NSUInteger origInsetCalls;
 @end
 @implementation SGRExploreHarnessScrollList
 - (BOOL)isDragging { return _simulatedDragging || [super isDragging]; }
+- (void)setContentInset:(UIEdgeInsets)inset {
+    // Mirrors SearchPage.x %hook UICollectionView -setContentInset: interception contract.
+    if ([SGRExploreExperienceView interceptContentInset:&inset forList:self]) return;
+    _origInsetCalls++;
+    [super setContentInset:inset];
+}
 @end
 
 static NSCalendar *utcCalendar(void) {
@@ -318,71 +325,52 @@ static void checkBrowseScrollInsetRegression(UIView *host) {
                                                                       collectionViewLayout:[UICollectionViewFlowLayout new]];
     list.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     list.contentSize = CGSizeMake(390, 1800);
-    list.contentInset = UIEdgeInsetsMake(158.0, 0, 100.0, 0);
-    list.contentOffset = CGPointMake(0, -158.0);
+    list.contentInset = UIEdgeInsetsMake(112.0, 0, 100.0, 0);
+    list.contentOffset = CGPointMake(0, -112.0);
     [host addSubview:list];
 
     UIView *explore = [[UIView alloc] initWithFrame:CGRectZero];
 
-    // a) Initial apply adds extra=580 once (158 -> 738) and positions header at y=-580.
+    // a) Initial commit captures raw baseline B=112 and commits H=580 -> top=692, snaps offset at rest.
     HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 580.0));
-    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
-    HARNESS_CHECK(fabs(list.contentOffset.y - (-738.0)) < 0.5);
+    CGFloat committed = 0;
+    HARNESS_CHECK(SGRExploreIsListInsetOwned(list, &committed) && fabs(committed - 580.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentInset.top - 692.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentOffset.y - (-692.0)) < 0.5);
     HARNESS_CHECK(explore.superview == list && fabs(explore.frame.origin.y - (-580.0)) < 0.5);
 
-    // b) Spotify nudging contentInset.top by -1pt and -56pt (collapsing header) across repeated passes
-    //    must NEVER double-add extra (never 1317/1318) and must converge with 0 extra writes.
-    list.contentInset = UIEdgeInsetsMake(737.0, 0, 100.0, 0);
-    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
-    HARNESS_CHECK(fabs(list.contentInset.top - 737.0) < 0.5);
-
-    list.contentInset = UIEdgeInsetsMake(682.0, 0, 100.0, 0);
-    for (int pass = 0; pass < 4; pass++) {
-        HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
-        HARNESS_CHECK(fabs(list.contentInset.top - 682.0) < 0.5);
+    // Simulate downward scroll (-692 -> +864.7) and reverse scroll (+864.7 -> -692) while Spotify
+    // repeatedly writes raw baseline {112, 0, 100, 0}: top MUST stay 692 (never clamping reverse scroll)
+    // and identical effective insets MUST short-circuit with 0 redundant %orig calls.
+    NSUInteger callsBeforeScroll = list.origInsetCalls;
+    const CGFloat scrollPositions[] = { -450.0, 0.0, 409.7, 554.7, 864.7, 400.0, -450.0, -692.0 };
+    for (size_t i = 0; i < sizeof(scrollPositions) / sizeof(*scrollPositions); i++) {
+        list.contentOffset = CGPointMake(0, scrollPositions[i]);
+        list.contentInset = UIEdgeInsetsMake(112.0, 0, 100.0, 0);
+        HARNESS_CHECK(fabs(list.contentInset.top - 692.0) < 0.5);
+        HARNESS_CHECK(fabs(list.contentOffset.y - scrollPositions[i]) < 0.5);
     }
+    HARNESS_CHECK(list.origInsetCalls == callsBeforeScroll);
 
-    // c) Spotify resetting contentInset.top back to baseline (158pt) while user is partially scrolled
-    //    re-applies extra ONCE (738pt) and MUST NOT snap contentOffset.y back to -738pt:
-    //    first when UIKit itself clamps -450 -> -158 on inset shrink, and second when -450 is observed directly.
-    list.contentInset = UIEdgeInsetsMake(738.0, 0, 100.0, 0);
-    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
-    list.contentOffset = CGPointMake(0, -450.0);
-    list.contentInset = UIEdgeInsetsMake(158.0, 0, 100.0, 0);
-    CGFloat offsetAfterReset = list.contentOffset.y;
-    HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 580.0));
-    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
-    HARNESS_CHECK(fabs(list.contentOffset.y - offsetAfterReset) < 0.5);
-    HARNESS_CHECK(list.contentOffset.y > -700.0);
+    // b) Spotify updating bottom inset {112, 0, 160, 0} preserves top = B + H (692) while applying bottom = 160.
+    list.contentInset = UIEdgeInsetsMake(112.0, 0, 160.0, 0);
+    HARNESS_CHECK(list.origInsetCalls == callsBeforeScroll + 1);
+    HARNESS_CHECK(fabs(list.contentInset.top - 692.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentInset.bottom - 160.0) < 0.5);
+    // Repeating {112, 0, 160, 0} short-circuits with 0 extra %orig calls.
+    list.contentInset = UIEdgeInsetsMake(112.0, 0, 160.0, 0);
+    HARNESS_CHECK(list.origInsetCalls == callsBeforeScroll + 1);
 
-    list.contentInset = UIEdgeInsetsMake(158.0, 0, 100.0, 0);
-    list.contentOffset = CGPointMake(0, -450.0);
-    HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 580.0));
-    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
-    HARNESS_CHECK(fabs(list.contentOffset.y - (-450.0)) < 0.5);
-    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 580.0));
-    HARNESS_CHECK(fabs(list.contentInset.top - 738.0) < 0.5);
-
-    // d) Active user dragging down past -738 toward 0 and +300 while a new height (620pt) arrives:
-    //    contentOffset.y never snaps back, contentInset.top stays untouched during drag, and once
-    //    dragging settles (without another manual layout call) the deferred 620pt height reconciles automatically.
+    // c) Height change (580 -> 620) arriving during active drag is deferred without mutating inset/offset
+    //    and reconciles cleanly via kCFRunLoopDefaultMode observer once dragging ends (zero NSTimer).
     list.simulatedDragging = YES;
-    list.contentOffset = CGPointMake(0, 0.0);
-    list.contentInset = UIEdgeInsetsMake(682.0, 0, 100.0, 0);
-    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 620.0));
-    HARNESS_CHECK(SGRExploreHasDeferredInset(list));
-    HARNESS_CHECK(fabs(list.contentInset.top - 682.0) < 0.5);
-    HARNESS_CHECK(fabs(explore.frame.size.height - 580.0) < 0.5);
-    HARNESS_CHECK(fabs(list.contentOffset.y - 0.0) < 0.5);
-
     list.contentOffset = CGPointMake(0, 300.0);
     HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 620.0));
     HARNESS_CHECK(SGRExploreHasDeferredInset(list));
-    HARNESS_CHECK(fabs(list.contentInset.top - 682.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentInset.top - 692.0) < 0.5);
+    HARNESS_CHECK(fabs(explore.frame.size.height - 580.0) < 0.5);
     HARNESS_CHECK(fabs(list.contentOffset.y - 300.0) < 0.5);
 
-    // Scroll settles: watcher must automatically apply deferred 620pt height (base 102 + 620 = 722)
-    // while keeping contentOffset.y at 300pt, then tear itself down.
     list.simulatedDragging = NO;
     NSDate *settleDeadline = [NSDate dateWithTimeIntervalSinceNow:1.0];
     while (SGRExploreHasDeferredInset(list) && [settleDeadline timeIntervalSinceNow] > 0) {
@@ -391,18 +379,61 @@ static void checkBrowseScrollInsetRegression(UIView *host) {
     HARNESS_CHECK(!SGRExploreHasDeferredInset(list));
     HARNESS_CHECK(fabs(explore.frame.size.height - 620.0) < 0.5);
     HARNESS_CHECK(fabs(explore.frame.origin.y - (-620.0)) < 0.5);
-    HARNESS_CHECK(fabs(list.contentInset.top - 722.0) < 0.5);
+    HARNESS_CHECK(fabs(list.contentInset.top - 732.0) < 0.5); // B(112) + H(620)
     HARNESS_CHECK(fabs(list.contentOffset.y - 300.0) < 0.5);
 
-    // e) Toggling Explore OFF restores contentInset.top cleanly to collapsed baseline 102pt and detaches header.
-    HARNESS_CHECK(SGRExploreApplyListInset(list, explore, 0.0));
-    HARNESS_CHECK(!SGRExploreHasDeferredInset(list));
-    HARNESS_CHECK(fabs(list.contentInset.top - 102.0) < 0.5);
+    // d) List handoff & Explore OFF restore exact raw baseline B=112 once and release ownership.
+    NSUInteger callsBeforeRelease = list.origInsetCalls;
+    HARNESS_CHECK(SGRExploreReleaseListInset(list, explore));
+    HARNESS_CHECK(list.origInsetCalls == callsBeforeRelease + 1);
+    HARNESS_CHECK(fabs(list.contentInset.top - 112.0) < 0.5);
+    HARNESS_CHECK(!SGRExploreIsListInsetOwned(list, NULL));
     HARNESS_CHECK(explore.superview == nil && explore.hidden);
-    // Repeated OFF pass does not double-subtract.
-    HARNESS_CHECK(!SGRExploreApplyListInset(list, explore, 0.0));
-    HARNESS_CHECK(fabs(list.contentInset.top - 102.0) < 0.5);
+    // Repeated release is a 0-call no-op and Spotify writes pass through directly afterward.
+    HARNESS_CHECK(!SGRExploreReleaseListInset(list, explore));
+    HARNESS_CHECK(list.origInsetCalls == callsBeforeRelease + 1);
+    list.contentInset = UIEdgeInsetsMake(96.0, 0, 100.0, 0);
+    HARNESS_CHECK(fabs(list.contentInset.top - 96.0) < 0.5);
 
+    // Handoff to a second list owns & restores it independently.
+    SGRExploreHarnessScrollList *list2 = [[SGRExploreHarnessScrollList alloc] initWithFrame:CGRectMake(0, 0, 390, 844)
+                                                                       collectionViewLayout:[UICollectionViewFlowLayout new]];
+    list2.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    list2.contentInset = UIEdgeInsetsMake(112.0, 0, 100.0, 0);
+    list2.contentOffset = CGPointMake(0, -112.0);
+    [host addSubview:list2];
+    HARNESS_CHECK(SGRExploreApplyListInset(list2, explore, 580.0));
+    HARNESS_CHECK(fabs(list2.contentInset.top - 692.0) < 0.5);
+
+    // e) Unavailable-layout teardown while list2 remains attached to a window and has a deferred height:
+    //    cancel deferred observer + coalesced release must clear ownership, restore exact baseline B=112,
+    //    and let subsequent Spotify setContentInset: calls pass through untouched.
+    list2.simulatedDragging = YES;
+    HARNESS_CHECK(!SGRExploreApplyListInset(list2, explore, 620.0));
+    HARNESS_CHECK(SGRExploreHasDeferredInset(list2));
+    list2.simulatedDragging = NO;
+    HARNESS_CHECK(list2.window != nil);
+    BOOL wantWhileUnavailable = SGRExploreShouldStayActive(YES, NO, YES, list2.window != nil, NO);
+    HARNESS_CHECK(!wantWhileUnavailable);
+    SGRExploreCancelDeferredInset(list2);
+    __block BOOL drained = NO;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!wantWhileUnavailable) SGRExploreReleaseListInset(list2, explore);
+        drained = YES;
+    });
+    NSDate *drainDeadline = [NSDate dateWithTimeIntervalSinceNow:1.0];
+    while (!drained && [drainDeadline timeIntervalSinceNow] > 0) {
+        [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    }
+    HARNESS_CHECK(drained);
+    HARNESS_CHECK(!SGRExploreIsListInsetOwned(list2, NULL));
+    HARNESS_CHECK(!SGRExploreHasDeferredInset(list2));
+    HARNESS_CHECK(fabs(list2.contentInset.top - 112.0) < 0.5);
+    HARNESS_CHECK(explore.superview == nil && explore.hidden);
+    list2.contentInset = UIEdgeInsetsMake(88.0, 0, 100.0, 0);
+    HARNESS_CHECK(fabs(list2.contentInset.top - 88.0) < 0.5);
+
+    [list2 removeFromSuperview];
     [list removeFromSuperview];
 }
 

@@ -48,22 +48,36 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@interface SGRExploreExperienceView (InsetInterception)
+// Intercepts -[UICollectionView setContentInset:] for owned Explore lists.
+// Updates *inset to preserve (baseTop + committedHeight) on top while keeping left/bottom/right.
+// Returns YES to short-circuit before %orig when the effective inset is already applied.
++ (BOOL)interceptContentInset:(UIEdgeInsets *)inset forList:(UICollectionView *)list;
+@end
+
 // Returns YES only when `list` contains at least one visible, non-collapsed Spotify CategoryCardBrowse cell
 // and Browse categories are not hidden by user preferences.
 BOOL SGRExploreListHasVisibleCategoryCards(UICollectionView * _Nullable list, BOOL hidesGenres);
 
-// Applies `desiredExtra` top inset and frames `experienceView` at y = -effectiveExtra above `list`'s
-// content using SGRExploreResolveTopInset. Idempotent across Spotify header-collapse nudges and
-// resets, defers non-teardown height changes while scrolling and reconciles once scrolling settles.
+// Commits `desiredHeight` top inset ownership on `list` and frames `experienceView` at y = -effectiveHeight.
+// Defers height changes during active scrolling (reconciling via pan/runloop idle observer, no NSTimer).
 // Returns YES if `list.contentInset` was updated immediately.
 BOOL SGRExploreApplyListInset(UICollectionView * _Nullable list,
                               UIView * _Nullable experienceView,
-                              CGFloat desiredExtra);
+                              CGFloat desiredHeight);
 
-// Cancels any pending scroll-settle reconciliation watcher associated with `list`.
+// Releases Explore inset ownership on `list`, cancels any pending settle observer, detaches
+// `experienceView`, and restores Spotify's raw baseline top inset B once.
+BOOL SGRExploreReleaseListInset(UICollectionView * _Nullable list,
+                                UIView * _Nullable experienceView);
+
+// Cancels any pending scroll-settle reconciliation observer associated with `list`.
 void SGRExploreCancelDeferredInset(UICollectionView * _Nullable list);
 
 // YES while a deferred height update is waiting for `list` to finish scrolling.
 BOOL SGRExploreHasDeferredInset(UICollectionView * _Nullable list);
+
+// YES while `list` currently has active Explore inset ownership at `committedHeight` (if non-NULL).
+BOOL SGRExploreIsListInsetOwned(UICollectionView * _Nullable list, CGFloat * _Nullable committedHeight);
 
 NS_ASSUME_NONNULL_END

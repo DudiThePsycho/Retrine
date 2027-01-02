@@ -117,8 +117,10 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     NSUInteger _pendingArtistMetaBatches;
     BOOL _fetchHadError;
     BOOL _disappeared;
+    BOOL _layoutUnavailable;
     BOOL _initialSyncDone;
     BOOL _observedCategoryCards;
+    BOOL _commitScheduled;
     NSUInteger _snapshotVersion;
     NSUInteger _measuredSnapshotVersion;
     CGFloat _measuredWidth;
@@ -145,6 +147,12 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
 - (void)dealloc {
     [NSNotificationCenter.defaultCenter removeObserver:self];
     [self cancelRequests];
+    UICollectionView *list = _list;
+    UIView *view = _experienceView;
+    if (list) {
+        if (NSThread.isMainThread) SGRExploreReleaseListInset(list, view);
+        else dispatch_async(dispatch_get_main_queue(), ^{ SGRExploreReleaseListInset(list, view); });
+    }
 }
 
 - (void)cancelRequests {
@@ -180,17 +188,20 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     [_experienceView purgeImages];
     _experienceView.snapshot = nil;
     _snapshotVersion++;
-    [self applyLayout];
+    [self scheduleCommitLayout];
 }
 
 - (BOOL)isActiveForWork {
-    if (!SGEnabled(SGRKeySearchExploreCards)) return NO;
-    if (_disappeared) return NO;
     UIViewController *owner = _owner;
     UIView *view = owner.viewIfLoaded;
-    if (!owner || !view || !view.window) return NO;
-    if ([self isActivelySearching]) return NO;
-    return YES;
+    BOOL hasWindow = (owner != nil && view != nil && view.window != nil);
+    BOOL searching = hasWindow ? [self isActivelySearching] : NO;
+    return SGRExploreShouldStayActive(
+        SGEnabled(SGRKeySearchExploreCards),
+        _disappeared,
+        _layoutUnavailable,
+        hasWindow,
+        searching);
 }
 
 - (void)dataSourceDidChange:(NSNotification *)note {
@@ -213,7 +224,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         [self scheduleListeningStatsIfNeeded];
         [self applyCurrentSnapshot];
         [self startRemoteFetchIfNeeded];
-        [self applyLayout];
+        [self scheduleCommitLayout];
     });
 }
 
@@ -244,13 +255,25 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     return existing;
 }
 
++ (void)layoutUnavailableForController:(UIViewController *)controller {
+    SGRExploreController *ctrl = [self controllerFor:controller create:NO];
+    if (!ctrl) return;
+    ctrl->_layoutUnavailable = YES;
+    [ctrl cancelRequests];
+    [ctrl scheduleCommitLayout];
+}
+
 + (void)layoutForController:(UIViewController *)controller list:(UICollectionView *)list headerRow:(UIView *)row {
     if (!controller || !list) return;
     BOOL enabled = SGEnabled(SGRKeySearchExploreCards);
     SGRExploreController *ctrl = [self controllerFor:controller create:enabled];
     if (!ctrl) return;
-    BOOL listChanged = (ctrl.list != list);
-    if (listChanged) {
+    ctrl->_layoutUnavailable = NO;
+    if (ctrl.list != list) {
+        UICollectionView *previousList = ctrl.list;
+        if (previousList) {
+            SGRExploreReleaseListInset(previousList, ctrl->_experienceView);
+        }
         ctrl.list = list;
         ctrl->_observedCategoryCards = NO;
         ctrl->_initialSyncDone = NO;
@@ -259,25 +282,10 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         [ctrl teardownDisabled];
         return;
     }
-    // Fast path during active Browse scrolling: avoid full view-tree walks, stats checks,
-    // or inset/offset churn on every collapsing-header layout tick.
-    BOOL isScrolling = list.dragging || list.decelerating;
-    if (isScrolling && ctrl->_initialSyncDone && !ctrl->_disappeared) {
-        if (ctrl->_experienceView.superview == list &&
-            fabs(list.bounds.size.width - ctrl->_measuredWidth) < 0.5) {
-            CGFloat desired = ctrl->_cachedPreferredHeight;
-            if (ctrl->_measuredSnapshotVersion != ctrl->_snapshotVersion) {
-                desired = [ctrl->_experienceView preferredHeightForWidth:list.bounds.size.width];
-                ctrl->_cachedPreferredHeight = desired;
-                ctrl->_measuredSnapshotVersion = ctrl->_snapshotVersion;
-            }
-            SGRExploreApplyListInset(list, ctrl->_experienceView, desired);
-            return;
-        }
-    }
+    // Always evaluate Search/active state (never bypass isActivelySearching while scrolling).
     if (![ctrl isActiveForWork]) {
         [ctrl cancelRequests];
-        [ctrl applyLayout];
+        [ctrl scheduleCommitLayout];
         return;
     }
     if (!ctrl->_initialSyncDone) {
@@ -289,7 +297,22 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     } else if (!ctrl->_experienceView.snapshot) {
         [ctrl applyCurrentSnapshot];
     }
-    [ctrl applyLayout];
+
+    // Never synchronously mutate contentInset inside viewDidLayoutSubviews: coalesce an async
+    // commit only when ownership, height, width, or idle pending-reconcile state requires work.
+    CGFloat width = list.bounds.size.width;
+    BOOL hasData = (ctrl->_experienceView.snapshot && !ctrl->_experienceView.snapshot.isEmpty && width > 0);
+    CGFloat committed = 0;
+    BOOL owned = SGRExploreIsListInsetOwned(list, &committed);
+    BOOL isScrolling = list.dragging || list.decelerating;
+    BOOL needsMeasure = (ctrl->_measuredSnapshotVersion != ctrl->_snapshotVersion || fabs(ctrl->_measuredWidth - width) >= 0.5);
+    BOOL needsCommit = (hasData != owned) || needsMeasure || (!isScrolling && SGRExploreHasDeferredInset(list));
+    if (!needsCommit && hasData && fabs(ctrl->_cachedPreferredHeight - committed) >= 0.5) {
+        needsCommit = YES;
+    }
+    if (needsCommit) {
+        [ctrl scheduleCommitLayout];
+    }
 }
 
 + (void)didAppearForController:(UIViewController *)controller {
@@ -302,7 +325,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         return;
     }
     if (![ctrl isActiveForWork]) {
-        [ctrl applyLayout];
+        [ctrl scheduleCommitLayout];
         return;
     }
     ctrl->_initialSyncDone = YES;
@@ -310,7 +333,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
     [ctrl scheduleListeningStatsIfNeeded];
     [ctrl applyCurrentSnapshot];
     [ctrl startRemoteFetchIfNeeded];
-    [ctrl applyLayout];
+    [ctrl scheduleCommitLayout];
 }
 
 + (void)willDisappearForController:(UIViewController *)controller {
@@ -333,7 +356,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         }
         if (![ctrl isActiveForWork]) {
             [ctrl cancelRequests];
-            [ctrl applyLayout];
+            [ctrl scheduleCommitLayout];
             continue;
         }
         ctrl->_initialSyncDone = YES;
@@ -341,7 +364,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         [ctrl scheduleListeningStatsIfNeeded];
         [ctrl applyCurrentSnapshot];
         [ctrl startRemoteFetchIfNeeded];
-        [ctrl applyLayout];
+        [ctrl scheduleCommitLayout];
     }
 }
 
@@ -381,7 +404,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         strongSelf->_snapshotVersion++;
-        [strongSelf applyLayout];
+        [strongSelf scheduleCommitLayout];
     };
 }
 
@@ -606,7 +629,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
             if (![strongSelf isActiveForWork]) return;
             strongSelf->_listeningSummary = summary;
             [strongSelf applyCurrentSnapshot];
-            [strongSelf applyLayout];
+            [strongSelf scheduleCommitLayout];
         });
     });
 }
@@ -757,7 +780,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         _cached = existing;
         _fetchStarted = YES;
         [self applyCurrentSnapshot];
-        [self applyLayout];
+        [self scheduleCommitLayout];
         return;
     }
 
@@ -829,7 +852,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
         strongSelf->_cached.releases = ordered;
         [strongSelf markFetchCompleteIfReadyForAccount:account];
         [strongSelf applyCurrentSnapshot];
-        [strongSelf applyLayout];
+        [strongSelf scheduleCommitLayout];
     }];
 
     // 2. Load real artist names, portraits, genres, and release->artist URI ownership across all followed artists.
@@ -897,7 +920,7 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
                 }
                 [strongSelf markFetchCompleteIfReadyForAccount:account];
                 [strongSelf applyCurrentSnapshot];
-                [strongSelf applyLayout];
+                [strongSelf scheduleCommitLayout];
             });
         });
         if (cancel) [_cancelArtistMetaBatches addObject:cancel];
@@ -995,29 +1018,40 @@ static NSString *webLinkForSpotifyURI(NSString *uri) {
 
 #pragma mark - Browse CollectionView Inset & Layout Integration
 
-- (void)applyLayout {
+- (void)scheduleCommitLayout {
+    if (_commitScheduled) return;
+    _commitScheduled = YES;
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        strongSelf->_commitScheduled = NO;
+        [strongSelf commitLayoutNow];
+    });
+}
+
+- (void)commitLayoutNow {
     UICollectionView *list = _list;
     if (!list) return;
 
     BOOL want = [self isActiveForWork];
     CGFloat width = list.bounds.size.width;
-    CGFloat extra = 0;
-
-    if (want && width > 0 && _experienceView.snapshot && !_experienceView.snapshot.isEmpty) {
-        BOOL showCategoriesHeader = [self listHasCategoryCards];
-        if (_experienceView.showsBrowseCategoriesHeader != showCategoriesHeader) {
-            _experienceView.showsBrowseCategoriesHeader = showCategoriesHeader;
-            _snapshotVersion++;
-        }
-        if (_measuredSnapshotVersion != _snapshotVersion || fabs(_measuredWidth - width) >= 0.5) {
-            _cachedPreferredHeight = [_experienceView preferredHeightForWidth:width];
-            _measuredWidth = width;
-            _measuredSnapshotVersion = _snapshotVersion;
-        }
-        extra = _cachedPreferredHeight;
+    if (!want || width <= 0 || !_experienceView.snapshot || _experienceView.snapshot.isEmpty) {
+        SGRExploreReleaseListInset(list, _experienceView);
+        return;
     }
 
-    SGRExploreApplyListInset(list, _experienceView, extra);
+    BOOL showCategoriesHeader = [self listHasCategoryCards];
+    if (_experienceView.showsBrowseCategoriesHeader != showCategoriesHeader) {
+        _experienceView.showsBrowseCategoriesHeader = showCategoriesHeader;
+        _snapshotVersion++;
+    }
+    if (_measuredSnapshotVersion != _snapshotVersion || fabs(_measuredWidth - width) >= 0.5) {
+        _cachedPreferredHeight = [_experienceView preferredHeightForWidth:width];
+        _measuredWidth = width;
+        _measuredSnapshotVersion = _snapshotVersion;
+    }
+    SGRExploreApplyListInset(list, _experienceView, _cachedPreferredHeight);
 }
 
 @end

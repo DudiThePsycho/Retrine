@@ -1044,42 +1044,41 @@ BOOL SGRExploreListHasVisibleCategoryCards(UICollectionView *list, BOOL hidesGen
     return NO;
 }
 
-static char kExploreWritingInsetKey;
-static char kExploreInsetStateKey;
+static char kExploreInsetOwnerKey;
 
-@interface SGRExploreInsetBox : NSObject
-@property (nonatomic) SGRExploreInsetState state;
-@property (nonatomic) BOOL hasDeferredExtra;
-@property (nonatomic) CGFloat deferredExtra;
+@interface SGRExploreInsetOwner : NSObject
+@property (nonatomic) SGRExploreInsetOwnership state;
 @property (nonatomic, weak) UICollectionView *list;
 @property (nonatomic, weak) UIView *experienceView;
-@property (nonatomic, strong) NSTimer *settleTimer;
 @property (nonatomic, weak) UIGestureRecognizer *observedPan;
-- (void)armSettleWatcherForList:(UICollectionView *)list experienceView:(UIView *)experienceView extra:(CGFloat)extra;
-- (void)cancelSettleWatcher;
+@property (nonatomic) BOOL reconcileScheduled;
+- (void)armSettleObserverForList:(UICollectionView *)list experienceView:(UIView *)experienceView;
+- (void)disarmSettleObserver;
 @end
 
-@implementation SGRExploreInsetBox
-
-- (void)dealloc {
-    [self cancelSettleWatcher];
+@implementation SGRExploreInsetOwner {
+    CFRunLoopObserverRef _idleObserver;
 }
 
-- (void)cancelSettleWatcher {
-    _hasDeferredExtra = NO;
-    [_settleTimer invalidate];
-    _settleTimer = nil;
+- (void)dealloc {
+    [self disarmSettleObserver];
+}
+
+- (void)disarmSettleObserver {
+    if (_idleObserver) {
+        CFRunLoopRemoveObserver(CFRunLoopGetMain(), _idleObserver, kCFRunLoopDefaultMode);
+        CFRelease(_idleObserver);
+        _idleObserver = NULL;
+    }
     if (_observedPan) {
         [_observedPan removeTarget:self action:@selector(panStateChanged:)];
         _observedPan = nil;
     }
 }
 
-- (void)armSettleWatcherForList:(UICollectionView *)list experienceView:(UIView *)experienceView extra:(CGFloat)extra {
+- (void)armSettleObserverForList:(UICollectionView *)list experienceView:(UIView *)experienceView {
     _list = list;
     _experienceView = experienceView;
-    _deferredExtra = extra;
-    _hasDeferredExtra = YES;
 
     UIGestureRecognizer *pan = list.panGestureRecognizer;
     if (pan && pan != _observedPan) {
@@ -1088,19 +1087,24 @@ static char kExploreInsetStateKey;
         _observedPan = pan;
     }
 
-    if (!_settleTimer.valid) {
+    if (!_idleObserver) {
         __weak typeof(self) weakSelf = self;
-        NSTimer *timer = [NSTimer timerWithTimeInterval:0.05 repeats:YES block:^(NSTimer *tick) {
-            __strong typeof(weakSelf) strongSelf = weakSelf;
-            if (!strongSelf) {
-                [tick invalidate];
-                return;
-            }
-            [strongSelf reconcileIfSettled];
-        }];
-        _settleTimer = timer;
-        // Run in default mode so the watcher stays idle during active touch tracking and fires once scroll settles.
-        [NSRunLoop.mainRunLoop addTimer:timer forMode:NSDefaultRunLoopMode];
+        // Fires only on kCFRunLoopDefaultMode (idle during UITrackingRunLoopMode scroll/deceleration),
+        // reconciling pending height once motion settles with zero NSTimer polling.
+        _idleObserver = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault,
+            kCFRunLoopBeforeWaiting,
+            true,
+            0,
+            ^(CFRunLoopObserverRef observer, CFRunLoopActivity activity) {
+                (void)observer; (void)activity;
+                __strong typeof(weakSelf) strongSelf = weakSelf;
+                if (!strongSelf) return;
+                [strongSelf checkSettledAndSchedule];
+            });
+        if (_idleObserver) {
+            CFRunLoopAddObserver(CFRunLoopGetMain(), _idleObserver, kCFRunLoopDefaultMode);
+        }
     }
 }
 
@@ -1108,44 +1112,106 @@ static char kExploreInsetStateKey;
     if (pan.state == UIGestureRecognizerStateEnded ||
         pan.state == UIGestureRecognizerStateCancelled ||
         pan.state == UIGestureRecognizerStateFailed) {
-        [self reconcileIfSettled];
+        [self checkSettledAndSchedule];
     }
 }
 
-- (void)reconcileIfSettled {
+- (void)checkSettledAndSchedule {
     UICollectionView *list = _list;
-    if (!list || !_hasDeferredExtra) {
-        [self cancelSettleWatcher];
+    if (!list || !_state.hasPendingHeight) {
+        [self disarmSettleObserver];
         return;
     }
     if (list.dragging || list.decelerating) return;
-    CGFloat extra = _deferredExtra;
-    UIView *experienceView = _experienceView;
-    [self cancelSettleWatcher];
-    SGRExploreApplyListInset(list, experienceView, extra);
+    [self disarmSettleObserver];
+    if (_reconcileScheduled) return;
+    _reconcileScheduled = YES;
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        strongSelf->_reconcileScheduled = NO;
+        UICollectionView *targetList = strongSelf->_list;
+        if (!targetList || !strongSelf->_state.hasPendingHeight) return;
+        if (targetList.dragging || targetList.decelerating) {
+            [strongSelf armSettleObserverForList:targetList experienceView:strongSelf->_experienceView];
+            return;
+        }
+        CGFloat pending = (CGFloat)strongSelf->_state.pendingHeight;
+        SGRExploreApplyListInset(targetList, strongSelf->_experienceView, pending);
+    });
+}
+
+@end
+
+@implementation SGRExploreExperienceView (InsetInterception)
+
++ (BOOL)interceptContentInset:(UIEdgeInsets *)inset forList:(UICollectionView *)list {
+    if (!inset || !list) return NO;
+    SGRExploreInsetOwner *owner = objc_getAssociatedObject(list, &kExploreInsetOwnerKey);
+    if (!owner) return NO;
+    SGRExploreInsetOwnership state = owner.state;
+    if (state.writing || !state.active || state.committedHeight <= 0.5) return NO;
+
+    UIEdgeInsets current = list.contentInset;
+    SGRExploreInsets cur = { current.top, current.left, current.bottom, current.right };
+    SGRExploreInsets inc = { inset->top, inset->left, inset->bottom, inset->right };
+    SGRExploreSetterResult result = SGRExploreInterceptContentInset(state, cur, inc);
+    *inset = UIEdgeInsetsMake((CGFloat)result.effectiveInset.top,
+                              (CGFloat)result.effectiveInset.left,
+                              (CGFloat)result.effectiveInset.bottom,
+                              (CGFloat)result.effectiveInset.right);
+    return result.shouldSkipOrig;
 }
 
 @end
 
 void SGRExploreCancelDeferredInset(UICollectionView *list) {
     if (!list) return;
-    SGRExploreInsetBox *box = objc_getAssociatedObject(list, &kExploreInsetStateKey);
-    [box cancelSettleWatcher];
+    SGRExploreInsetOwner *owner = objc_getAssociatedObject(list, &kExploreInsetOwnerKey);
+    if (!owner) return;
+    SGRExploreInsetOwnership state = owner.state;
+    state.hasPendingHeight = NO;
+    state.pendingHeight = 0;
+    owner.state = state;
+    [owner disarmSettleObserver];
 }
 
 BOOL SGRExploreHasDeferredInset(UICollectionView *list) {
     if (!list) return NO;
-    SGRExploreInsetBox *box = objc_getAssociatedObject(list, &kExploreInsetStateKey);
-    return box.hasDeferredExtra;
+    SGRExploreInsetOwner *owner = objc_getAssociatedObject(list, &kExploreInsetOwnerKey);
+    return owner.state.hasPendingHeight;
 }
 
-BOOL SGRExploreApplyListInset(UICollectionView *list, UIView *experienceView, CGFloat desiredExtra) {
-    if (!list || objc_getAssociatedObject(list, &kExploreWritingInsetKey)) return NO;
+BOOL SGRExploreIsListInsetOwned(UICollectionView *list, CGFloat *committedHeight) {
+    if (!list) return NO;
+    SGRExploreInsetOwner *owner = objc_getAssociatedObject(list, &kExploreInsetOwnerKey);
+    if (!owner || !owner.state.active) return NO;
+    if (committedHeight) *committedHeight = (CGFloat)owner.state.committedHeight;
+    return YES;
+}
 
-    SGRExploreInsetBox *box = objc_getAssociatedObject(list, &kExploreInsetStateKey);
-    if (!box) {
-        box = [SGRExploreInsetBox new];
-        objc_setAssociatedObject(list, &kExploreInsetStateKey, box, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+BOOL SGRExploreReleaseListInset(UICollectionView *list, UIView *experienceView) {
+    if (!list) return NO;
+    return SGRExploreApplyListInset(list, experienceView, 0.0);
+}
+
+BOOL SGRExploreApplyListInset(UICollectionView *list, UIView *experienceView, CGFloat desiredHeight) {
+    if (!list) return NO;
+
+    SGRExploreInsetOwner *owner = objc_getAssociatedObject(list, &kExploreInsetOwnerKey);
+    if (owner.state.writing) return NO;
+    CGFloat clampedDesired = MAX(0.0, desiredHeight);
+    if (!owner) {
+        if (clampedDesired <= 0.5) {
+            if (experienceView) {
+                experienceView.hidden = YES;
+                if (experienceView.superview == list) [experienceView removeFromSuperview];
+            }
+            return NO;
+        }
+        owner = [SGRExploreInsetOwner new];
+        objc_setAssociatedObject(list, &kExploreInsetOwnerKey, owner, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
 
     UIEdgeInsets inset = list.contentInset;
@@ -1153,34 +1219,35 @@ BOOL SGRExploreApplyListInset(UICollectionView *list, UIView *experienceView, CG
     CGFloat currentAdjustedTop = list.adjustedContentInset.top;
     CGFloat autoTopInset = MAX(0.0, currentAdjustedTop - inset.top);
     BOOL atTopRest = SGRExploreIsAtTopRest(
-        box.state,
+        owner.state,
         (double)currentAdjustedTop,
         (double)autoTopInset,
         (double)list.contentOffset.y,
         isScrolling);
 
-    CGFloat clampedDesired = MAX(0.0, desiredExtra);
-    SGRExploreInsetDecision decision = SGRExploreResolveTopInset(
-        box.state,
+    SGRExploreCommitDecision decision = SGRExploreCommitHeight(
+        owner.state,
         (double)inset.top,
         (double)clampedDesired,
         isScrolling,
         atTopRest);
-    box.state = decision.nextState;
 
-    if (isScrolling && clampedDesired > 0.5 && fabs(clampedDesired - decision.effectiveExtra) >= 0.5) {
-        [box armSettleWatcherForList:list experienceView:experienceView extra:clampedDesired];
+    // Publish committed state BEFORE forwarding to UIKit so setContentInset: sees the new contract.
+    owner.state = decision.nextState;
+
+    if (owner.state.hasPendingHeight) {
+        [owner armSettleObserverForList:list experienceView:experienceView];
     } else {
-        [box cancelSettleWatcher];
+        [owner disarmSettleObserver];
     }
 
-    CGFloat effectiveExtra = (CGFloat)decision.effectiveExtra;
+    CGFloat effectiveHeight = (CGFloat)decision.effectiveHeight;
     CGFloat width = list.bounds.size.width;
     if (experienceView) {
-        if (effectiveExtra > 0.5 && width > 0) {
+        if (effectiveHeight > 0.5 && width > 0) {
             if (experienceView.superview != list) [list addSubview:experienceView];
             experienceView.hidden = NO;
-            CGRect frame = CGRectMake(0, -effectiveExtra, width, effectiveExtra);
+            CGRect frame = CGRectMake(0, -effectiveHeight, width, effectiveHeight);
             if (!CGRectEqualToRect(experienceView.frame, frame)) {
                 experienceView.frame = frame;
             }
@@ -1190,14 +1257,26 @@ BOOL SGRExploreApplyListInset(UICollectionView *list, UIView *experienceView, CG
         }
     }
 
-    if (!decision.shouldWriteInset) return NO;
+    BOOL wrote = NO;
+    if (decision.shouldWriteInset) {
+        inset.top = (CGFloat)decision.targetTop;
+        SGRExploreInsetOwnership writingState = owner.state;
+        writingState.writing = YES;
+        owner.state = writingState;
+        list.contentInset = inset;
+        writingState.writing = NO;
+        owner.state = writingState;
+        wrote = YES;
 
-    inset.top = (CGFloat)decision.targetTop;
-    objc_setAssociatedObject(list, &kExploreWritingInsetKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    list.contentInset = inset;
-    if (decision.shouldSnapOffsetToTop) {
-        list.contentOffset = CGPointMake(list.contentOffset.x, -list.adjustedContentInset.top);
+        // Only adjust contentOffset outside setContentInset: on genuine idle top-rest transitions.
+        if (decision.shouldSnapOffsetToTop && !list.dragging && !list.decelerating) {
+            list.contentOffset = CGPointMake(list.contentOffset.x, -list.adjustedContentInset.top);
+        }
     }
-    objc_setAssociatedObject(list, &kExploreWritingInsetKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    return YES;
+
+    if (!owner.state.active && !owner.state.hasPendingHeight) {
+        [owner disarmSettleObserver];
+        objc_setAssociatedObject(list, &kExploreInsetOwnerKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    return wrote;
 }

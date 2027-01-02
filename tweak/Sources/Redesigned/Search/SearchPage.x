@@ -232,14 +232,31 @@ static void layoutHeader(UIStackView *row) {
 
 @protocol SGRExploreBrowseHandling <NSObject>
 + (void)layoutForController:(UIViewController *)controller list:(UICollectionView *)list headerRow:(UIView *)row;
++ (void)layoutUnavailableForController:(UIViewController *)controller;
 + (void)didAppearForController:(UIViewController *)controller;
 + (void)willDisappearForController:(UIViewController *)controller;
 + (void)preferencesDidChange;
 @end
 
+@protocol SGRExploreInsetIntercepting <NSObject>
++ (BOOL)interceptContentInset:(UIEdgeInsets *)inset forList:(UICollectionView *)list;
+@end
+
+static Class<SGRExploreInsetIntercepting> sg_insetInterceptor;
+
 static Class<SGRExploreBrowseHandling> exploreControllerClass(void) {
     return (Class<SGRExploreBrowseHandling>)NSClassFromString(@"SGRExploreController");
 }
+
+%hook UICollectionView
+- (void)setContentInset:(UIEdgeInsets)inset {
+    Class<SGRExploreInsetIntercepting> interceptor = sg_insetInterceptor;
+    if (interceptor && [interceptor interceptContentInset:&inset forList:(UICollectionView *)self]) {
+        return;
+    }
+    %orig(inset);
+}
+%end
 
 %hook _TtC21Browse_BrowsePageImpl24BrowsePageViewController
 - (void)viewDidAppear:(BOOL)animated {
@@ -266,7 +283,11 @@ static Class<SGRExploreBrowseHandling> exploreControllerClass(void) {
         SGRThemeStyle(view, nil, canvas);
         SGRThemeStyle(sg_list, nil, canvas);
     }
-    if (!ready) return;
+    if (!ready) {
+        Class<SGRExploreBrowseHandling> explore = exploreControllerClass();
+        if (explore) [explore layoutUnavailableForController:(UIViewController *)self];
+        return;
+    }
     layoutBrowseGlow(view);
     layoutHeader(sg_row);
     if (SGBelowiOS26()) {
@@ -294,6 +315,7 @@ static Class<SGRExploreBrowseHandling> exploreControllerClass(void) {
 %ctor {
     if (!SGRedesignedUI()) return;
     SGRMigrateSearchKeyboard();
+    sg_insetInterceptor = (Class<SGRExploreInsetIntercepting>)NSClassFromString(@"SGRExploreExperienceView");
     sg_browseGlows = [NSHashTable weakObjectsHashTable];
     SGObservePrefs(^{
         dispatch_async(dispatch_get_main_queue(), ^{

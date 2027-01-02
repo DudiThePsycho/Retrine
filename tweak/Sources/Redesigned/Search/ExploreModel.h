@@ -67,34 +67,67 @@ typedef struct {
 } SGRExploreMotifSpec;
 
 typedef struct {
-    BOOL initialized;
+    BOOL active;
+    BOOL hasBase;
     double baseTop;
-    double appliedExtra;
-} SGRExploreInsetState;
+    double committedHeight;
+    BOOL hasPendingHeight;
+    double pendingHeight;
+    BOOL writing;
+} SGRExploreInsetOwnership;
 
 typedef struct {
-    SGRExploreInsetState nextState;
+    double top;
+    double left;
+    double bottom;
+    double right;
+} SGRExploreInsets;
+
+typedef struct {
+    SGRExploreInsets effectiveInset;
+    BOOL shouldSkipOrig;
+} SGRExploreSetterResult;
+
+typedef struct {
+    SGRExploreInsetOwnership nextState;
     double targetTop;
-    double effectiveExtra;
+    double effectiveHeight;
     BOOL shouldWriteInset;
     BOOL shouldSnapOffsetToTop;
-} SGRExploreInsetDecision;
+} SGRExploreCommitDecision;
+
+// Pure setter-interception contract for -[UICollectionView setContentInset:] on an owned list:
+// replaces incoming.top with (baseTop + committedHeight) while preserving left/bottom/right,
+// and short-circuits before %orig when the effective inset already matches currentInset.
+SGRExploreSetterResult SGRExploreInterceptContentInset(
+    SGRExploreInsetOwnership state,
+    SGRExploreInsets currentInset,
+    SGRExploreInsets incomingInset);
+
+// YES only when Explore is enabled, visible in a window, has valid Browse layout parts,
+// and is not actively yielding to Search.
+BOOL SGRExploreShouldStayActive(
+    BOOL enabled,
+    BOOL disappeared,
+    BOOL layoutUnavailable,
+    BOOL hasWindow,
+    BOOL activelySearching);
 
 // Computes whether the list is resting at the top against the effective previous top inset
-// (before any Spotify reset stripped appliedExtra), so partial-scroll resets never snap back to top.
+// (baseTop + committedHeight + autoTopInset while owned, else currentAdjustedTop).
 BOOL SGRExploreIsAtTopRest(
-    SGRExploreInsetState state,
+    SGRExploreInsetOwnership state,
     double currentAdjustedTop,
     double autoTopInset,
     double contentOffsetY,
     BOOL isScrolling);
 
-// Idempotent, bounded top-inset state machine for hosting the Explore header above Spotify's
-// collapsing Browse header without double-adding `extra` when Spotify nudges or resets contentInset.top.
-SGRExploreInsetDecision SGRExploreResolveTopInset(
-    SGRExploreInsetState state,
+// Pure height-commit / teardown contract: captures raw baseline B once before activation,
+// defers new heights during active scrolling, and restores raw baseline B cleanly on release.
+SGRExploreCommitDecision SGRExploreCommitHeight(
+    SGRExploreInsetOwnership state,
     double currentTop,
-    double desiredExtra,
+    double desiredHeight,
     BOOL isScrolling,
     BOOL atTopRest);
 

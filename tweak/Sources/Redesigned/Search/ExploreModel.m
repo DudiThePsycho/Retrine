@@ -277,87 +277,120 @@ NSArray<NSString *> *SGRExploreMetadataPills(SGRExploreCardItem *item, NSDate *r
     return pills;
 }
 
+SGRExploreSetterResult SGRExploreInterceptContentInset(
+    SGRExploreInsetOwnership state,
+    SGRExploreInsets currentInset,
+    SGRExploreInsets incomingInset) {
+    SGRExploreSetterResult result = { incomingInset, NO };
+    if (state.writing || !state.active || state.committedHeight <= 0.5) {
+        return result;
+    }
+    SGRExploreInsets effective = incomingInset;
+    effective.top = fmax(0.0, state.baseTop + state.committedHeight);
+    BOOL sameTop = fabs(currentInset.top - effective.top) < 0.5;
+    BOOL sameOther = (fabs(currentInset.left - effective.left) < 0.01 &&
+                      fabs(currentInset.bottom - effective.bottom) < 0.01 &&
+                      fabs(currentInset.right - effective.right) < 0.01);
+    result.effectiveInset = effective;
+    result.shouldSkipOrig = (sameTop && sameOther);
+    return result;
+}
+
+BOOL SGRExploreShouldStayActive(
+    BOOL enabled,
+    BOOL disappeared,
+    BOOL layoutUnavailable,
+    BOOL hasWindow,
+    BOOL activelySearching) {
+    return enabled && !disappeared && !layoutUnavailable && hasWindow && !activelySearching;
+}
+
 BOOL SGRExploreIsAtTopRest(
-    SGRExploreInsetState state,
+    SGRExploreInsetOwnership state,
     double currentAdjustedTop,
     double autoTopInset,
     double contentOffsetY,
     BOOL isScrolling) {
     if (isScrolling) return NO;
     double safeAuto = (isfinite(autoTopInset) && autoTopInset > 0) ? autoTopInset : 0.0;
-    double effectivePrevTop = (state.initialized && state.appliedExtra > 0.5)
-        ? (state.baseTop + state.appliedExtra + safeAuto)
+    double effectivePrevTop = (state.active && state.hasBase && state.committedHeight > 0.5)
+        ? (state.baseTop + state.committedHeight + safeAuto)
         : currentAdjustedTop;
     return contentOffsetY <= -effectivePrevTop + 2.0;
 }
 
-SGRExploreInsetDecision SGRExploreResolveTopInset(
-    SGRExploreInsetState state,
+SGRExploreCommitDecision SGRExploreCommitHeight(
+    SGRExploreInsetOwnership state,
     double currentTop,
-    double desiredExtra,
+    double desiredHeight,
     BOOL isScrolling,
     BOOL atTopRest) {
     if (!isfinite(currentTop) || currentTop < 0) currentTop = 0;
-    if (!isfinite(desiredExtra) || desiredExtra < 0) desiredExtra = 0;
+    if (!isfinite(desiredHeight) || desiredHeight < 0) desiredHeight = 0;
 
-    SGRExploreInsetDecision decision = { state, currentTop, state.appliedExtra, NO, NO };
+    SGRExploreCommitDecision decision = { state, currentTop, state.active ? state.committedHeight : 0.0, NO, NO };
 
-    if (!state.initialized) {
-        state.initialized = YES;
-        state.baseTop = currentTop;
-        state.appliedExtra = 0;
+    // 1. Release / teardown (desiredHeight == 0): clear ownership and restore raw baseline B once.
+    if (desiredHeight <= 0.5) {
+        if (!state.active && !state.hasBase) {
+            state.hasPendingHeight = NO;
+            state.pendingHeight = 0;
+            decision.nextState = state;
+            decision.targetTop = currentTop;
+            decision.effectiveHeight = 0;
+            decision.shouldWriteInset = NO;
+            decision.shouldSnapOffsetToTop = NO;
+            return decision;
+        }
+        double restoreTop = fmax(0.0, state.hasBase ? state.baseTop : currentTop);
+        state.active = NO;
+        state.hasBase = NO;
+        state.baseTop = 0;
+        state.committedHeight = 0;
+        state.hasPendingHeight = NO;
+        state.pendingHeight = 0;
+        decision.nextState = state;
+        decision.targetTop = restoreTop;
+        decision.effectiveHeight = 0;
+        decision.shouldWriteInset = fabs(currentTop - restoreTop) >= 0.5;
+        decision.shouldSnapOffsetToTop = NO;
+        return decision;
     }
 
-    // Never mutate contentInset or contentOffset mid-drag/deceleration for non-teardown updates.
-    if (isScrolling && desiredExtra > 0.5) {
-        if (state.appliedExtra > 0.5 && currentTop >= state.appliedExtra - 0.5) {
-            double expectedTop = state.baseTop + state.appliedExtra;
-            double distWithExtra = fabs(currentTop - expectedTop);
-            double distWithoutExtra = fabs(currentTop - state.baseTop);
-            if (distWithExtra <= distWithoutExtra) {
-                state.baseTop = fmax(0.0, currentTop - state.appliedExtra);
-            }
+    // 2. Active scrolling: record pendingHeight without mutating contentInset or contentOffset mid-motion.
+    if (isScrolling) {
+        if (!state.active || fabs(desiredHeight - state.committedHeight) >= 0.5) {
+            state.hasPendingHeight = YES;
+            state.pendingHeight = desiredHeight;
+        } else {
+            state.hasPendingHeight = NO;
+            state.pendingHeight = 0;
         }
         decision.nextState = state;
         decision.targetTop = currentTop;
-        decision.effectiveExtra = state.appliedExtra;
+        decision.effectiveHeight = state.active ? state.committedHeight : 0.0;
         decision.shouldWriteInset = NO;
         decision.shouldSnapOffsetToTop = NO;
         return decision;
     }
 
-    double baseTop = state.baseTop;
-    if (state.appliedExtra <= 0.5) {
-        baseTop = currentTop;
-    } else {
-        double expectedTop = state.baseTop + state.appliedExtra;
-        if (fabs(currentTop - expectedTop) < 0.5) {
-            baseTop = state.baseTop;
-        } else if (currentTop < state.appliedExtra - 0.5) {
-            baseTop = currentTop;
-        } else {
-            double distWithExtra = fabs(currentTop - expectedTop);
-            double distWithoutExtra = fabs(currentTop - state.baseTop);
-            BOOL looksResetToBase = (distWithoutExtra < distWithExtra) &&
-                (fabs(currentTop - state.baseTop) <= fmax(24.0, state.appliedExtra * 0.35));
-            if (looksResetToBase) {
-                baseTop = currentTop;
-            } else {
-                baseTop = fmax(0.0, currentTop - state.appliedExtra);
-            }
-        }
+    // 3. Idle activate or height update: capture raw baseline B once before activation.
+    if (!state.active) {
+        state.baseTop = currentTop;
+        state.hasBase = YES;
+        state.active = YES;
     }
+    state.committedHeight = desiredHeight;
+    state.hasPendingHeight = NO;
+    state.pendingHeight = 0;
 
-    double targetTop = fmax(0.0, baseTop + desiredExtra);
-    BOOL needsWrite = fabs(targetTop - currentTop) >= 0.5;
-
-    state.baseTop = baseTop;
-    state.appliedExtra = desiredExtra;
+    double targetTop = fmax(0.0, state.baseTop + state.committedHeight);
+    BOOL needsWrite = fabs(currentTop - targetTop) >= 0.5;
     decision.nextState = state;
     decision.targetTop = targetTop;
-    decision.effectiveExtra = desiredExtra;
+    decision.effectiveHeight = state.committedHeight;
     decision.shouldWriteInset = needsWrite;
-    decision.shouldSnapOffsetToTop = needsWrite && atTopRest && !isScrolling;
+    decision.shouldSnapOffsetToTop = needsWrite && atTopRest;
     return decision;
 }
 

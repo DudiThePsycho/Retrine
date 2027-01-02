@@ -6,6 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SGRExploreController : NSObject
 + (void)layoutForController:(UIViewController *)controller list:(UICollectionView *)list headerRow:(UIView *)row;
++ (void)layoutUnavailableForController:(UIViewController *)controller;
 + (void)didAppearForController:(UIViewController *)controller;
 + (void)willDisappearForController:(UIViewController *)controller;
 + (void)preferencesDidChange;

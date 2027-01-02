@@ -262,73 +262,81 @@ static void checkPlaybackStateMatching(void) {
 }
 
 static void checkTopInsetStateMachine(void) {
-    SGRExploreInsetState state = { NO, 0, 0 };
+    SGRExploreInsetOwnership state = { 0 };
 
-    // 1. Initial load: baseline 158pt + Explore 580pt -> 738pt, snaps offset at rest.
-    SGRExploreInsetDecision d = SGRExploreResolveTopInset(state, 158.0, 580.0, NO, YES);
+    // 1. Initial commit captures raw baseline B=112 and commits H=580 -> targetTop=692, snaps offset at rest.
+    HARNESS_CHECK(SGRExploreIsAtTopRest(state, 112.0, 0.0, -112.0, NO));
+    SGRExploreCommitDecision d = SGRExploreCommitHeight(state, 112.0, 580.0, NO, YES);
     HARNESS_CHECK(d.shouldWriteInset);
     HARNESS_CHECK(d.shouldSnapOffsetToTop);
-    HARNESS_CHECK(fabs(d.targetTop - 738.0) < 0.01);
-    HARNESS_CHECK(fabs(d.effectiveExtra - 580.0) < 0.01);
+    HARNESS_CHECK(fabs(d.targetTop - 692.0) < 0.01);
+    HARNESS_CHECK(fabs(d.effectiveHeight - 580.0) < 0.01);
+    HARNESS_CHECK(d.nextState.active && d.nextState.hasBase && fabs(d.nextState.baseTop - 112.0) < 0.01);
     state = d.nextState;
 
-    // 2. Repeated Spotify header-collapse nudges (-1pt, -56pt, +56pt) must NEVER double-add extra.
-    d = SGRExploreResolveTopInset(state, 737.0, 580.0, NO, NO);
-    HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
-    HARNESS_CHECK(fabs(d.targetTop - 737.0) < 0.01);
-    state = d.nextState;
-
-    d = SGRExploreResolveTopInset(state, 682.0, 580.0, NO, NO);
-    HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
-    HARNESS_CHECK(fabs(d.targetTop - 682.0) < 0.01);
-    state = d.nextState;
-
-    // Repeated layout ticks at collapsed 682pt converge with zero writes.
-    for (int i = 0; i < 5; i++) {
-        d = SGRExploreResolveTopInset(state, 682.0, 580.0, NO, NO);
-        HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
-        state = d.nextState;
+    // 2. Setter interception on repeated Spotify baseline writes {112, 0, 100, 0} while current is {692, 0, 100, 0}:
+    //    replaces top with B+H=692 and short-circuits BEFORE %orig (0 redundant writes!).
+    SGRExploreInsets current = { 692.0, 0.0, 100.0, 0.0 };
+    SGRExploreInsets spotifyBaseline = { 112.0, 0.0, 100.0, 0.0 };
+    for (int i = 0; i < 6; i++) {
+        SGRExploreSetterResult r = SGRExploreInterceptContentInset(state, current, spotifyBaseline);
+        HARNESS_CHECK(r.shouldSkipOrig);
+        HARNESS_CHECK(fabs(r.effectiveInset.top - 692.0) < 0.01);
+        HARNESS_CHECK(fabs(r.effectiveInset.bottom - 100.0) < 0.01);
     }
 
-    // Header expands back +56pt to 738pt -> zero writes.
-    d = SGRExploreResolveTopInset(state, 738.0, 580.0, NO, NO);
+    // 3. Spotify updates bottom inset {112, 0, 160, 0}: preserves top=B+H (692) and forwards bottom=160.
+    SGRExploreInsets spotifyBottom = { 112.0, 0.0, 160.0, 0.0 };
+    SGRExploreSetterResult rBottom = SGRExploreInterceptContentInset(state, current, spotifyBottom);
+    HARNESS_CHECK(!rBottom.shouldSkipOrig);
+    HARNESS_CHECK(fabs(rBottom.effectiveInset.top - 692.0) < 0.01);
+    HARNESS_CHECK(fabs(rBottom.effectiveInset.bottom - 160.0) < 0.01);
+
+    // 4. Re-entrancy guard: when state.writing == YES, incoming inset passes straight through.
+    SGRExploreInsetOwnership writingState = state;
+    writingState.writing = YES;
+    SGRExploreSetterResult rWrite = SGRExploreInterceptContentInset(writingState, current, spotifyBaseline);
+    HARNESS_CHECK(!rWrite.shouldSkipOrig);
+    HARNESS_CHECK(fabs(rWrite.effectiveInset.top - 112.0) < 0.01);
+
+    // 5. Partial-scroll top-rest check uses effective top (112 + 580 = 692), never snapping from -450.
+    HARNESS_CHECK(!SGRExploreIsAtTopRest(state, 112.0, 0.0, -450.0, NO));
+    HARNESS_CHECK(SGRExploreIsAtTopRest(state, 112.0, 0.0, -692.0, NO));
+
+    // 6. Active scrolling defers height change 580 -> 620 without mutating inset or offset.
+    d = SGRExploreCommitHeight(state, 692.0, 620.0, YES, NO);
     HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.effectiveHeight - 580.0) < 0.01);
+    HARNESS_CHECK(d.nextState.hasPendingHeight && fabs(d.nextState.pendingHeight - 620.0) < 0.01);
     state = d.nextState;
 
-    // 3. Spotify completely resets contentInset.top back to baseline 158pt while partially scrolled at -450pt:
-    //    atTopRest MUST be NO (compared against previous effective top 738, not reset 158), restoring 738 without snapping offset.
-    HARNESS_CHECK(!SGRExploreIsAtTopRest(state, 158.0, 0.0, -450.0, NO));
-    HARNESS_CHECK(SGRExploreIsAtTopRest(state, 158.0, 0.0, -738.0, NO));
-    d = SGRExploreResolveTopInset(state, 158.0, 580.0, NO, SGRExploreIsAtTopRest(state, 158.0, 0.0, -450.0, NO));
-    HARNESS_CHECK(d.shouldWriteInset);
-    HARNESS_CHECK(!d.shouldSnapOffsetToTop);
-    HARNESS_CHECK(fabs(d.targetTop - 738.0) < 0.01);
+    // Settled commit applies pending height 620 -> 112 + 620 = 732 without snapping offset while scrolled.
+    d = SGRExploreCommitHeight(state, 692.0, state.pendingHeight, NO, NO);
+    HARNESS_CHECK(d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.targetTop - 732.0) < 0.01);
+    HARNESS_CHECK(!d.nextState.hasPendingHeight);
     state = d.nextState;
-    d = SGRExploreResolveTopInset(state, 738.0, 580.0, NO, NO);
+
+    // 7. Release / Explore OFF restores exact raw baseline B=112 once and releases ownership.
+    d = SGRExploreCommitHeight(state, 732.0, 0.0, NO, NO);
+    HARNESS_CHECK(d.shouldWriteInset && !d.shouldSnapOffsetToTop);
+    HARNESS_CHECK(fabs(d.targetTop - 112.0) < 0.01);
+    HARNESS_CHECK(!d.nextState.active && !d.nextState.hasBase && fabs(d.nextState.committedHeight) < 0.01);
+    state = d.nextState;
+
+    // Subsequent release is a 0-write no-op, and setter passes through raw Spotify insets untouched.
+    d = SGRExploreCommitHeight(state, 112.0, 0.0, NO, NO);
     HARNESS_CHECK(!d.shouldWriteInset);
-    state = d.nextState;
+    SGRExploreSetterResult rAfter = SGRExploreInterceptContentInset(state, spotifyBaseline, (SGRExploreInsets){ 96.0, 0.0, 100.0, 0.0 });
+    HARNESS_CHECK(!rAfter.shouldSkipOrig && fabs(rAfter.effectiveInset.top - 96.0) < 0.01);
 
-    // 4. Active scrolling defers non-teardown inset changes and never snaps offset.
-    d = SGRExploreResolveTopInset(state, 720.0, 620.0, YES, NO);
-    HARNESS_CHECK(!d.shouldWriteInset && !d.shouldSnapOffsetToTop);
-    HARNESS_CHECK(fabs(d.effectiveExtra - 580.0) < 0.01);
-    state = d.nextState;
-
-    // 5. Toggle Explore OFF while collapsed at 682pt (base=102) -> cleanly restores to 102pt, never double-subtracts.
-    d = SGRExploreResolveTopInset(state, 682.0, 0.0, NO, NO);
-    HARNESS_CHECK(d.shouldWriteInset);
-    HARNESS_CHECK(fabs(d.targetTop - 102.0) < 0.01);
-    state = d.nextState;
-    d = SGRExploreResolveTopInset(state, 102.0, 0.0, NO, NO);
-    HARNESS_CHECK(!d.shouldWriteInset);
-    HARNESS_CHECK(fabs(d.targetTop - 102.0) < 0.01);
-
-    // 6. Toggle Explore OFF after Spotify already reset contentInset.top to 158pt -> no negative inset or double-subtract.
-    SGRExploreInsetState resetCase = { YES, 158.0, 580.0 };
-    d = SGRExploreResolveTopInset(resetCase, 158.0, 0.0, NO, NO);
-    HARNESS_CHECK(!d.shouldWriteInset);
-    HARNESS_CHECK(fabs(d.targetTop - 158.0) < 0.01);
-    HARNESS_CHECK(fabs(d.nextState.appliedExtra) < 0.01);
+    // 8. Activity gate: layoutUnavailable == YES forces inactive even while enabled and still in a window.
+    HARNESS_CHECK(SGRExploreShouldStayActive(YES, NO, NO, YES, NO));
+    HARNESS_CHECK(!SGRExploreShouldStayActive(YES, NO, YES, YES, NO));
+    HARNESS_CHECK(!SGRExploreShouldStayActive(NO, NO, NO, YES, NO));
+    HARNESS_CHECK(!SGRExploreShouldStayActive(YES, YES, NO, YES, NO));
+    HARNESS_CHECK(!SGRExploreShouldStayActive(YES, NO, NO, NO, NO));
+    HARNESS_CHECK(!SGRExploreShouldStayActive(YES, NO, NO, YES, YES));
 }
 
 int main(void) {
