@@ -17,6 +17,8 @@
 #import "Shared/Sing/Sing.h"
 #import "Shared/Haptics/Haptics.h"
 #import "Shared/Player/SGPlayingArtwork.h"
+#import "Shared/Player/AudioQuality.h"
+#import "Shared/AutoMix/SGTransitionActivity.h"
 #include "awake.inc"
 
 @implementation SPTPlayerTrack
@@ -29,8 +31,10 @@
 @end
 @interface LandscapeState : SPTPlayerState
 @property(nonatomic, strong) id restrictions;
+@property(nonatomic) NSInteger bitrateLevel;
 @end
 @implementation LandscapeState
+- (id)playbackQuality { return self; }
 @end
 
 static SPTPlayerState *state;
@@ -59,6 +63,17 @@ void SGTitleHarnessClearState(void) {
     for (id<SGPlayerStateObserver> observer in observers.allObjects) [observer playerStateDidChange:nil];
 }
 SPTPlayerState *SGPlayerState(void) { return state; }
+void SGTitleHarnessQuality(NSInteger bitrate) {
+    ((LandscapeState *)state).bitrateLevel = bitrate;
+    for (id<SGPlayerStateObserver> observer in observers.allObjects)
+        if ([observer respondsToSelector:@selector(playerStateDidReport:)]) [observer playerStateDidReport:state];
+}
+BOOL SGPlayerPlaybackIsRemote(void) { return NO; }
+NSNotificationName const SGPlayerPlaybackLocationDidChangeNotification = @"harness.location";
+NSNotificationName const SGAutoMixActivityDidChangeNotification = @"harness.automix";
+SGTransitionActivity *SGAutoMixCurrentActivity(void) { return nil; }
+BOOL SGStageReady(void) { return NO; }
+void SGShapeGlass(UIView *glass, CGFloat radius, BOOL capsule) {}
 BOOL SGVitrineDJCanRefuse(void) { return NO; }
 void SGVitrineDJRefuse(void) {}
 BOOL SGVitrineDJOn(void) { return YES; }
@@ -166,7 +181,7 @@ UIColor *SGRInkFor(UIView *view, CGFloat alpha, CGFloat lightAlpha, BOOL *plusL)
     return [UIColor.whiteColor colorWithAlphaComponent:alpha];
 }
 BOOL SGFlag(NSString *key, BOOL fallback) {
-    if ([key isEqual:SGKeyPlayerMarqueeLoop]) return [NSUserDefaults.standardUserDefaults boolForKey:key];
+    if ([key isEqual:SGKeyPlayerMarqueeLoop] || [key isEqual:SGKeyPlayerAudioQuality]) return [NSUserDefaults.standardUserDefaults boolForKey:key];
     if ([key hasPrefix:SGRKeyPlayerLandscape]) return [NSUserDefaults.standardUserDefaults boolForKey:key];
     if ([key isEqual:SGRKeyPlayerCoverCD]) return [[NSUserDefaults.standardUserDefaults objectForKey:key] ?: @YES boolValue];
     if ([key isEqual:SGKeyLyricsSimplifyTitles]) return simplify;

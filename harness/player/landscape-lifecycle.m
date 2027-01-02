@@ -11,6 +11,8 @@
 #import "Settings/SGPage.h"
 #import "Shared/CustomVideo/CustomVideo.h"
 #import "Shared/Player/PlayerEvents.h"
+#import "Shared/Player/AudioQuality.h"
+#import "Shared/Player/PlayerVoice.h"
 #import "Redesigned/Lyrics/LyricsTools.h"
 #import "Redesigned/Lyrics/SGRKaraokeView.h"
 #import "title-notification-stubs.h"
@@ -35,6 +37,7 @@ extern UIColor *SGTitleHarnessLit;
 @end
 
 static NSInteger subscriptions = 1; // An independent UIKit client stays subscribed.
+static UIInterfaceOrientation sceneOrientation = UIInterfaceOrientationPortrait;
 static NSMapTable<NSNumber *, UIView *> *shaderViews;
 void SGRShaderLandscape(UIView *field, NSDictionary<NSNumber *, UIView *> *views, BOOL bare) {
     shaderViews = [NSMapTable strongToWeakObjectsMapTable];
@@ -533,12 +536,53 @@ void checkLandscapeMixer(UIViewController *screen) {
     HARNESS_CHECK(!host.alpha && stage.alpha == lines && controls.alpha == player);
 }
 
+static UIView *checkQuality(SGRLandscapeLyricsController *screen, NSString *text) {
+    UIView *view = screen.view;
+    [view layoutIfNeeded];
+    SGRPlayerScrubber *bar = [screen valueForKey:@"_scrubber"];
+    UIView *badge = SGAudioQualityShownBadge(view);
+    HARNESS_CHECK(badge && [[badge valueForKey:@"text"] isEqual:text] && badge.superview == bar.superview);
+    HARNESS_CHECK(badge.isAccessibilityElement && bar.isAccessibilityElement);
+    CGRect chip = [badge convertRect:badge.bounds toView:bar];
+    HARNESS_CHECK(CGRectGetMinX(chip) >= bar.played.intrinsicContentSize.width + 8);
+    HARNESS_CHECK(CGRectGetMaxX(chip) <= bar.bounds.size.width - bar.left.intrinsicContentSize.width - 8);
+    HARNESS_CHECK([view hitTest:[badge.superview convertPoint:badge.center toView:view] withEvent:nil] == badge);
+    HARNESS_CHECK(![badge pointInside:CGPointMake(CGRectGetMidX(badge.bounds), CGRectGetMaxY(badge.bounds) + 1) withEvent:nil]);
+    for (NSString *key in @[@"_transport", @"_stage", @"_mixerHost", @"_footShade", @"_lyricsButton", @"_queue", @"_route", @"_mixerButton"]) {
+        UIView *other = [screen valueForKey:key];
+        if (other.window && other.alpha && !other.hidden) {
+            CGRect box = [other convertRect:other.bounds toView:bar];
+            if (CGRectIntersectsRect(chip, box))
+                HARNESS_FAIL(@"quality badge %@ overlaps %@ %@", NSStringFromCGRect(chip), key, NSStringFromCGRect(box));
+        }
+    }
+    return badge;
+}
+
 static void checkChorusTarget(SGRLandscapeLyricsController *screen) {
     SGTitleHarnessState(@"spotify:track:chorus", @"Chorus", @"Artist", NO);
     SGRChorusRead();
     SGRChorusButton *chorus = [screen valueForKey:@"_chorus"];
     SGRPlayerScrubber *bar = [screen valueForKey:@"_scrubber"];
     HARNESS_CHECK(SGRChorusAhead() && !chorus.hidden);
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:SGKeyPlayerAudioQuality];
+    SGAudioQualitySettingChanged();
+    SGTitleHarnessQuality(5);
+    UIView *badge = checkQuality(screen, @"Lossless");
+    HARNESS_CHECK(!chorus.hidden && CGRectGetMaxX(badge.frame) + 8 <= CGRectGetMinX(chorus.frame));
+    HARNESS_CHECK(fabs(CGRectGetMidX(CGRectUnion(badge.frame, chorus.frame)) - bar.center.x) < 0.5);
+    [screen rest];
+    HARNESS_CHECK(!SGAudioQualityShownBadge(screen.view));
+    [screen wake];
+    checkQuality(screen, @"Lossless");
+    [screen setMixerOpen:YES];
+    [screen.view layoutIfNeeded];
+    if (!bar.alpha) HARNESS_CHECK(!SGAudioQualityShownBadge(screen.view));
+    else checkQuality(screen, @"Lossless");
+    [screen setMixerOpen:NO];
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyPlayerAudioQuality];
+    SGAudioQualitySettingChanged();
+    HARNESS_CHECK(!SGAudioQualityShownBadge(screen.view));
     UIFont *original = bar.played.font;
     for (UIContentSizeCategory category in @[UIContentSizeCategoryLarge, UIContentSizeCategoryExtraExtraLarge]) {
         UITraitCollection *traits = [UITraitCollection traitCollectionWithPreferredContentSizeCategory:category];
@@ -595,6 +639,21 @@ static void checkLyricsTransport(SGRLandscapeLyricsController *screen) {
         [screen.view setNeedsLayout];
         HARNESS_CHECK([[screen valueForKey:@"_actions"] count] == 2 && ![[screen valueForKey:@"_scrubber"] isHidden]);
         checkLyricsRow(screen);
+        if (cases[i].style == SGRLandscapeArtworkFill && !cases[i].cinema) {
+            [NSUserDefaults.standardUserDefaults setBool:YES forKey:SGKeyPlayerAudioQuality];
+            SGAudioQualitySettingChanged();
+            SGTitleHarnessQuality(5);
+            UIView *badge = checkQuality(screen, @"Lossless");
+            UIColor *ink = [badge valueForKey:@"inkColor"], *fill = [badge valueForKey:@"fillColor"];
+            CGFloat white, alpha;
+            HARNESS_CHECK(!badge.layer.compositingFilter && [ink isEqual:UIColor.whiteColor]);
+            HARNESS_CHECK([fill getWhite:&white alpha:&alpha]);
+            CGFloat overWhite = white * alpha + (1 - alpha);
+            CGFloat luminance = pow((overWhite + 0.055) / 1.055, 2.4);
+            HARNESS_CHECK(1.05 / (luminance + 0.05) >= 4.5);
+            [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyPlayerAudioQuality];
+            SGAudioQualitySettingChanged();
+        }
         if (cases[i].style == SGRLandscapeArtworkNone) {
             checkChorusTarget(screen);
             [screen.view layoutIfNeeded];
@@ -788,12 +847,16 @@ static void hideRotationButton(BOOL hidden) {
 }
 
 static void checkLyricHit(UIWindowScene *scene) {
+    // The geometry stub never delivers UIKit's rotation transition. Open on an already turned scene.
+    UIInterfaceOrientation previous = sceneOrientation;
+    sceneOrientation = UIInterfaceOrientationLandscapeLeft;
     [NSUserDefaults.standardUserDefaults setVolatileDomain:@{SGRKeyPlayerLandscape:@YES, SGRKeyLyricsLandscape:@NO,
         SGRKeyLandscapeProgress:@YES, SGRKeyPlayerLyricLine:@YES, SGRKeyPlayerHideLyricsRotate:@YES} forName:NSArgumentDomain];
     post(NSUserDefaultsDidChangeNotification);
     SGRPlayerShowLandscape(YES);
     SGRLandscapeLyricsController *screen = (id)landscape(scene).rootViewController;
     UIView *view = screen.view;
+    HARNESS_CHECK(view.window.alpha == 1);
     view.traitOverrides.displayScale = 2;
     view.bounds = CGRectMake(0, 0, 844, 390);
     [screen viewDidAppear:NO];
@@ -813,11 +876,54 @@ static void checkLyricHit(UIWindowScene *scene) {
     UIView *line = [screen valueForKey:@"_line"];
     SGRPlayerScrubber *bar = [screen valueForKey:@"_scrubber"];
     SGRGlyphButton *button = [screen valueForKey:@"_lyricsButton"];
+    SGMarqueeLabel *title = [screen valueForKey:@"_title"], *artist = [screen valueForKey:@"_artist"];
+    view.bounds = CGRectMake(0, 0, 390, 844);
+    [view layoutIfNeeded];
+    HARNESS_CHECK(title.held && artist.held && title.scrollingPaused && artist.scrollingPaused);
+    view.bounds = CGRectMake(0, 0, 844, 390);
+    [view layoutIfNeeded];
+    HARNESS_CHECK(!title.held && !artist.held && !title.scrollingPaused && !artist.scrollingPaused);
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:SGKeyPlayerAudioQuality];
+    SGAudioQualitySettingChanged();
+    SGTitleHarnessQuality(6);
+    checkQuality(screen, @"Lossless 24-bit");
+    Method category = class_getInstanceMethod(UIApplication.class, @selector(preferredContentSizeCategory));
+    IMP xxl = imp_implementationWithBlock(^UIContentSizeCategory(id app) { return UIContentSizeCategoryExtraExtraLarge; });
+    IMP original = method_setImplementation(category, xxl);
+    screen.traitOverrides.preferredContentSizeCategory = UIContentSizeCategoryExtraExtraLarge;
+    view.bounds = CGRectMake(0, 0, 667, 375);
+    [view layoutIfNeeded];
+    HARNESS_CHECK([screen valueForKey:@"_volume"] && [line.accessibilityLabel isEqual:@"Verse"] && !line.hidden);
+    HARNESS_CHECK(CGRectGetMaxY(line.frame) < CGRectGetMinY(bar.frame));
+    CGPoint compactRail = [bar convertPoint:CGPointMake(16, 14) toView:view];
+    HARNESS_CHECK([view hitTest:compactRail withEvent:nil] == bar);
+    method_setImplementation(category, original);
+    imp_removeBlock(xxl);
+    [screen.traitOverrides removeTrait:[UITraitPreferredContentSizeCategory class]];
+    view.bounds = CGRectMake(0, 0, 844, 390);
+    SGTitleHarnessQuality(3);
+    checkQuality(screen, @"High Quality");
+    SGPlayerSetVoice(YES);
+    [view layoutIfNeeded];
+    HARNESS_CHECK(!SGAudioQualityShownBadge(view));
+    SGPlayerSetVoice(NO);
+    checkQuality(screen, @"High Quality");
+    bar.hidden = YES;
+    [view setNeedsLayout];
+    [view layoutIfNeeded];
+    HARNESS_CHECK(!SGAudioQualityShownBadge(view));
+    bar.hidden = NO;
+    [view setNeedsLayout];
+    checkQuality(screen, @"High Quality");
     NSTimer *progress = [screen valueForKey:@"_progress"];
     HARNESS_CHECK(progress.valid && [line.accessibilityLabel isEqual:@"Verse"]);
     [screen setMixerOpen:YES];
     HARNESS_CHECK(!progress.valid && !line.accessibilityLabel);
+    HARNESS_CHECK(!SGAudioQualityShownBadge(view));
     [screen setMixerOpen:NO];
+    checkQuality(screen, @"High Quality");
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyPlayerAudioQuality];
+    SGAudioQualitySettingChanged();
     HARNESS_CHECK([[screen valueForKey:@"_progress"] isValid]);
     checkLandscapeMixer(screen);
     for (int pass = 0; pass < 2; pass++) {
@@ -846,7 +952,12 @@ static void checkLyricHit(UIWindowScene *scene) {
         HARNESS_CHECK(!SGRPlayerLyricsOpen());
         HARNESS_CHECK([[shaderViews objectForKey:@20] isDescendantOfView:[screen valueForKey:@"_controls"]]);
     }
+    LandscapeDevice *device = LandscapeDevice.currentDevice;
+    UIDeviceOrientation tilt = device.orientation;
+    device.orientation = UIDeviceOrientationPortrait;
+    sceneOrientation = previous;
     SGRPlayerShowLandscape(NO);
+    device.orientation = tilt;
     hideRotationButton(NO);
     puts("PASS landscape lyric and scrubber hits before and after closing lyrics");
 }
@@ -1123,7 +1234,6 @@ static void checkDismissal(UIWindow *window, TestPlayer *player) {
 
 typedef void (^GeometryError)(NSError *);
 static GeometryError refuseLandscape, refusePortrait;
-static UIInterfaceOrientation sceneOrientation = UIInterfaceOrientationPortrait;
 
 static void checkGeometry(UIWindow *window, TestPlayer *player) {
     UIWindowScene *scene = window.windowScene;

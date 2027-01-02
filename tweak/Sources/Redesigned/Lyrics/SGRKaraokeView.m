@@ -590,22 +590,30 @@ NSNotificationName const SGRKaraokeLoadingDidChange = @"spotifyglass.karaoke.loa
         _emptyActions.frame = CGRectMake(0, MAX(0, (height - size.height) / 2), width, size.height);
         _empty.contentSize = CGSizeMake(width, MAX(height, size.height));
     }
-    _sing.frame = CGRectMake(self.bounds.size.width - _margin - side, self.bounds.size.height - side - bottom, side, side);
+    BOOL rtl = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    CGFloat left = _margin, right = self.bounds.size.width - _margin;
+    CGFloat y = self.bounds.size.height - side - bottom;
+    BOOL singLeft = _landscapePlayerColumn && rtl;
+    _sing.frame = CGRectMake(singLeft ? left : right - side, y, side, side);
+    if (_sing && !_sing.hidden) {
+        if (singLeft) left += side + 8;
+        else right -= side + 8;
+    }
     if (_extrasBox && !_extrasBox.hidden) {
-        _extrasBox.frame = CGRectMake(_margin, self.bounds.size.height - side - bottom, side, side);
+        BOOL extrasRight = _landscapePlayerColumn && !rtl;
+        _extrasBox.frame = CGRectMake(extrasRight ? right - side : left, y, side, side);
+        if (extrasRight) right -= side + 8;
+        else left += side + 8;
         [self updateGlassFor:_extras inBox:_extrasBox];
     }
     if (_statusBox || hasRotate) {
-        CGFloat left = _margin + (_extrasBox && !_extrasBox.hidden ? side + 8 : 0);
-        CGFloat right = _sing && !_sing.hidden ? CGRectGetMinX(_sing.frame) - 8 : self.bounds.size.width - _margin;
         if (hasRotate) {
-            BOOL rtl = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
-            _rotateBox.frame = CGRectMake(rtl ? right - side : left, self.bounds.size.height - side - bottom, side, side);
+            _rotateBox.frame = CGRectMake(rtl ? right - side : left, y, side, side);
             [self updateGlassFor:_rotate inBox:_rotateBox];
             if (rtl) right -= side + 8;
             else left += side + 8;
         }
-        _statusBox.frame = CGRectMake(left, self.bounds.size.height - side - bottom, MAX(0, right - left), side);
+        _statusBox.frame = CGRectMake(left, y, MAX(0, right - left), side);
     }
     [self clearBottomRow];
     if (_lines && self.bounds.size.width != _builtWidth) {

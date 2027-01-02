@@ -14,6 +14,7 @@ sed -n '/^SGRAddGlyph SGRPlayerAddGlyph(/,/^}/p' "$SRC/Redesigned/Kit/SGRPlainCh
 "$LOGOS" -c generator=internal "$SRC/Redesigned/Pages/AppLandscape.x" > "$OUT/AppLandscape.m"
 "$LOGOS" -c generator=internal "$SRC/Redesigned/Player/PlayerTitle.x" > "$OUT/PlayerTitle.m"
 "$LOGOS" -c generator=internal "$SRC/Shared/Player/PlayerVoiceViews.x" > "$OUT/PlayerVoiceViews.m"
+"$LOGOS" -c generator=internal "$SRC/Shared/Player/AudioQuality.x" > "$OUT/AudioQuality.m"
 sed '/^@interface SGRSkinWatcher/,$d' "$SRC/Redesigned/Theme/PlayerSkin.x" > "$OUT/skin-placement.inc"
 sed -n '/^id SGPlayerAdvanceRepeat(/,/^}/p' "$SRC/Shared/Player/PlayerState.x" > "$OUT/repeat.inc"
 sed -n '/^BOOL SGRPlayerCanRepeat(/,/^}/p' "$SRC/Redesigned/Player/PlayerQueuePage.inc" >> "$OUT/repeat.inc"
@@ -40,7 +41,7 @@ xcrun clang -target $(uname -m)-apple-ios17.0-macabi -fobjc-arc -DSG_CLOVER=1 -g
     "$SRC/Redesigned/Theme/SkinTextures.m" "$SRC/Redesigned/Theme/SkinPrint.m" "$SRC/Redesigned/Theme/SkinRecord.m" \
     "$SRC/Redesigned/Theme/SkinHandheld.m" "$SRC/Redesigned/Theme/SkinWater.m" \
     "$SRC/Redesigned/Theme/SkinAmp.m" "$SRC/Redesigned/Theme/SkinMedia9.m" "$SRC/Redesigned/Theme/SkinMedia11.m" \
-    "$SRC/Shared/Player/AudioQualityRules.m" -framework Metal \
+    "$OUT/AudioQuality.m" "$SRC/Shared/Player/AudioQualityRules.m" -framework Metal \
     "$SRC/Redesigned/Kit/SGRGlyph.m" "$SRC/Redesigned/Kit/SGROrientation.m" "$OUT/AppLandscape.m" -framework AVFoundation -framework Symbols \
     "$HERE/landscape-lifecycle.m" "$SRC/Settings/SGMarquee.m" "$SRC/Redesigned/Kit/SGRTokens.m" "$SRC/Settings/SGPageStyle.m" "$SRC/Core/SGBackdropLuma.m" "$SRC/Core/SGViewTree.m" "$SRC/Core/SGLocalize.m" \
     "$SRC/Core/SGLog.m" "$HERE/../no-restart.m" -framework UIKit -framework QuartzCore -framework CoreGraphics -framework Foundation \

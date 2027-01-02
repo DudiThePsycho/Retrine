@@ -438,6 +438,17 @@ static char kButtonKey, kChipsKey, kHandsKey;
     self.center = middle;
 }
 
+- (void)fitBeside:(UIView *)badge room:(CGFloat)room {
+    CGFloat beside = badge ? badge.bounds.size.width + kChipGap : 0;
+    CGFloat width = self.bounds.size.width;
+    self.fits = width + beside <= room;
+    if (!badge || self.hidden) return;
+    CGFloat side = self.superview.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
+    CGFloat middle = self.center.x;
+    self.center = CGPointMake(middle + side * beside / 2, self.center.y);
+    badge.center = CGPointMake(middle - side * (width + kChipGap) / 2, badge.center.y);
+}
+
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGSize size = self.bounds.size;
@@ -547,12 +558,6 @@ void SGRChorusPlaceBetween(UIView *unit, UILabel *taken, UILabel *remaining, UIV
     CGFloat room = chorusRoom(unit, taken, remaining, &middle);
     CGFloat y = badge ? badge.center.y : CGRectGetMidY(a) - taken.superview.transform.ty + drop;
     [button placeAt:CGPointMake(middle, y) like:taken];
-    CGFloat beside = badge ? badge.bounds.size.width + kChipGap : 0;
-    CGFloat width = button.bounds.size.width;
-    button.fits = width + beside <= room;
+    [button fitBeside:badge room:room];
     button.reach = UIEdgeInsetsMake(6, badge ? kChipGap / 2 : 12, 8, 12);
-    if (!badge || !button.fits) return;
-    CGFloat side = unit.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
-    button.center = CGPointMake(middle + side * beside / 2, y);
-    badge.center = CGPointMake(middle - side * (width + kChipGap) / 2, y);
 }

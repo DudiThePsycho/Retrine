@@ -3883,7 +3883,7 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
     CAGradientLayer *mask = (id)scroll.layer.mask;
     CGRect right = [mic convertRect:mic.bounds toView:screen.view], safe = screen.view.safeAreaLayoutGuide.layoutFrame;
     HARNESS_CHECK(mic.window && !mic.hidden && CGRectContainsRect(safe, right));
-    // The lines' own two buttons stand on their column's edges, at the foot of the screen.
+    // The mic keeps the corner as the options beside it come and go.
     HARNESS_CHECK(fabs(CGRectGetMaxX(right) - [[screen valueForKey:@"columnRight"] doubleValue]) <= 1);
     HARNESS_CHECK(CGRectGetMaxY(safe) - CGRectGetMaxY(right) <= 8);
     HARNESS_CHECK(mask.locations.count == 5 &&
@@ -3900,7 +3900,7 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
     if (!wantAlone) {
         CGRect left = [extras convertRect:extras.bounds toView:screen.view];
         HARNESS_CHECK(extras.window && !extras.hidden && CGRectContainsRect(safe, left));
-        HARNESS_CHECK(fabs(CGRectGetMinX(left) - [[screen valueForKey:@"columnLeft"] doubleValue]) <= 1 && CGRectGetMidY(left) == CGRectGetMidY(right));
+        HARNESS_CHECK(fabs(CGRectGetMinX(right) - CGRectGetMaxX(left) - 8) <= 1 && CGRectGetMidY(left) == CGRectGetMidY(right));
         for (NSString *key in @[@"head", @"add", @"more", @"lyricsButton", @"route", @"queue"])
             HARNESS_CHECK(!CGRectIntersectsRect([[screen valueForKey:key] frame], stage.frame));
     }
@@ -3960,6 +3960,7 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
 - (void)runLandscape {
     NSUserDefaults *store = NSUserDefaults.standardUserDefaults;
     id previousMic = [store objectForKey:SGKeySingButton];
+    id previousQuality = [store objectForKey:SGKeyPlayerAudioQuality];
     SGSetEnabled(SGKeySingButton, YES);
     SGSetEnabled(SGRKeyLandscapeProgress, YES);
     SGSetInt(SGRKeyLyricsAutoHide, SGRLyricsHideAll);
@@ -3982,6 +3983,24 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
                 HARNESS_CHECK(ok);
             }
             HARNESS_CHECK(!SGRPlayerLyricsOpen() && [[screen valueForKey:@"controls"] alpha] == 1);
+            SGSetEnabled(SGKeyPlayerAudioQuality, YES);
+            SGAudioQualitySettingChanged();
+            SPTPlayerState *state = SGPlayerState();
+            SGRHarnessQuality *quality = [SGRHarnessQuality new];
+            quality.bitrateLevel = 5;
+            [state setValue:quality forKey:@"playbackQuality"];
+            extern void SGRHarnessReport(SPTPlayerState *);
+            SGRHarnessReport(state);
+            [screen.view layoutIfNeeded];
+            UIView *badge = SGAudioQualityShownBadge(screen.view);
+            HARNESS_CHECK([[badge valueForKey:@"text"] isEqual:@"Lossless"] && badge.superview == [screen valueForKey:@"controls"]);
+            HARNESS_CHECK([badge accessibilityActivate]);
+        }],
+        @[PLAYER_GATE([landscapeScreen().presentedViewController isKindOfClass:NSClassFromString(@"SGAudioQualityPanel")] &&
+                      !landscapeScreen().presentedViewController.transitionCoordinator), ^{
+            [landscapeScreen() dismissViewControllerAnimated:NO completion:nil];
+        }],
+        @[PLAYER_GATE(landscapeScreen().view.window.isKeyWindow && !landscapeScreen().presentedViewController), ^{
             SGRPlayerToggleLyrics();
         }],
         @[PLAYER_GATE(SGRPlayerLyricsOpen() && !HarnessLyricsMoving() &&
@@ -3989,6 +4008,8 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
                       ![[landscapeScreen() valueForKeyPath:@"lyrics.extrasBox"] isHidden]), ^{
             UIViewController *screen = landscapeScreen();
             SGRKaraokeView *lyrics = [screen valueForKey:@"lyrics"];
+            UIView *badge = SGAudioQualityShownBadge(screen.view);
+            HARNESS_CHECK(badge.superview == screen.view && [screen.view hitTest:badge.center withEvent:nil] == badge);
             checkMicFade(lyrics);
             HARNESS_CHECK([lyrics valueForKey:@"link"]);
             [screen setValue:@YES forKey:@"mixerOpen"];
@@ -4015,6 +4036,7 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
         }],
         @[PLAYER_GATE([[landscapeScreen() valueForKey:@"alone"] boolValue]), ^{
             logLandscape(@"rested after the sheet went", YES);
+            HARNESS_CHECK(!SGAudioQualityShownBadge(landscapeScreen().view));
             SGRHarnessSetTrack(@"spotify:track:harnessA", imageURI(@"aaaa"), YES);
         }],
         @[PLAYER_GATE(![[landscapeScreen() valueForKey:@"alone"] boolValue] && SGPlayerState().isPaused), ^{
@@ -4035,6 +4057,8 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
         }],
         @[PLAYER_GATE(!landscapeScreen() && self.window.isKeyWindow), ^{
             [store setObject:previousMic forKey:SGKeySingButton];
+            [store setObject:previousQuality forKey:SGKeyPlayerAudioQuality];
+            SGAudioQualitySettingChanged();
             NSLog(@"[harness] landscape checks: 1 of 1 right -- PASS");
             exit(0);
         }]
