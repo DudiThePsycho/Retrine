@@ -660,6 +660,14 @@ static double linear(double c) { return c <= 0.04045 ? c / 12.92 : pow((c + 0.05
                         HARNESS_CHECK(sg_stageShownCount == 1);
                         SGStageView *stage = [panel valueForKey:@"stageView"];
                         checkMixBar(stage, choice.integerValue == SGSingModelSix ? 6 : choice.integerValue == SGSingModelFull ? 2 : 4);
+                        UISlider *azimuth = [panel valueForKey:@"azSlider"];
+                        UILabel *azimuthValue = [panel valueForKey:@"azValue"];
+                        NSDictionary<NSNumber *, NSString *> *angles = @{@(-19): @"−19°", @0: @"0°", @19: @"+19°"};
+                        for (NSNumber *degrees in angles) {
+                            azimuth.value = degrees.floatValue;
+                            [azimuth sendActionsForControlEvents:UIControlEventValueChanged];
+                            HARNESS_CHECK([azimuthValue.text isEqualToString:angles[degrees]]);
+                        }
                         UISlider *level = [panel valueForKey:@"levelSlider"];
                         if (choice.integerValue == SGSingModelSix) {
                             NSArray<UIButton *> *buttons = [[panel valueForKey:@"partPicker"] valueForKey:@"buttons"];

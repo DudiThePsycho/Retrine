@@ -817,7 +817,7 @@ static UIButton *makeResetButton(id target, SEL action) {
         _levelSlider.value = level * 100;
     }
     long deg = lroundf(spot.degrees);
-    _azValue.text = deg == 0 ? @"0°" : [NSString stringWithFormat:@"%s%ld°", deg > 0 ? "+" : "−", labs(deg)];
+    _azValue.text = deg == 0 ? @"0°" : [NSString stringWithFormat:@"%@%ld°", deg > 0 ? @"+" : @"−", labs(deg)];
     _radValue.text = [NSString stringWithFormat:@"%.1f m", spot.meters];
     _sprValue.text = [NSString stringWithFormat:@"%.0f%%", spread * 100.0f];
     _levelSlider.accessibilityValue = _levelValue.text = [NSString stringWithFormat:@"%.0f%%", level * 100];
