@@ -30,6 +30,7 @@
 #import "Redesigned/Kit/SGRPress.h"
 #import "Settings/SGMarquee.h"
 #import "NowPlayingBar.h"
+#import "Shared/LaunchAnimation/SGLaunchAnimation.h"
 #import "Settings/SGPageStyle.h"
 #import "Redesigned/Theme/AppLook.h"
 #import "BarSwipe.h"
@@ -55,6 +56,9 @@
 #import "Shared/Player/PlayerEvents.h"
 #import "Shared/Lyrics/Lyrics.h"
 #import "Shared/LyricsTranslation/LyricsTranslation.h"
+
+// Standalone bar targets omit the launch overlay's strong definition.
+__attribute__((weak)) void SGLaunchSetArtworkTargetProvider(SGLaunchArtworkTargetProvider provider) {}
 
 static const CGFloat kCardRadius = 24;
 static const CGFloat kCompactArtworkPt = 34;
@@ -3133,6 +3137,11 @@ static SGRBarOptionsWatcher *sg_optionsWatcher;
 
 %ctor {
     if (!SGRedesignedUI()) return;
+    SGLaunchSetArtworkTargetProvider(^CGRect(UIWindow *window, CGFloat *radius, UIView **artwork) {
+        CGRect frame = SGRNowPlayingArtworkFrameIn(window, radius);
+        *artwork = SGRNowPlayingArtworkView();
+        return *artwork ? frame : CGRectNull;
+    });
     SGPlayerBarDrop = ^CGFloat { return sg_inline.transform.ty; };
     SGPlayerBarRow = ^CGRect(UIView *host) {
         if (!SGRNowPlayingBarPresentIn(host.window)) return CGRectNull;
