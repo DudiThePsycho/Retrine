@@ -354,6 +354,33 @@
 
 "dj.unavailable" = "Nächstes DJ-Set nicht verfügbar";
 
+"explore.action.copy_link" = "Link kopieren";
+"explore.action.more" = "Weitere Optionen";
+"explore.action.open_in_spotify" = "In Spotify öffnen";
+"explore.action.pause" = "Pause";
+"explore.action.play" = "Abspielen";
+"explore.action.shuffle" = "Zufallswiedergabe";
+"explore.filter.hits" = "Hits";
+"explore.filter.new_this_week" = "Neu diese Woche";
+"explore.kind.album" = "Album";
+"explore.kind.artist" = "Künstler";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Playlist";
+"explore.kind.single" = "Single";
+"explore.kind.track" = "Song";
+"explore.release.days_ago" = "Vor %ld Tagen erschienen";
+"explore.release.months_ago" = "Vor %ld Monaten erschienen";
+"explore.release.one_day" = "Vor 1 Tag erschienen";
+"explore.release.one_week" = "Vor 1 Woche erschienen";
+"explore.release.one_year" = "Vor 1 Jahr erschienen";
+"explore.release.today" = "Heute erschienen";
+"explore.release.weeks_ago" = "Vor %ld Wochen erschienen";
+"explore.release.years_ago" = "Vor %ld Jahren erschienen";
+"explore.section.moods_genres" = "Stimmungen & Genres";
+"explore.section.top_artists" = "Top-Künstler";
+"explore.section.top_artists.subtitle" = "Am häufigsten in deiner Bibliothek gespielt";
+"explore.section.whats_hot" = "Angesagt";
+
 "folder.cover.edit" = "Ordnercover bearbeiten";
 "folder.cover.error" = "Ordnercover konnte nicht aktualisiert werden. Prüfe das Foto und den freien Speicherplatz.";
 
@@ -2586,6 +2613,8 @@
 "settings.home.library.sort_artists_recent.title" = "Künstler nach Aktualität sortieren";
 "settings.home.library.sort_playlists_recent.title" = "Playlists nach Aktualität sortieren";
 "settings.home.look.title" = "Start-Design";
+"settings.home.my_mix.subtitle" = "Wiedergabetaste und Live-Wellenform oben auf der Startseite anzeigen";
+"settings.home.my_mix.title" = "Mein Mix";
 "settings.home.on_home.header" = "Auf Start";
 "settings.home.pill.devices" = "Geräte";
 "settings.home.playing_color.subtitle" = "Coverfarbe des aktuellen Songs hinter dem Start-Titel verwenden";
@@ -5392,6 +5421,8 @@
 "settings.search_tab.completion.action" = "Ergänzen zu %@";
 "settings.search_tab.content.header" = "In Suche anzeigen";
 "settings.search_tab.content.note" = "Podcasts und Hörbücher folgen deiner Startseiten-Einstellung, bis sie hier geändert werden.";
+"settings.search_tab.explore_cards.subtitle" = "Gestapeltes Album-Karussell, Angesagt-Filterleiste, Top-Künstler und grafische Stimmungen-&-Genres-Kacheln";
+"settings.search_tab.explore_cards.title" = "Entdecken-Karten";
 "settings.search_tab.glass_cards.subtitle" = "Jede Karte als Liquid Glass in ihrer eigenen Farbe. Aus: Spotifys eigene Karten.";
 "settings.search_tab.glass_cards.title" = "Getöntes Glas";
 "settings.search_tab.glow.subtitle" = "Dezentes Leuchten hinter der Suchleiste";

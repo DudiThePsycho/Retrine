@@ -230,15 +230,30 @@ static void layoutHeader(UIStackView *row) {
     }
 }
 
+@protocol SGRExploreBrowseHandling <NSObject>
++ (void)layoutForController:(UIViewController *)controller list:(UICollectionView *)list headerRow:(UIView *)row;
++ (void)didAppearForController:(UIViewController *)controller;
++ (void)willDisappearForController:(UIViewController *)controller;
++ (void)preferencesDidChange;
+@end
+
+static Class<SGRExploreBrowseHandling> exploreControllerClass(void) {
+    return (Class<SGRExploreBrowseHandling>)NSClassFromString(@"SGRExploreController");
+}
+
 %hook _TtC21Browse_BrowsePageImpl24BrowsePageViewController
 - (void)viewDidAppear:(BOOL)animated {
     %orig;
     SGRSearchBrowseDidAppear((UIViewController *)self);
+    Class<SGRExploreBrowseHandling> explore = exploreControllerClass();
+    if (explore) [explore didAppearForController:(UIViewController *)self];
 }
 
 - (void)viewWillDisappear:(BOOL)animated {
     %orig;
     SGRSearchBrowseWillDisappear((UIViewController *)self);
+    Class<SGRExploreBrowseHandling> explore = exploreControllerClass();
+    if (explore) [explore willDisappearForController:(UIViewController *)self];
 }
 
 - (void)viewDidLayoutSubviews {
@@ -265,6 +280,8 @@ static void layoutHeader(UIStackView *row) {
         }
     }
     SGRSearchCloseGap(sg_list);
+    Class<SGRExploreBrowseHandling> explore = exploreControllerClass();
+    if (explore) [explore layoutForController:(UIViewController *)self list:sg_list headerRow:sg_row];
     SGApplyPageWash(sg_list, sg_row);
 }
 
@@ -281,6 +298,13 @@ static void layoutHeader(UIStackView *row) {
     SGObservePrefs(^{
         dispatch_async(dispatch_get_main_queue(), ^{
             for (SGRSearchGlowView *glow in sg_browseGlows.allObjects) [glow refreshAppearance];
+            Class<SGRExploreBrowseHandling> explore = exploreControllerClass();
+            if (explore) [explore preferencesDidChange];
+            for (UICollectionViewCell *cell in sg_list.visibleCells) {
+                SGForEachView(cell.contentView, ^(UIView *v) {
+                    if ([v.superview.accessibilityIdentifier isEqualToString:@"Components.UI.CategoryCardBrowse"]) [v setNeedsLayout];
+                });
+            }
             [sg_row.superview.superview setNeedsLayout];
         });
     });

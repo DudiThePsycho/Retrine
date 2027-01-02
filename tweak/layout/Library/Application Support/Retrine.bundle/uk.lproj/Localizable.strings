@@ -422,6 +422,33 @@
 
 "dj.unavailable" = "Наступний сет DJ недоступний";
 
+"explore.action.copy_link" = "Копіювати посилання";
+"explore.action.more" = "Більше опцій";
+"explore.action.open_in_spotify" = "Відкрити у Spotify";
+"explore.action.pause" = "Пауза";
+"explore.action.play" = "Відтворити";
+"explore.action.shuffle" = "Перемішати";
+"explore.filter.hits" = "Хіти";
+"explore.filter.new_this_week" = "Новинки тижня";
+"explore.kind.album" = "Альбом";
+"explore.kind.artist" = "Виконавець";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Плейліст";
+"explore.kind.single" = "Сингл";
+"explore.kind.track" = "Трек";
+"explore.release.days_ago" = "Вийшло %ld дн. тому";
+"explore.release.months_ago" = "Вийшло %ld міс. тому";
+"explore.release.one_day" = "Вийшло 1 день тому";
+"explore.release.one_week" = "Вийшло 1 тиждень тому";
+"explore.release.one_year" = "Вийшло 1 рік тому";
+"explore.release.today" = "Вийшло сьогодні";
+"explore.release.weeks_ago" = "Вийшло %ld тиж. тому";
+"explore.release.years_ago" = "Вийшло %ld р. тому";
+"explore.section.moods_genres" = "Настрої та жанри";
+"explore.section.top_artists" = "Топ виконавців";
+"explore.section.top_artists.subtitle" = "Найбільше прослуховувань у вашій медіатеці";
+"explore.section.whats_hot" = "У тренді";
+
 "folder.cover.edit" = "Редагувати обкладинку папки";
 "folder.cover.error" = "Не вдалося оновити обкладинку папки. Перевірте фото та вільне місце.";
 
@@ -2151,6 +2178,8 @@
 "settings.home.library.sort_artists_recent.title" = "Сортувати виконавців за нещодавно оновленими";
 "settings.home.library.sort_playlists_recent.title" = "Сортувати плейлисти за нещодавно оновленими";
 "settings.home.look.title" = "Вигляд «Головної»";
+"settings.home.my_mix.subtitle" = "Показувати кнопку відтворення та живу хвилю у верхній частині «Головної»";
+"settings.home.my_mix.title" = "Мій мікс";
 "settings.home.on_home.header" = "На «Головній»";
 "settings.home.pill.devices" = "Пристрої";
 "settings.home.playing_color.subtitle" = "Використовувати колір обкладинки поточної пісні позаду заголовка «Головної»";
@@ -4707,6 +4736,8 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.search.vibrations.keywords" = "тактильний вібрація відгук дзижчання";
 "settings.search.wireguard.keywords" = "запити текстів Genius напряму заблоковані джерела тунель проксі VPN";
 "settings.search_tab.cards.header" = "Картки категорій";
+"settings.search_tab.explore_cards.subtitle" = "Карусель стосів альбомів, полиця фільтрів «У тренді», топ виконавців і графічні плитки настроїв та жанрів";
+"settings.search_tab.explore_cards.title" = "Картки огляду";
 "settings.search_tab.glass_cards.subtitle" = "Кожна картка як Liquid Glass у власному кольорі. Якщо вимкнено — картки власні від Spotify.";
 "settings.search_tab.glass_cards.title" = "Тоноване скло";
 "settings.search_tab.header.header" = "Заголовок";

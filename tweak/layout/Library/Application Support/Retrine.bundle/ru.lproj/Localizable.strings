@@ -780,6 +780,33 @@
 
 "dj.unavailable" = "Следующий сет DJ недоступен";
 
+"explore.action.copy_link" = "Копировать ссылку";
+"explore.action.more" = "Ещё";
+"explore.action.open_in_spotify" = "Открыть в Spotify";
+"explore.action.pause" = "Пауза";
+"explore.action.play" = "Слушать";
+"explore.action.shuffle" = "Перемешать";
+"explore.filter.hits" = "Хиты";
+"explore.filter.new_this_week" = "Новинки недели";
+"explore.kind.album" = "Альбом";
+"explore.kind.artist" = "Исполнитель";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Плейлист";
+"explore.kind.single" = "Сингл";
+"explore.kind.track" = "Трек";
+"explore.release.days_ago" = "Вышло %ld дн. назад";
+"explore.release.months_ago" = "Вышло %ld мес. назад";
+"explore.release.one_day" = "Вышло 1 день назад";
+"explore.release.one_week" = "Вышло 1 неделю назад";
+"explore.release.one_year" = "Вышло 1 год назад";
+"explore.release.today" = "Вышло сегодня";
+"explore.release.weeks_ago" = "Вышло %ld нед. назад";
+"explore.release.years_ago" = "Вышло %ld г. назад";
+"explore.section.moods_genres" = "Настроения и жанры";
+"explore.section.top_artists" = "Лучшие исполнители";
+"explore.section.top_artists.subtitle" = "Чаще всего слушаете в вашей медиатеке";
+"explore.section.whats_hot" = "В тренде";
+
 "menu.album" = "Меню альбома";
 
 "menu.album_discover_hint" = "Откройте меню ⋯ на альбоме, чтобы увидеть здесь его пункты Spotify.";
@@ -2267,6 +2294,8 @@
 "settings.home.library.sort_artists_recent.title" = "Сортировать исполнителей по недавним обновлениям";
 "settings.home.library.sort_playlists_recent.title" = "Сортировать плейлисты по недавним обновлениям";
 "settings.home.look.title" = "Вид Главной";
+"settings.home.my_mix.subtitle" = "Показывать кнопку воспроизведения и живую волну в верхней части Главной";
+"settings.home.my_mix.title" = "Мой микс";
 "settings.home.on_home.header" = "На Главной";
 "settings.home.pill.devices" = "Устройства";
 "settings.home.playing_color.subtitle" = "Использовать цвет обложки текущей песни за заголовком Главной";
@@ -4778,6 +4807,8 @@
 "settings.search.wireguard.keywords" = "запросы текстов Genius напрямую заблокированные источники туннель прокси VPN";
 
 "settings.search_tab.cards.header" = "Карточки категорий";
+"settings.search_tab.explore_cards.subtitle" = "Карусель стопки альбомов, полка фильтров «В тренде», лучшие исполнители и графические плитки настроений и жанров";
+"settings.search_tab.explore_cards.title" = "Карточки обзора";
 "settings.search_tab.glass_cards.subtitle" = "Каждая карточка как Liquid Glass в своём цвете. Если выкл., карточки остаются стандартными.";
 "settings.search_tab.glass_cards.title" = "Тонированное стекло";
 "settings.search_tab.header.header" = "Шапка";

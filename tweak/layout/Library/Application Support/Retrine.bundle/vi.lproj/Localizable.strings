@@ -736,6 +736,33 @@
 "dj.skip_hint" = "Chuyển sang phần DJ tiếp theo";
 "dj.unavailable" = "Phiên DJ tiếp theo không khả dụng";
 
+"explore.action.copy_link" = "Sao chép liên kết";
+"explore.action.more" = "Tùy chọn khác";
+"explore.action.open_in_spotify" = "Mở trong Spotify";
+"explore.action.pause" = "Tạm dừng";
+"explore.action.play" = "Phát";
+"explore.action.shuffle" = "Phát ngẫu nhiên";
+"explore.filter.hits" = "Bản hit";
+"explore.filter.new_this_week" = "Mới trong tuần";
+"explore.kind.album" = "Album";
+"explore.kind.artist" = "Nghệ sĩ";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Danh sách phát";
+"explore.kind.single" = "Đĩa đơn";
+"explore.kind.track" = "Bài hát";
+"explore.release.days_ago" = "Phát hành %ld ngày trước";
+"explore.release.months_ago" = "Phát hành %ld tháng trước";
+"explore.release.one_day" = "Phát hành 1 ngày trước";
+"explore.release.one_week" = "Phát hành 1 tuần trước";
+"explore.release.one_year" = "Phát hành 1 năm trước";
+"explore.release.today" = "Phát hành hôm nay";
+"explore.release.weeks_ago" = "Phát hành %ld tuần trước";
+"explore.release.years_ago" = "Phát hành %ld năm trước";
+"explore.section.moods_genres" = "Tâm trạng & thể loại";
+"explore.section.top_artists" = "Nghệ sĩ hàng đầu";
+"explore.section.top_artists.subtitle" = "Nghe nhiều nhất trong thư viện của bạn";
+"explore.section.whats_hot" = "Đang thịnh hành";
+
 "menu.album" = "Menu album";
 "menu.album_discover_hint" = "Mở menu ⋯ trên một album để liệt kê các tùy chọn Spotify tại đây.";
 "menu.chapters" = "Chương";
@@ -2189,6 +2216,8 @@
 "settings.home.library.sort_artists_recent.title" = "Sắp xếp nghệ sĩ theo cập nhật gần đây";
 "settings.home.library.sort_playlists_recent.title" = "Sắp xếp danh sách phát theo cập nhật gần đây";
 "settings.home.look.title" = "Giao diện Trang chủ";
+"settings.home.my_mix.subtitle" = "Hiển thị nút phát và dạng sóng trực tiếp ở đầu Trang chủ";
+"settings.home.my_mix.title" = "Bản phối của tôi";
 "settings.home.on_home.header" = "Trên Trang chủ";
 "settings.home.pill.devices" = "Thiết bị";
 "settings.home.playing_color.subtitle" = "Dùng màu ảnh bìa bài đang phát phía sau tiêu đề Trang chủ";
@@ -4696,6 +4725,8 @@
 "settings.search.wireguard.keywords" = "lời bài hát yêu cầu Genius trực tiếp nguồn bị chặn đường hầm proxy VPN";
 
 "settings.search_tab.cards.header" = "Thẻ danh mục";
+"settings.search_tab.explore_cards.subtitle" = "Băng chuyền album xếp chồng, kệ lọc Đang thịnh hành, Nghệ sĩ hàng đầu và các ô đồ họa Tâm trạng & thể loại";
+"settings.search_tab.explore_cards.title" = "Thẻ khám phá";
 "settings.search_tab.glass_cards.subtitle" = "Mỗi thẻ là một lớp Liquid Glass mang màu riêng. Khi tắt, các thẻ hiển thị theo kiểu gốc của Spotify.";
 "settings.search_tab.glass_cards.title" = "Kính pha màu";
 "settings.search_tab.header.header" = "Tiêu đề";

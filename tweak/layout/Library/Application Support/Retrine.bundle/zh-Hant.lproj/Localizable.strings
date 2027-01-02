@@ -336,6 +336,33 @@
 
 "dj.unavailable" = "下一組 DJ 播放清單無法使用";
 
+"explore.action.copy_link" = "複製連結";
+"explore.action.more" = "更多選項";
+"explore.action.open_in_spotify" = "在 Spotify 中開啟";
+"explore.action.pause" = "暫停";
+"explore.action.play" = "播放";
+"explore.action.shuffle" = "隨機播放";
+"explore.filter.hits" = "熱門金曲";
+"explore.filter.new_this_week" = "本週新歌";
+"explore.kind.album" = "專輯";
+"explore.kind.artist" = "藝人";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "播放清單";
+"explore.kind.single" = "單曲";
+"explore.kind.track" = "歌曲";
+"explore.release.days_ago" = "%ld 天前發行";
+"explore.release.months_ago" = "%ld 個月前發行";
+"explore.release.one_day" = "1 天前發行";
+"explore.release.one_week" = "1 週前發行";
+"explore.release.one_year" = "1 年前發行";
+"explore.release.today" = "今日發行";
+"explore.release.weeks_ago" = "%ld 週前發行";
+"explore.release.years_ago" = "%ld 年前發行";
+"explore.section.moods_genres" = "心情與曲風";
+"explore.section.top_artists" = "熱門藝人";
+"explore.section.top_artists.subtitle" = "資料庫中播放最多";
+"explore.section.whats_hot" = "熱門精選";
+
 "folder.cover.edit" = "更改資料夾封面";
 "folder.cover.error" = "無法更新資料夾封面。請檢查照片和可用儲存空間。";
 
@@ -2339,6 +2366,8 @@
 "settings.home.library.sort_artists_recent.title" = "依最近更新排序藝人";
 "settings.home.library.sort_playlists_recent.title" = "依最近更新排序播放清單";
 "settings.home.look.title" = "首頁外觀";
+"settings.home.my_mix.subtitle" = "在首頁頂部顯示播放按鈕和即時波形";
+"settings.home.my_mix.title" = "我的混音";
 "settings.home.on_home.header" = "在首頁上";
 "settings.home.pill.devices" = "裝置";
 "settings.home.playing_color.subtitle" = "在首頁標題背後使用目前歌曲的封面顏色";
@@ -5027,6 +5056,8 @@
 
 "settings.search_tab.cards.header" = "分類卡片";
 "settings.search_tab.completion.action" = "補全為 %@";
+"settings.search_tab.explore_cards.subtitle" = "堆疊專輯輪播、熱門精選篩選列、熱門藝人和圖形化心情與曲風磚塊";
+"settings.search_tab.explore_cards.title" = "探索卡片";
 "settings.search_tab.glass_cards.subtitle" = "每張卡片都以液態玻璃效果呈現，顏色各異。關閉後，卡片為 Spotify 內建樣式。";
 "settings.search_tab.glass_cards.title" = "有色玻璃";
 "settings.search_tab.header.header" = "標題列";

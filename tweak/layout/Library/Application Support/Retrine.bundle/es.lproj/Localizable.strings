@@ -780,6 +780,33 @@
 
 "dj.unavailable" = "Siguiente set del DJ no disponible";
 
+"explore.action.copy_link" = "Copiar enlace";
+"explore.action.more" = "Más opciones";
+"explore.action.open_in_spotify" = "Abrir en Spotify";
+"explore.action.pause" = "Pausar";
+"explore.action.play" = "Reproducir";
+"explore.action.shuffle" = "Aleatorio";
+"explore.filter.hits" = "Éxitos";
+"explore.filter.new_this_week" = "Novedades de la semana";
+"explore.kind.album" = "Álbum";
+"explore.kind.artist" = "Artista";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Lista";
+"explore.kind.single" = "Sencillo";
+"explore.kind.track" = "Canción";
+"explore.release.days_ago" = "Publicado hace %ld días";
+"explore.release.months_ago" = "Publicado hace %ld meses";
+"explore.release.one_day" = "Publicado hace 1 día";
+"explore.release.one_week" = "Publicado hace 1 semana";
+"explore.release.one_year" = "Publicado hace 1 año";
+"explore.release.today" = "Publicado hoy";
+"explore.release.weeks_ago" = "Publicado hace %ld semanas";
+"explore.release.years_ago" = "Publicado hace %ld años";
+"explore.section.moods_genres" = "Estados de ánimo y géneros";
+"explore.section.top_artists" = "Artistas principales";
+"explore.section.top_artists.subtitle" = "Más escuchados en tu biblioteca";
+"explore.section.whats_hot" = "Lo más popular";
+
 "menu.album" = "Menú del álbum";
 
 "menu.album_discover_hint" = "Abre el menú ⋯ en un álbum para mostrar aquí sus opciones de Spotify.";
@@ -2267,6 +2294,8 @@
 "settings.home.library.sort_artists_recent.title" = "Ordenar artistas por actualización reciente";
 "settings.home.library.sort_playlists_recent.title" = "Ordenar playlists por actualización reciente";
 "settings.home.look.title" = "Aspecto de Inicio";
+"settings.home.my_mix.subtitle" = "Mostrar un botón de reproducción y una onda en vivo en la parte superior de Inicio";
+"settings.home.my_mix.title" = "Mi Mix";
 "settings.home.on_home.header" = "En Inicio";
 "settings.home.pill.devices" = "Dispositivos";
 "settings.home.playing_color.subtitle" = "Usa el color de portada de la canción actual detrás del título de Inicio";
@@ -4774,6 +4803,8 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.search.wireguard.keywords" = "solicitudes letras Genius directo fuentes bloqueadas túnel proxy VPN";
 
 "settings.search_tab.cards.header" = "Tarjetas de categoría";
+"settings.search_tab.explore_cards.subtitle" = "Carrusel de álbumes apilados, filtros de Lo más popular, Artistas principales y mosaicos gráficos de Estados de ánimo y géneros";
+"settings.search_tab.explore_cards.title" = "Tarjetas de exploración";
 "settings.search_tab.glass_cards.subtitle" = "Cada tarjeta como Liquid Glass en su propio color. Desactivado, son las tarjetas propias de Spotify.";
 "settings.search_tab.glass_cards.title" = "Cristal tintado";
 "settings.search_tab.header.header" = "Encabezado";

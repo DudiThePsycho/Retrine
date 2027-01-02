@@ -414,6 +414,33 @@
 
 "dj.unavailable" = "Další DJ set není k dispozici";
 
+"explore.action.copy_link" = "Kopírovat odkaz";
+"explore.action.more" = "Další možnosti";
+"explore.action.open_in_spotify" = "Otevřít ve Spotify";
+"explore.action.pause" = "Pozastavit";
+"explore.action.play" = "Přehrát";
+"explore.action.shuffle" = "Náhodně";
+"explore.filter.hits" = "Hity";
+"explore.filter.new_this_week" = "Novinky týdne";
+"explore.kind.album" = "Album";
+"explore.kind.artist" = "Umělec";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Playlist";
+"explore.kind.single" = "Singl";
+"explore.kind.track" = "Skladba";
+"explore.release.days_ago" = "Vyšlo před %ld dny";
+"explore.release.months_ago" = "Vyšlo před %ld měsíci";
+"explore.release.one_day" = "Vyšlo před 1 dnem";
+"explore.release.one_week" = "Vyšlo před 1 týdnem";
+"explore.release.one_year" = "Vyšlo před 1 rokem";
+"explore.release.today" = "Vyšlo dnes";
+"explore.release.weeks_ago" = "Vyšlo před %ld týdny";
+"explore.release.years_ago" = "Vyšlo před %ld lety";
+"explore.section.moods_genres" = "Nálady a žánry";
+"explore.section.top_artists" = "Top umělci";
+"explore.section.top_artists.subtitle" = "Nejhranější v tvé knihovně";
+"explore.section.whats_hot" = "Co frčí";
+
 "folder.cover.edit" = "Upravit cover art složky";
 "folder.cover.error" = "Cover art složky se nepodařilo změnit. Zkontroluj fotku a volné místo.";
 
@@ -2173,6 +2200,8 @@
 "settings.home.library.sort_artists_recent.title" = "Řadit interprety podle poslední aktualizace";
 "settings.home.library.sort_playlists_recent.title" = "Řadit playlisty podle poslední aktualizace";
 "settings.home.look.title" = "Vzhled domovské stránky";
+"settings.home.my_mix.subtitle" = "Zobrazí tlačítko přehrávání a živou křivku v horní části domovské stránky";
+"settings.home.my_mix.title" = "Můj mix";
 "settings.home.on_home.header" = "Na domovské stránce";
 "settings.home.pill.devices" = "Zařízení";
 "settings.home.playing_color.subtitle" = "Za názvem domovské stránky použije barvu cover artu hrající skladby";
@@ -4756,6 +4785,8 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.search.wireguard.keywords" = "texty požadavky Genius přímo blokované zdroje tunel proxy VPN";
 
 "settings.search_tab.cards.header" = "Karty kategorií";
+"settings.search_tab.explore_cards.subtitle" = "Vrstvený karusel alb, lišta filtrů Co frčí, Top umělci a grafické dlaždice Nálady a žánry";
+"settings.search_tab.explore_cards.title" = "Karty prozkoumání";
 "settings.search_tab.glass_cards.subtitle" = "Každá karta jako Liquid Glass ve vlastní barvě. Když je vypnuto, karty jsou původní od Spotify.";
 "settings.search_tab.glass_cards.title" = "Tónované sklo";
 "settings.search_tab.header.header" = "Záhlaví";

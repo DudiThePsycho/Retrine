@@ -416,6 +416,33 @@
 
 "dj.unavailable" = "Set DJ successivo non disponibile";
 
+"explore.action.copy_link" = "Copia link";
+"explore.action.more" = "Altre opzioni";
+"explore.action.open_in_spotify" = "Apri in Spotify";
+"explore.action.pause" = "Pausa";
+"explore.action.play" = "Riproduci";
+"explore.action.shuffle" = "Casuale";
+"explore.filter.hits" = "Hit";
+"explore.filter.new_this_week" = "Novità della settimana";
+"explore.kind.album" = "Album";
+"explore.kind.artist" = "Artista";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Playlist";
+"explore.kind.single" = "Singolo";
+"explore.kind.track" = "Brano";
+"explore.release.days_ago" = "Uscito %ld giorni fa";
+"explore.release.months_ago" = "Uscito %ld mesi fa";
+"explore.release.one_day" = "Uscito 1 giorno fa";
+"explore.release.one_week" = "Uscito 1 settimana fa";
+"explore.release.one_year" = "Uscito 1 anno fa";
+"explore.release.today" = "Uscito oggi";
+"explore.release.weeks_ago" = "Uscito %ld settimane fa";
+"explore.release.years_ago" = "Uscito %ld anni fa";
+"explore.section.moods_genres" = "Mood e generi";
+"explore.section.top_artists" = "Artisti principali";
+"explore.section.top_artists.subtitle" = "Più ascoltati nella tua libreria";
+"explore.section.whats_hot" = "Di tendenza";
+
 "folder.cover.edit" = "Modifica copertina cartella";
 "folder.cover.error" = "Impossibile aggiornare la copertina della cartella. Controlla la foto e lo spazio disponibile.";
 
@@ -2415,6 +2442,8 @@
 "settings.home.library.sort_artists_recent.title" = "Ordina artisti per aggiornamento recente";
 "settings.home.library.sort_playlists_recent.title" = "Ordina playlist per aggiornamento recente";
 "settings.home.look.title" = "Aspetto Home";
+"settings.home.my_mix.subtitle" = "Mostra un pulsante di riproduzione e una forma d'onda dal vivo in cima alla Home";
+"settings.home.my_mix.title" = "Il mio Mix";
 "settings.home.on_home.header" = "Su Home";
 "settings.home.pill.devices" = "Dispositivi";
 "settings.home.playing_color.subtitle" = "Usa il colore della copertina del brano attuale dietro il titolo Home";
@@ -5023,6 +5052,8 @@
 
 "settings.search_tab.cards.header" = "Schede categoria";
 "settings.search_tab.completion.action" = "Completa con %@";
+"settings.search_tab.explore_cards.subtitle" = "Carosello di album impilati, filtri Di tendenza, Artisti principali e riquadri grafici Mood e generi";
+"settings.search_tab.explore_cards.title" = "Schede Esplora";
 "settings.search_tab.glass_cards.subtitle" = "Ogni scheda in Liquid Glass del proprio colore. Disattivo, le schede sono quelle di Spotify.";
 "settings.search_tab.glass_cards.title" = "Vetro colorato";
 "settings.search_tab.header.header" = "Intestazione";

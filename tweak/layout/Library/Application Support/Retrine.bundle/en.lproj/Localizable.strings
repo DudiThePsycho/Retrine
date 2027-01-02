@@ -356,6 +356,33 @@
 
 "dj.unavailable" = "Next DJ Set unavailable";
 
+"explore.action.copy_link" = "Copy link";
+"explore.action.more" = "More options";
+"explore.action.open_in_spotify" = "Open in Spotify";
+"explore.action.pause" = "Pause";
+"explore.action.play" = "Play";
+"explore.action.shuffle" = "Shuffle";
+"explore.filter.hits" = "Hits";
+"explore.filter.new_this_week" = "New this week";
+"explore.kind.album" = "Album";
+"explore.kind.artist" = "Artist";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "Playlist";
+"explore.kind.single" = "Single";
+"explore.kind.track" = "Song";
+"explore.release.days_ago" = "Out %ld days ago";
+"explore.release.months_ago" = "Out %ld months ago";
+"explore.release.one_day" = "Out 1 day ago";
+"explore.release.one_week" = "Out 1 week ago";
+"explore.release.one_year" = "Out 1 year ago";
+"explore.release.today" = "Out today";
+"explore.release.weeks_ago" = "Out %ld weeks ago";
+"explore.release.years_ago" = "Out %ld years ago";
+"explore.section.moods_genres" = "Moods & genres";
+"explore.section.top_artists" = "Top artists";
+"explore.section.top_artists.subtitle" = "Most played in your library";
+"explore.section.whats_hot" = "What's hot";
+
 "folder.cover.edit" = "Edit folder cover";
 "folder.cover.error" = "Couldn’t update the folder cover. Check the photo and available storage.";
 
@@ -2612,6 +2639,8 @@
 "settings.home.library.sort_artists_recent.title" = "Sort artists by recently updated";
 "settings.home.library.sort_playlists_recent.title" = "Sort playlists by recently updated";
 "settings.home.look.title" = "Home look";
+"settings.home.my_mix.subtitle" = "Show a play button and a live waveform at the top of Home";
+"settings.home.my_mix.title" = "My Mix";
 "settings.home.on_home.header" = "On Home";
 "settings.home.pill.devices" = "Devices";
 "settings.home.playing_color.subtitle" = "Use the current song's cover color behind the Home title";
@@ -5413,6 +5442,8 @@
 "settings.search_tab.completion.action" = "Complete to %@";
 "settings.search_tab.content.header" = "Show in Search";
 "settings.search_tab.content.note" = "Podcasts and Audiobooks follow your Home setting until changed here.";
+"settings.search_tab.explore_cards.subtitle" = "Stacked album carousel, What's hot filter shelf, Top artists, and graphic Moods & genres tiles";
+"settings.search_tab.explore_cards.title" = "Explore cards";
 "settings.search_tab.glass_cards.subtitle" = "Each card as Liquid Glass in its own color. Off, the cards are Spotify's own.";
 "settings.search_tab.glass_cards.title" = "Tinted glass";
 "settings.search_tab.glow.subtitle" = "Subtle ambient glow behind the search bar";

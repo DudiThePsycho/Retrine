@@ -2010,6 +2010,8 @@
 "settings.home.library.sort_artists_recent.title" = "최근 업데이트순으로 아티스트 정렬";
 "settings.home.library.sort_playlists_recent.title" = "최근 업데이트순으로 플레이리스트 정렬";
 "settings.home.look.title" = "홈 화면 모양";
+"settings.home.my_mix.subtitle" = "홈 상단에 재생 버튼과 실시간 파형 표시";
+"settings.home.my_mix.title" = "나의 믹스";
 "settings.home.on_home.header" = "홈 화면 표시 항목";
 "settings.home.pill.devices" = "기기";
 "settings.home.playing_color.subtitle" = "홈 제목 뒤에 현재 곡의 커버 색상을 사용합니다";
@@ -4407,6 +4409,8 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.search.vibrations.keywords" = "햅틱 진동 햅틱 피드백 진동 세기";
 
 "settings.search_tab.cards.header" = "카테고리 카드";
+"settings.search_tab.explore_cards.subtitle" = "탐색 화면에 겹쳐진 앨범 캐러셀, 인기 콘텐츠 필터, 인기 아티스트 및 그래픽 분위기·장르 타일 표시";
+"settings.search_tab.explore_cards.title" = "둘러보기 카드";
 "settings.search_tab.glass_cards.subtitle" = "각 카드를 고유 색상의 Liquid Glass로 표시합니다. 끄면 Spotify 기본 카드로 표시됩니다.";
 "settings.search_tab.glass_cards.title" = "색조 글래스";
 "settings.search_tab.header.header" = "헤더";
@@ -5281,6 +5285,33 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "dj.local_wait" = "아직 이 기기에서 재생 구간을 바꿀 준비가 되지 않았어요.";
 "dj.queued_first" = "대기열에 추가한 곡을 먼저 재생한 뒤 DJ 세트를 바꿔 주세요.";
 "dj.mixed_edit" = "대기열 곡과 DJ 트랙은 따로 편집해 주세요";
+
+"explore.action.copy_link" = "링크 복사";
+"explore.action.more" = "더보기";
+"explore.action.open_in_spotify" = "Spotify에서 열기";
+"explore.action.pause" = "일시정지";
+"explore.action.play" = "재생";
+"explore.action.shuffle" = "셔플";
+"explore.filter.hits" = "인기곡";
+"explore.filter.new_this_week" = "이번 주 신곡";
+"explore.kind.album" = "앨범";
+"explore.kind.artist" = "아티스트";
+"explore.kind.ep" = "EP";
+"explore.kind.playlist" = "플레이리스트";
+"explore.kind.single" = "싱글";
+"explore.kind.track" = "곡";
+"explore.release.days_ago" = "%ld일 전 발매";
+"explore.release.months_ago" = "%ld개월 전 발매";
+"explore.release.one_day" = "1일 전 발매";
+"explore.release.one_week" = "1주 전 발매";
+"explore.release.one_year" = "1년 전 발매";
+"explore.release.today" = "오늘 발매";
+"explore.release.weeks_ago" = "%ld주 전 발매";
+"explore.release.years_ago" = "%ld년 전 발매";
+"explore.section.moods_genres" = "분위기 및 장르";
+"explore.section.top_artists" = "인기 아티스트";
+"explore.section.top_artists.subtitle" = "내 라이브러리에서 가장 많이 재생됨";
+"explore.section.whats_hot" = "지금 인기";
 "settings.dj.queue" = "DJ 대기열";
 "settings.dj.queue_detail" = "DJ가 다음에 재생할 곡을 대기열에 표시합니다";
 "settings.dj.button" = "다음 DJ 세트 버튼";
