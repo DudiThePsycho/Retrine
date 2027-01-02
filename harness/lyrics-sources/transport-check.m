@@ -30,6 +30,7 @@ static id checkedMatches(NSRegularExpression *regex, SEL selector, NSString *tex
 
 static NSMutableArray *heldTokenTasks;
 static BOOL holdMacro, holdAllTasks, fixturePathBlocked;
+static NSString *stalledHost;
 static NSString *holdSearchTitle;
 static NSUInteger isrcLookups;
 BOOL SGOptionalWorkPathKnownUnsatisfied(void) { return fixturePathBlocked; }
@@ -50,6 +51,7 @@ static id transportSharedApplication(id self, SEL _cmd) { return transportApp; }
 @property (nonatomic, copy) dispatch_block_t work;
 @property (nonatomic, strong) dispatch_semaphore_t finished;
 @property (nonatomic) BOOL cancelled, hold;
+@property (nonatomic) NSTimeInterval stallDeadline;
 - (void)resume;
 - (void)cancel;
 @end
@@ -62,7 +64,9 @@ static id transportSharedApplication(id self, SEL _cmd) { return transportApp; }
 - (void)resume {
     if (holdSearchTitle && [[[NSString alloc] initWithData:self.originalRequest.HTTPBody encoding:NSUTF8StringEncoding]
             containsString:holdSearchTitle]) self.hold = YES;
-    if (self.hold) [heldTokenTasks addObject:self];
+    if (self.stallDeadline) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, self.stallDeadline * NSEC_PER_SEC),
+        dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), self.work);
+    else if (self.hold) [heldTokenTasks addObject:self];
     else dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ self.work(); });
 }
 - (void)cancel { self.cancelled = YES; }
@@ -99,6 +103,17 @@ static id transportSharedApplication(id self, SEL _cmd) { return transportApp; }
     }
     TransportTask *task = [TransportTask new];
     task.originalRequest = request;
+    if ([request.URL.host isEqual:stalledHost]) {
+        CHECK(self.resourceTimeout > 0 && self.resourceTimeout == request.timeoutInterval);
+        task.stallDeadline = self.resourceTimeout;
+        __weak TransportTask *stalled = task;
+        task.work = ^{
+            if (!stalled || stalled.cancelled) return;
+            [self.delegate URLSession:(id)self task:(id)stalled didCompleteWithError:
+                [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorTimedOut userInfo:nil]];
+        };
+        return (id)task;
+    }
     task.hold = holdAllTasks || (heldTokenTasks && [request.URL.path hasSuffix:holdMacro ? @"macro.subtitles.get" : @"token.get"]);
     __weak TransportTask *weakTask = task;
     task.work = ^{
@@ -165,7 +180,6 @@ static id transportSharedApplication(id self, SEL _cmd) { return transportApp; }
     return [NSJSONSerialization dataWithJSONObject:value options:options error:error];
 }
 @end
-static const NSTimeInterval kTimeout = SGLyricsRequestTimeoutSeconds;
 static NSUserDefaults *probeDefaults;
 static NSString *probeSuite;
 static void clearProbeDefaults(void) { [probeDefaults removePersistentDomainForName:probeSuite]; }
@@ -177,7 +191,9 @@ static void clearProbeDefaults(void) { [probeDefaults removePersistentDomainForN
 @end
 #define NSURLSession TransportSession
 #import "Shared/LyricsSources/SGBoundedRequest.m"
-#import "Shared/LyricsSources/LyricsTransport.inc"
+#define send sg_lyrics_send
+#import "Shared/LyricsSources/LyricsInvocation.m"
+#undef send
 #import "Shared/LyricsSources/Bugs.m"
 // NetEase has its own 3-second request policy.
 #define kTimeout kNetEaseTimeout
@@ -187,6 +203,7 @@ static void clearProbeDefaults(void) { [probeDefaults removePersistentDomainForN
 #define kBreakMs kMusixmatchBreakMs
 #define requestFor musixmatchRequestFor
 #define NSUserDefaults ProbeDefaults
+#import "Shared/LyricsSources/LyricsHosts.m"
 #import "Shared/LyricsSources/Musixmatch.m"
 #undef NSUserDefaults
 #undef requestFor
@@ -199,6 +216,15 @@ NSDictionary *SGLocalFileInfo(NSString *uri) { return nil; }
 @end
 @implementation SGLyricsQuery
 @end
+@implementation SGLyricsProvider
+@end
+NSString *const SGImportedLRCKey = @"import";
+NSString *const SGSpicyLyricsKey = @"spicylyrics";
+BOOL SGSpicyLyricsKeySet(void) { return NO; }
+BOOL SGDeezerARLSet(void) { return NO; }
+SGLyricsProvider *SGLyricsProviderFor(NSString *key) { HARNESS_FAIL(@"unexpected provider lookup"); }
+SGLyricsTypes SGLyricsSourceTypes(NSString *key) { HARNESS_FAIL(@"unexpected type lookup"); }
+SGLyricsResult *SGLyricsSnapshot(SGLyricsResult *result) { HARNESS_FAIL(@"unexpected recording repair"); }
 void SGLyricsPageLines(NSArray *lines, NSArray **starts, NSArray **texts) {
     NSMutableArray *at = [NSMutableArray array], *words = [NSMutableArray array];
     for (SGKaraokeLine *line in lines) { [at addObject:@(line.start)]; [words addObject:SGKaraokeLineText(line)]; }
@@ -2325,6 +2351,8 @@ static void checkAlsongTransport(void) {
     puts("ALSong transport: HTTP scoping, nil-data/off-main decode, ns failover/429, iTunes isolation, mixed error/empty, bare continuation, manual search and cancellation passed");
 }
 
+#import "lrclib-mirror.inc"
+
 int main(void) {
     @autoreleasepool {
         NSString *suite = [@"retrine.lyrics.probe." stringByAppendingString:NSUUID.UUID.UUIDString];
@@ -2525,6 +2553,7 @@ int main(void) {
         checkDefinitiveMissClassification();
         checkRound1TransportRegressions();
         checkAlsongTransport();
+        checkLrcLibMirror();
         puts("Shared transport: worker decoding/models, main delivery, LRCLIB/LyricsPlus/Genie/BiniLyrics and NetEase passed");
     }
     return 0;

@@ -3067,6 +3067,8 @@
 "settings.lyrics.sources.eevee_conflict.footer" = "EeveeSpotify 的歌詞已開啟，由它來回應 Spotify 的歌詞要求，因此這些來源保持關閉：兩者同時回應會讓 Spotify 在啟動後無回應。要使用這些來源，請在 EeveeSpotify 自己的設定中關閉其歌詞。";
 "settings.lyrics.sources.header" = "來源";
 "settings.lyrics.sources.page" = "歌詞來源";
+"settings.lyrics.lrclib.server" = "LRCLIB 伺服器";
+"settings.lyrics.lrclib.message" = "優先在此伺服器搜尋。若發生錯誤或找不到歌詞，將改用 lrclib.net。請使用 HTTPS。只有區域網路和 Tailscale 網路允許使用未加密的 HTTP。";
 "settings.lyrics.sources.summary.format" = "%@ +%lu";
 "settings.lyrics.study.actions" = "歌詞行操作";
 "settings.lyrics.study.loading" = "正在查詞…";

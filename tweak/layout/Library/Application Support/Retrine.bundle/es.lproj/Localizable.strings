@@ -508,6 +508,8 @@
 "settings.lyrics.join_pair.title" = "Palabras de Musixmatch con los tiempos de NetEase";
 "settings.lyrics.prefer_words.note" = "Al consultar en orden, prueba cada fuente para sincronización por palabra antes de conformarse con líneas completas.";
 "settings.lyrics.sources.page" = "Fuentes de letras";
+"settings.lyrics.lrclib.server" = "Servidor de LRCLIB";
+"settings.lyrics.lrclib.message" = "Se consultará primero este servidor. Si falla o no encuentra la letra, se buscará en lrclib.net. Usa HTTPS. Solo se permite HTTP sin cifrar en redes locales y redes de Tailscale.";
 "settings.lyrics.while_open" = "Mientras la letra está abierta";
 "settings.lyricslook.adjust" = "Ajustar estilo";
 "settings.lyricstext.order.hint" = "Elige qué es más grande: letra, pronunciación o traducción";

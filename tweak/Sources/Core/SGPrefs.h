@@ -12,6 +12,7 @@
 #define SGKeySponsorBlockUserIDServer @"spotifyglass.sponsorblock.userIDServer"
 #define SGKeySponsorBlockDrafts @"spotifyglass.sponsorblock.drafts"
 #define SGKeyLyricsOpenAIBaseURL @"spotifyglass.lyrics.openai.baseURL"
+#define SGKeyLrcLibBaseURL @"spotifyglass.lyrics.lrclib.baseURL"
 #define SGKeyVitrineDJMemory @"spotifyglass.vitrineDJ.memory"
 #define SGKeyVitrineDJQueues @"spotifyglass.vitrineDJ.queues"
 #define SGKeyVitrineDJTasteFiles @"spotifyglass.vitrineDJ.tasteFiles"

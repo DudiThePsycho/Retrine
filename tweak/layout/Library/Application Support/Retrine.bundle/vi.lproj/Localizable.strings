@@ -483,6 +483,8 @@
 "settings.lyrics.join_pair.title" = "Lời của Musixmatch theo thời gian của NetEase";
 "settings.lyrics.prefer_words.note" = "Khi hỏi theo thứ tự, hãy thử từng nguồn để lấy thời gian từng từ trước khi chấp nhận cả dòng.";
 "settings.lyrics.sources.page" = "Nguồn lời bài hát";
+"settings.lyrics.lrclib.server" = "Máy chủ LRCLIB";
+"settings.lyrics.lrclib.message" = "Tìm trên máy chủ này trước. Nếu gặp lỗi hoặc không tìm thấy lời bài hát, ứng dụng sẽ tìm trên lrclib.net. Hãy dùng HTTPS. HTTP không mã hóa chỉ được phép trên mạng cục bộ và mạng Tailscale.";
 "settings.lyrics.while_open" = "Khi lời bài hát đang mở";
 "settings.lyricslook.adjust" = "Điều chỉnh kiểu";
 "settings.lyricstext.order.hint" = "Chọn phần lớn nhất: lời bài hát, phiên âm hoặc bản dịch";

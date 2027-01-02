@@ -3302,6 +3302,8 @@
 "settings.lyrics.load_failed" = "Couldn't load lyrics · Retry";
 "settings.lyrics.lockscreen_lyrics.subtitle" = "Current line in place of the artist";
 "settings.lyrics.lockscreen_lyrics.title" = "Lock screen lyrics";
+"settings.lyrics.lrclib.message" = "Try this server first, then lrclib.net if it fails or finds no lyrics. Use HTTPS. Unencrypted HTTP is only allowed on local networks and tailnets.";
+"settings.lyrics.lrclib.server" = "LRCLIB server";
 "settings.lyrics.meaning.by_community" = "Genius community";
 "settings.lyrics.meaning.by_editors" = "Genius editors";
 "settings.lyrics.meaning.error.translate" = "Couldn't translate";

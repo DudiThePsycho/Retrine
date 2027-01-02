@@ -2731,6 +2731,8 @@
 "settings.lyrics.sources.eevee_conflict.footer" = "Teksty z EeveeSpotify są włączone, więc to on dostarcza je Spotify, a te źródła są wyłączone: gdy odpowiadały oba, Spotify zawieszało się po uruchomieniu. Aby używać tych źródeł, wyłącz teksty w ustawieniach EeveeSpotify.";
 "settings.lyrics.sources.header" = "Źródła";
 "settings.lyrics.sources.page" = "Źródła tekstów";
+"settings.lyrics.lrclib.server" = "Serwer LRCLIB";
+"settings.lyrics.lrclib.message" = "Najpierw przeszukiwany jest ten serwer. W razie błędu lub braku tekstu wyszukiwanie jest kontynuowane na lrclib.net. Użyj HTTPS. Nieszyfrowany protokół HTTP jest dozwolony tylko w sieciach lokalnych i sieciach Tailscale.";
 "settings.lyrics.sources.summary.format" = "%@ +%lu";
 "settings.lyrics.study.actions" = "Akcje wersu";
 "settings.lyrics.study.loading" = "Wyszukiwanie słów…";

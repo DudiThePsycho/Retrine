@@ -508,6 +508,8 @@
 "settings.lyrics.join_pair.title" = "Musixmatch 歌词配 NetEase 计时";
 "settings.lyrics.prefer_words.note" = "按顺序请求时，先尝试从每个来源获取逐字时间轴，再退而求其次使用整行歌词。";
 "settings.lyrics.sources.page" = "歌词来源";
+"settings.lyrics.lrclib.server" = "LRCLIB 服务器";
+"settings.lyrics.lrclib.message" = "优先在此服务器上搜索。若出现错误或找不到歌词，将改用 lrclib.net。请使用 HTTPS。仅局域网和 Tailscale 网络允许使用未加密的 HTTP。";
 "settings.lyrics.while_open" = "歌词打开时";
 "settings.lyricslook.adjust" = "调整样式";
 "settings.lyricstext.order.hint" = "选择最大显示项：歌词、发音或翻译";

@@ -378,6 +378,8 @@
 "settings.lyrics.pip.open_retry" = "Spotify를 열어 다시 시도";
 
 "settings.lyrics.sources.page" = "가사 소스";
+"settings.lyrics.lrclib.server" = "LRCLIB 서버";
+"settings.lyrics.lrclib.message" = "이 서버에서 먼저 찾고, 오류가 발생하거나 가사가 없으면 lrclib.net에서 다시 찾습니다. HTTPS 주소를 입력하세요. 암호화되지 않은 HTTP는 로컬 네트워크와 Tailscale 네트워크에서만 사용할 수 있습니다.";
 "settings.lyrics.while_open" = "가사가 열려 있는 동안";
 "settings.lyricslook.adjust" = "스타일 조정";
 "settings.lyricstext.order.hint" = "가장 크게 표시할 항목 선택: 가사, 발음 또는 번역";

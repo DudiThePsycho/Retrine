@@ -63,7 +63,8 @@ static void sendForReply(SGLyricsRequestContext *context, NSURLRequest *request,
         if (context.cancelled) return;
         NSHTTPURLResponse *reply = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
         SGLyricsNoteReply(response, error);
-        if (error || reply.statusCode >= 400) SGLog(@"lyrics: %@ answered %ld, error %@ (%ld)", url.host, (long)reply.statusCode, error.domain, (long)error.code);
+        if (error || reply.statusCode >= 400) SGLog(@"lyrics: %@ answered %ld, error %@ (%ld)",
+            [SGLyricsProviderHosts() containsObject:url.host.lowercaseString] ? url.host : @"external source", (long)reply.statusCode, error.domain, (long)error.code);
         if (!error && reply.statusCode >= 200 && reply.statusCode < 300 && !data.length)
             [context noteFailure:YES];
         done(error ? nil : data, reply);
@@ -176,8 +177,7 @@ void SGLyricsSourceRequestIn(SGLyricsRequestContext *context, NSURL *url, NSDict
                             void (^done)(NSData *, NSInteger)) {
     if (context.cancelled) return;
     NSMutableURLRequest *request = requestFor(url, headers);
-    // HTTPS, or the one plain HTTP host the allowlist names (ALSong).
-    if (!request || !([url.scheme isEqualToString:@"https"] || SGLyricsProviderURLAllowed(url))) {
+    if (!request || !([url.scheme isEqualToString:@"https"] || SGLyricsRequestIsMarked(request))) {
         [context noteFailure:YES];
         dispatch_async(dispatch_get_main_queue(), ^{ if (!context.cancelled) done(nil, 0); });
         return;
@@ -187,6 +187,9 @@ void SGLyricsSourceRequestIn(SGLyricsRequestContext *context, NSURL *url, NSDict
     if (context.generatingWordSync) {
         static const NSTimeInterval generationTimeoutSeconds = 60;
         request.timeoutInterval = generationTimeoutSeconds;
+    } else if (SGLrcLibMirrorURL(url)) {
+        // Leave the rest of the provider deadline for the public fallback.
+        request.timeoutInterval = SGLyricsHedgeDelaySeconds;
     }
     sendForReply(context, request, request.timeoutInterval, ^(NSData *data, NSHTTPURLResponse *reply) {
         // A sync reply need not echo its recording. Do not accept a different recording after a redirect.

@@ -241,13 +241,12 @@ void SGWGSetSettingLyricsRoute(SGWGLyricsRoute route) { SetSetting(@"lyricsRoute
 BOOL SGWGLyricsRequestIsDirect(NSURLRequest *request) {
     if (!gActive || !SGLyricsRequestIsMarked(request)) return NO;
     NSURL *url = request.URL;
-    NSSet *hosts;
     switch (SGWGSettingLyricsRoute()) {
-        case SGWGLyricsBlockedDirect: hosts = SGLyricsBlockedProviderHosts(); break;
-        case SGWGLyricsAllDirect: hosts = SGLyricsProviderHosts(); break;
+        case SGWGLyricsBlockedDirect:
+            return [SGLyricsBlockedProviderHosts() containsObject:url.host.lowercaseString] && !SGLrcLibMirrorURL(url);
+        case SGWGLyricsAllDirect: return YES;
         default: return NO;
     }
-    return url.host && [hosts containsObject:url.host.lowercaseString];
 }
 
 
@@ -446,8 +445,14 @@ static NSURLSession *LyricsDirectSession(void) {
         // Never follow a redirect in the direct session: the original session
         // and its delegate must decide, then guards classify the new URL again.
         completion(nil);
+        if (self.stopped) return;
         NSMutableURLRequest *redirect = [request mutableCopy];
         SGLyricsMarkRequest(redirect);
+        if (SGLrcLibLocalRequest(self.request) && !SGLrcLibLocalRequest(redirect)) {
+            [self.client URLProtocol:self didFailWithError:[NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorRedirectToNonExistentLocation userInfo:nil]];
+            [self stopLoading];
+            return;
+        }
         if (!self.stopped) [self.client URLProtocol:self wasRedirectedToRequest:redirect redirectResponse:response];
         [self stopLoading];
     }

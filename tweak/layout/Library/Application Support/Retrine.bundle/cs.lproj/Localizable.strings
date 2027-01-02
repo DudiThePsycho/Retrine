@@ -2834,6 +2834,8 @@
 "settings.lyrics.sources.eevee_conflict.footer" = "Texty z EeveeSpotify jsou zapnuté, takže Spotify odpovídají ony a tyto zdroje jsou vypnuté: s oběma najednou Spotify po spuštění zamrzalo. Chceš-li používat tyto, vypni texty v nastavení EeveeSpotify.";
 "settings.lyrics.sources.header" = "Zdroje";
 "settings.lyrics.sources.page" = "Zdroje textů";
+"settings.lyrics.lrclib.server" = "Server LRCLIB";
+"settings.lyrics.lrclib.message" = "Nejdřív se vyzkouší tento server. Pokud selže nebo nenajde text, hledání bude pokračovat na lrclib.net. Použijte HTTPS. Nešifrované HTTP je povolené jen v místních sítích a sítích Tailscale.";
 "settings.lyrics.sources.summary.format" = "%@ +%lu";
 "settings.lyrics.study.actions" = "Akce s řádkem";
 "settings.lyrics.study.loading" = "Hledají se slova…";

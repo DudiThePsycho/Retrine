@@ -1381,14 +1381,17 @@ static void runChecks(UIWindowScene *scene) {
         }
         NSString *wg = @"spotifyglass.wireguard", *server = SGKeySponsorBlockServer;
         NSString *ordinary = SGKeySponsorBlock;
-        NSDictionary *local = @{wg: @{@"host": @"local.example"}, server: @"https://local.example", ordinary: @NO};
+        NSDictionary *local = @{wg: @{@"host": @"local.example"}, server: @"https://local.example", ordinary: @NO,
+                                SGKeyLrcLibBaseURL: @"http://mirror.local"};
         [store setPersistentDomain:local forName:suite];
         NSDictionary *exported = exportSettings(local);
-        importSettings(@{wg: @{@"host": @"import.example"}, server: @"https://import.example", ordinary: @YES}, store, local);
+        importSettings(@{wg: @{@"host": @"import.example"}, server: @"https://import.example", ordinary: @YES,
+                         SGKeyLrcLibBaseURL: @"https://import.example"}, store, local);
         NSDictionary *after = [store persistentDomainForName:suite];
         [store removePersistentDomainForName:suite];
         BOOL exportOK = [exported isEqual:@{ordinary: @NO}];
-        BOOL importOK = [after isEqual:@{wg: local[wg], server: local[server], ordinary: @YES}];
+        BOOL importOK = [after isEqual:@{wg: local[wg], server: local[server], ordinary: @YES, SGKeyLrcLibBaseURL: @"http://mirror.local"}];
+        HARNESS_CHECK([SGRedactDiagnostics(@"server http://mirror.local · mirror.local", local) isEqual:@"server [redacted] · [redacted]"]);
         if (!exportOK || !importOK) HARNESS_FAIL(@"private settings: export %d, import %d", exportOK, importOK);
         NSString *base = @"spotifyglass.lyrics.openai.baseURL";
         NSDictionary *historyDefaults = @{SGKeySearchRecents:@[], SGKeySeenNew:@{}, @"spotifyglass.home.savedWithoutPreviews":@NO,

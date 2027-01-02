@@ -2802,6 +2802,8 @@
 "settings.lyrics.sources.eevee_conflict.footer" = "Тексти EeveeSpotify увімкнені, тож він відповідає за тексти Spotify, а ці джерела вимкнені: коли відповідали обидва, Spotify зависав після запуску. Вимкніть його тексти в його власних налаштуваннях, щоб використовувати ці.";
 "settings.lyrics.sources.header" = "Джерела";
 "settings.lyrics.sources.page" = "Джерела текстів";
+"settings.lyrics.lrclib.server" = "Сервер LRCLIB";
+"settings.lyrics.lrclib.message" = "Спочатку пошук відбувається на цьому сервері. Якщо виникне помилка або текст не знайдеться, пошук продовжиться на lrclib.net. Використовуйте HTTPS. Незашифрований HTTP дозволено лише в локальних мережах і мережах Tailscale.";
 "settings.lyrics.sources.summary.format" = "%@ +%lu";
 "settings.lyrics.study.actions" = "Дії з рядком";
 "settings.lyrics.study.loading" = "Пошук слів…";

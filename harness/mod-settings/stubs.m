@@ -5,6 +5,7 @@
 #import "Settings/SGModPage.h"
 #import "Shared/TrackColors/TrackColorSettings.h"
 #import "Shared/LyricsTranslation/LyricsTranslation.h"
+#import "Shared/LyricsSources/LyricsSources.h"
 #import "Shared/Fonts/Fonts.h"
 #import "App/SGFontPreview.h"
 #import "App/RedesignHelp.h"
@@ -219,7 +220,9 @@ UIViewController *SGStudioAppearancePage(NSArray<SGModSection *> *sections, NSSt
 }
 NSArray<SGModSection *> *SGNativeAppearanceSections(void) { return @[]; }
 NSArray<SGModSection *> *SGRAppearanceSections(void) { return @[]; }
-NSArray<SGModSection *> *SGLyricsSourcesSections(BOOL namingSource) { return @[]; }
+void SGLyricsWordTimingChanged(void) {}
+void SGPixieLyricsSettingsChanged(void) {}
+NSArray<SGModSection *> *SGLyricsSourcesSections(BOOL namingSource) { return @[SGSection(nil, @[SGLrcLibServerRow()])]; }
 NSArray<SGModSection *> *SGNativePlayerScreenSections(void) { return @[]; }
 NSArray<NSDictionary *> *SGBlockedArtists(void) { return @[]; }
 NSArray<NSDictionary *> *SGPlayingArtists(void) { return @[]; }

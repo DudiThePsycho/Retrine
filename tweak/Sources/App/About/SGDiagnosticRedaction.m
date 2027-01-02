@@ -5,6 +5,13 @@
 
 NSString *SGRedactDiagnostics(NSString *text, NSDictionary<NSString *, id> *preferences) {
     NSMutableSet<NSString *> *terms = [SGPrivatePreferenceKeys() mutableCopy];
+    id mirror = preferences[SGKeyLrcLibBaseURL];
+    if ([mirror isKindOfClass:NSString.class]) {
+        NSString *host = [NSURL URLWithString:mirror].host;
+        if (host.length) [terms addObject:host];
+        if ([host hasPrefix:@"["] && [host hasSuffix:@"]"] && host.length > 2)
+            [terms addObject:[host substringWithRange:NSMakeRange(1, host.length - 2)]];
+    }
     [terms addObject:SGKeySponsorBlockServer];
     [terms addObject:SGKeyLyricsOpenAIBaseURL];
     [terms addObject:@"spotifyglass.wireguard"];

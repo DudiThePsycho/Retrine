@@ -3100,6 +3100,8 @@
 "settings.lyrics.sources.eevee_conflict.footer" = "I testi di EeveeSpotify sono attivi, quindi risponde ai testi di Spotify e queste fonti restano disattive: rispondere entrambi bloccava Spotify dopo l'avvio. Disattiva i suoi testi nelle sue impostazioni per usare queste.";
 "settings.lyrics.sources.header" = "Fonti";
 "settings.lyrics.sources.page" = "Fonti dei testi";
+"settings.lyrics.lrclib.server" = "Server LRCLIB";
+"settings.lyrics.lrclib.message" = "La ricerca inizia su questo server. In caso di errore o se il testo non viene trovato, prosegue su lrclib.net. Usa HTTPS. HTTP non cifrato è consentito solo sulle reti locali e sulle reti Tailscale.";
 "settings.lyrics.sources.summary.format" = "%@ +%lu";
 "settings.lyrics.study.actions" = "Azioni sulla riga";
 "settings.lyrics.study.loading" = "Ricerca parole…";

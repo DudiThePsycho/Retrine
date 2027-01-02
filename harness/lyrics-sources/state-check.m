@@ -3348,6 +3348,12 @@ static void checkAskModeMigration(void) {
     SGSource *bini = nil;
     for (SGSource *source in pageSources) if ([source.key isEqual:@"binilyrics"]) bini = source;
     CHECK(bini && pageActions.count == 2);
+    [sg_testDefaults setObject:@"http://private.local:8000/api" forKey:SGKeyLrcLibBaseURL];
+    SGLyricsPauseHost(@"private.local", 60, 60);
+    SGSource *lrclib = nil;
+    for (SGSource *source in pageSources) if ([source.key isEqual:@"lrclib"]) lrclib = source;
+    CHECK(lrclib && [lrclib.status() isEqual:@"Cooling down · LRCLIB server"]);
+    [sg_testDefaults removeObjectForKey:SGKeyLrcLibBaseURL];
     CHECK([[pageSources valueForKey:@"key"] containsObject:@"amll"]);
     NSURL *url = [NSURL URLWithString:@"https://lrc.red/api/v1"];
     SGLyricsRequestContext *context = SGLyricsRequestContext.new;
@@ -3824,6 +3830,42 @@ static void checkWalkSelection(void) {
     SGSetEnabled(SGKeyLyricsPreferWordTiming, NO);
     SGLyricsSetOrder(@[@"musixmatch"]);
     puts("walk selection: 40-track eviction, failed/empty picks, Spotify restoration and imported timing passed");
+}
+
+static void checkMirrorOffers(void) {
+    NSArray *order = SGLyricsOrder();
+    SGLyricsProvider *provider = SGLyricsProviderFor(@"lrclib");
+    SGLyricsAsk saved = provider.ask;
+    SGLyricsSetOrder(@[@"lrclib"]);
+    NSString *hit = fixtureTrackID(), *miss = fixtureTrackID(), *pending = fixtureTrackID();
+    __block SGLyricsRequestContext *held;
+    __block void (^late)(SGLyricsResult *);
+    provider.ask = ^(SGLyricsQuery *q, void (^done)(SGLyricsResult *)) {
+        if ([q.trackID isEqual:pending]) { held = q.requestContext; late = done; }
+        else done([q.trackID isEqual:hit] ? madeUpLyrics(@"First", SGKaraokeTimingLine) : nil);
+    };
+    for (NSString *track in @[hit, miss, pending]) {
+        SGKaraokeRememberTrack((id)admissionTrack(track), track);
+        SGLyricsAskOffers(track);
+    }
+    BOOL waiting = NO;
+    CHECK(held && SGLyricsWordOffer(miss, @"lrclib", &waiting) == NSNull.null && !waiting);
+    CHECK([SGLyricsOffersSoFar(hit, NULL)[@"lrclib"].provider isEqual:@"First"]);
+    [sg_testDefaults setObject:@"https://private.example" forKey:SGKeyLrcLibBaseURL];
+    SGLyricsWordTimingChanged();
+    CHECK(held.cancelled);
+    late(madeUpLyrics(@"Stale", SGKaraokeTimingLine));
+    provider.ask = ^(SGLyricsQuery *q, void (^done)(SGLyricsResult *)) { done(madeUpLyrics(@"New", SGKaraokeTimingLine)); };
+    for (NSString *track in @[hit, miss, pending]) {
+        CHECK(!SGLyricsWordOffer(track, @"lrclib", &waiting) && !waiting);
+        SGLyricsAskOffers(track);
+        CHECK([SGLyricsOffersSoFar(track, NULL)[@"lrclib"].provider isEqual:@"New"]);
+    }
+    [sg_testDefaults removeObjectForKey:SGKeyLrcLibBaseURL];
+    SGLyricsWordTimingChanged();
+    CHECK(!SGLyricsOffersSoFar(hit, NULL)[@"lrclib"]);
+    provider.ask = saved;
+    SGLyricsSetOrder(order);
 }
 
 static void checkImportedOffers(void) {
@@ -8231,6 +8273,7 @@ int main(void) {
         checkImportedDelivery();
         checkSongImport();
         checkFileDeliveryReview();
+        checkMirrorOffers();
         checkImportedOffers();
         BOOL currentImport = checkFileAfterPick(YES), releasedPages = checkHeldPagesOnImportChange();
         if (!currentImport || !releasedPages) HARNESS_FAIL(@"current Automatic import=%d; both held pages cancelled exactly once=%d",

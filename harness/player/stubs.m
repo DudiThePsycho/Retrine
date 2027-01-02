@@ -466,6 +466,7 @@ void SGLyricsPickRecord(NSString *trackID, NSDictionary *record, BOOL (^current)
 UIViewController *SGLyricsSourcesPage(void) { return nil; }
 void SGLyricsFillWordsChanged(void) {}
 void SGLyricsWordTimingChanged(void) {}
+SGModRow *SGLrcLibServerRow(void) { return SGModRow.new; }
 SGModRow *SGDeezerARLRow(void) { return SGModRow.new; }
 SGModRow *SGSpicyLyricsKeyRow(void) { return SGModRow.new; }
 void SGLrcLibSearch(NSString *title, NSString *artist, NSInteger seconds, void (^done)(NSArray<NSDictionary *> *records)) {

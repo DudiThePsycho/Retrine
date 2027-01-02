@@ -352,6 +352,7 @@ static NSMutableSet *knownTracks(void) {
 
 void SGLyricsSourcesChanged(NSArray *selection) {
     SGLyricsSourcesSetUp();
+    SGLyricsInvalidateMirrorOffers();
     NSMutableSet *tracks = knownTracks();
     NSString *playing = SGKaraokePlayingTrack();
     if (playing && SGKaraokeInstalledLines(playing)) [tracks addObject:playing];

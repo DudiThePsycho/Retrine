@@ -7,6 +7,7 @@
 // AMLL and Unison serve. It carries a second voice and the (oh, aye) sung under a line, as LyricsPlus can too.
 #import <Foundation/Foundation.h>
 #import <math.h>
+#import "Core/SGPrefs.h"
 #import "Shared/Lyrics/Lyrics.h"
 
 @class UIView, UIViewController;
@@ -41,6 +42,7 @@ void SGLyricsSetSourceTypes(NSString *key, SGLyricsTypes types);
 #define SGKeyLyricsAskMode @"spotifyglass.lyrics.askMode"
 UIViewController *SGLyricsTypesPage(void);
 SGModRow *SGLyricsTypesRow(void);
+SGModRow *SGLrcLibServerRow(void);
 
 @class SGLyricsResult, SGLyricsQuery;
 @interface SGLyricsInterest : NSObject
@@ -107,6 +109,8 @@ extern NSNotificationName const SGLyricsPinDidChangeNotification;
 // synced and instrumental (NSNumber BOOL), and record (the raw LRCLIB dictionary). At most 20,
 // synced first then closest length when seconds > 0. Main queue; an empty array on failure, never nil.
 void SGLrcLibSearch(NSString *title, NSString *artist, NSInteger seconds, void (^done)(NSArray<NSDictionary *> *records));
+void SGLrcLibExactIn(SGLyricsRequestContext *context, NSDictionary<NSString *, NSString *> *names,
+                     NSInteger seconds, BOOL cached, void (^done)(SGLyricsResult *result));
 NSNumber *SGLyricsPinnedID(NSString *trackID);
 // Safe from any thread. Keep the stamp with the request until delivery; compare by value.
 typedef NSArray<NSString *> SGLyricsPinStamp;
@@ -308,6 +312,7 @@ void SGLyricsFetch(NSString *trackID, void (^done)(SGLyricsResult *result));
 void SGLyricsFetchWithStatus(NSString *trackID, void (^done)(SGLyricsResult *result, BOOL retired));
 BOOL SGLyricsMayStartRequest(void);
 NSArray *SGLyricsSelection(void);
+NSString *SGLrcLibMirrorDigest(void);
 BOOL SGKaraokeReadBeforeWalk(NSString *track, dispatch_block_t miss);
 BOOL SGKaraokeReadingOffline(NSString *track);
 void SGLyricsRevokeChangedRefreshes(void);

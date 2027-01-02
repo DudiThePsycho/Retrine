@@ -612,10 +612,22 @@ static void checkLyricsRouting(void) {
         @"https://unknown-lyrics-files.example/song.ttml", @"https://user:pass@genius.com/",
         @"https://genius.com:444/", @"http://c.y.qq.com/", @"https://c.y.qq.com:444/"];
     Class direct = NSClassFromString(@"SGWGLyricsDirectProtocol");
+    id savedMirror = [defaults objectForKey:SGKeyLrcLibBaseURL];
     for (NSInteger mode = 0; mode <= 2; mode++) {
         [defaults setObject:@{@"lyricsRoute": @(mode)} forKey:@"spotifyglass.wireguard"];
         for (NSNumber *ready in @[@NO, @YES]) {
             gReady = ready.boolValue; gEngineReady = ready.boolValue;
+            for (NSString *base in @[@"http://192.168.0.9:8080/lrc", @"https://mirror.example", @"https://genius.com/lrc"]) {
+                [defaults setObject:base forKey:SGKeyLrcLibBaseURL];
+                NSMutableURLRequest *mirror = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[base stringByAppendingString:@"/api/search"]]];
+                CHECK(![direct canInitWithRequest:mirror]);
+                SGLyricsMarkRequest(mirror);
+                BOOL allowed = mode == SGWGLyricsAllDirect;
+                CHECK([direct canInitWithRequest:mirror] == allowed);
+                CHECK([SGWGUnavailableProtocol canInitWithRequest:mirror] == (!ready.boolValue && !allowed));
+                CHECK([SGWGBlockedURLProtocol canInitWithRequest:mirror] == !allowed);
+            }
+            [defaults removeObjectForKey:SGKeyLrcLibBaseURL];
             for (NSString *url in [genius arrayByAddingObjectsFromArray:[other arrayByAddingObjectsFromArray:protected]]) {
                 NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]];
                 CHECK(![direct canInitWithRequest:request]);
@@ -636,6 +648,8 @@ static void checkLyricsRouting(void) {
     SGLyricsMarkRequest(changed);
     changed.URL = [NSURL URLWithString:@"https://api.deezer.com/search"];
     CHECK(![direct canInitWithRequest:changed]);
+    if (savedMirror) [defaults setObject:savedMirror forKey:SGKeyLrcLibBaseURL];
+    else [defaults removeObjectForKey:SGKeyLrcLibBaseURL];
     if (saved) [defaults setObject:saved forKey:@"spotifyglass.wireguard"];
     else [defaults removeObjectForKey:@"spotifyglass.wireguard"];
     puts("PASS lyrics modes, exact HTTPS hosts, lookalikes, Spotify isolation and unavailable guards");

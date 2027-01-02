@@ -3399,6 +3399,8 @@
 "settings.lyrics.sources.eevee_conflict.footer" = "Die Songtexte von EeveeSpotify sind aktiv, daher beantwortet es Spotifys Songtexte und diese Quellen bleiben aus: Wenn beide antworten, friert Spotify nach dem Start ein. Schalte die Songtexte in den eigenen Einstellungen von EeveeSpotify aus, um diese zu nutzen.";
 "settings.lyrics.sources.header" = "Quellen";
 "settings.lyrics.sources.page" = "Songtext-Quellen";
+"settings.lyrics.lrclib.server" = "LRCLIB-Server";
+"settings.lyrics.lrclib.message" = "Zuerst wird dieser Server abgefragt. Bei einem Fehler oder fehlendem Songtext wird auf lrclib.net gesucht. Verwende HTTPS. Unverschlüsseltes HTTP ist nur in lokalen Netzwerken und Tailnets erlaubt.";
 "settings.lyrics.sources.summary.format" = "%@ +%lu";
 "settings.lyrics.study.actions" = "Zeilenaktionen";
 "settings.lyrics.study.loading" = "Wörter werden nachgeschlagen…";

@@ -178,6 +178,8 @@ static NSArray *lookupOptions(void) {
     for (NSString *key in @[SGKeyLyricsAskMode, SGKeyLyricsPreferWordTiming, SGKeyLyricsJoinPair, SGKeyLyricsTranslationLanguage,
             @"spotifyglass.lyrics.pixie.spicyRevision", @"spotifyglass.lyrics.pixie.deezerRevision"])
         [result addObject:[d objectForKey:key] ?: @""];
+    NSString *mirror = SGLrcLibMirrorDigest();
+    if (mirror) [result addObject:mirror];
     return result;
 }
 static void retireJob(void) {
@@ -476,6 +478,7 @@ static void askNext(NSString *t, NSUInteger epoch, SGLyricsQuery *query, BOOL na
         finishJob();
         return;
     }
+    if (![options isEqual:lookupOptions()]) { SGPixieLyricsSettingsChanged(); return; }
     best.askedAs = SGLyricsAskedNames(query);
     best.selection = SGLyricsSelection();
     best.fetchedAt = NSDate.date;

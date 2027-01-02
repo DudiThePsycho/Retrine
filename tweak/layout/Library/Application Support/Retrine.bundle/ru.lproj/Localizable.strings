@@ -508,6 +508,8 @@
 "settings.lyrics.join_pair.title" = "Слова Musixmatch с синхронизацией NetEase";
 "settings.lyrics.prefer_words.note" = "При запросе по порядку проверять каждый источник на пословную синхронизацию, прежде чем соглашаться на целые строки.";
 "settings.lyrics.sources.page" = "Источники текстов";
+"settings.lyrics.lrclib.server" = "Сервер LRCLIB";
+"settings.lyrics.lrclib.message" = "Сначала поиск идёт на этом сервере. Если возникнет ошибка или текст не найдётся, поиск продолжится на lrclib.net. Используйте HTTPS. Незашифрованный HTTP разрешён только в локальных сетях и сетях Tailscale.";
 "settings.lyrics.while_open" = "Пока открыт текст";
 "settings.lyricslook.adjust" = "Настроить стиль";
 "settings.lyricstext.order.hint" = "Выберите, что крупнее: текст, произношение или перевод";
