@@ -96,7 +96,9 @@
 #import "Shared/Player/QueueToast.h"
 #import "Shared/Player/SGPlaybackTransitions.h"
 #import "Diagnostics/SGPlayerLayout.h"
+#import "Shared/Player/SpeedPitch.h"
 #import "Shared/Player/SpeedPitchSongs.h"
+#import "Shared/AudioEffects/AudioEffects.h"
 #import "Shared/LyricsSources/LyricsSources.h"
 
 static BOOL stagePresetKey(NSString *key) {
@@ -189,10 +191,11 @@ static NSDictionary *migratedChoices(NSDictionary *source) {
 static NSDictionary *exportSettings(NSDictionary *stored) {
     NSDictionary *track = stored[SGKeyDSPTrackBaseline];
     if ([track isKindOfClass:NSDictionary.class] && [track[@"values"] isKindOfClass:NSDictionary.class] &&
-        ([track[@"pending"] boolValue] || [SGDSPValuesDigest(stored) isEqual:track[@"applied"]])) {
+        (track[@"song"] || [track[@"pending"] boolValue] || [SGDSPValuesDigest(stored) isEqual:track[@"applied"]])) {
         NSMutableDictionary *base = [stored mutableCopy];
         for (NSString *key in stored) if ([key hasPrefix:@"spotifyglass.dsp."]) [base removeObjectForKey:key];
         [base addEntriesFromDictionary:track[@"values"]];
+        if (track[@"song"]) base[SGKeyDSP] = track[@"master"];
         stored = base;
     }
     NSDictionary *registered = [NSUserDefaults.standardUserDefaults volatileDomainForName:NSRegistrationDomain];
@@ -202,6 +205,9 @@ static NSDictionary *exportSettings(NSDictionary *stored) {
         else if ([key isEqual:SGKeyImageFraming]) settings[key] = SGImageFramingExport(value);
         else if (importable(key, value, registered, nil) && [NSJSONSerialization isValidJSONObject:@[value]]) settings[key] = value;
     }];
+    NSDictionary *baseline = stored[SGKeySpeedPitchBaseline];
+    id follows = [baseline isKindOfClass:NSDictionary.class] ? baseline[@"follows"] : nil;
+    if ([follows isEqual:@YES] || [follows isEqual:@NO]) settings[SGKeyPitchFollowsSpeed] = follows;
     return settings;
 }
 
@@ -487,6 +493,14 @@ static BOOL songRecords(NSDictionary *songs) {
     for (NSString *song in songs) {
         NSDictionary *record = songs[song];
         if (!song.length || ![record isKindOfClass:NSDictionary.class]) return NO;
+        NSDictionary *sound = record[@"sound"];
+        if (sound) {
+            if (![sound isKindOfClass:NSDictionary.class] || sound.count != 2 ||
+                (![sound[@"master"] isEqual:@YES] && ![sound[@"master"] isEqual:@NO]) ||
+                ![sound[@"values"] isKindOfClass:NSDictionary.class]) return NO;
+            NSDictionary *values = sound[@"values"];
+            if (![SGDSPBackupPresets(@{song: values}, YES)[song] isEqual:values]) return NO;
+        }
         for (NSString *field in @[@"speed", @"pitch", @"follows", @"reverb", @"timestamp"]) {
             id number = record[field];
             if (![number isKindOfClass:NSNumber.class] || !isfinite([number doubleValue])) return NO;
@@ -631,7 +645,7 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
         [key isEqual:SGKeyQueueToastSwipe] || [key isEqual:SGKeyLiveActivityExplicitBadge] ||
         [key isEqual:SGRKeyPlayerHideDislike] || [key isEqual:SGRKeyPlayerHideAIChat] ||
         [key isEqual:SGRKeyPlayerHideLyricsRotate] || [key isEqual:SGRKeyLandscapeInset] ||
-        [key isEqual:SGRKeyPlayerFooterHideLyrics] || [key isEqual:SGRKeyPlayerFooterHideDevices] ||
+        [key isEqual:SGRKeyPlayerFooterHideLyrics] || [key isEqual:SGRKeyPlayerFooterHideSound] || [key isEqual:SGRKeyPlayerFooterHideDevices] ||
         [key isEqual:SGRKeyPlayerFooterHideQueue] || [key isEqual:SGRKeyPlayerFooterShowStage] || [key isEqual:SGRKeyPlayerLyricLineFullScreen] ||
         [key isEqual:SGRKeyPlayerChorusMarks] || [key isEqual:SGRKeyPlayerChorusButton] ||
         [key isEqual:SGKeyOptimizeLowPower] || [key isEqual:SGRKeyPlayerControlsBlur] ||

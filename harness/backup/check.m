@@ -927,11 +927,24 @@ static void checkTrackColors(void) {
 }
 
 static void checkSongBackups(NSUserDefaults *store, NSString *suite) {
+    NSDictionary *nightcore = @{@"speed": @1.25, @"pitch": @0, @"follows": @YES, @"reverb": @0, @"timestamp": @100,
+                                @"sound": @{@"master": @NO, @"values": @{}}};
+    NSDictionary *active = @{SGKeyPitchFollowsSpeed: @YES, SGKeySpeedPitchBaseline: @{@"speed": @1, @"pitch": @0, @"follows": @NO},
+                             SGKeySpeedPitchSongs: @{@"spotify:track:1": nightcore}};
+    [store removePersistentDomainForName:suite];
+    importSettings(exportSettings(active), store, @{});
+    NSDictionary *restored = [store persistentDomainForName:suite];
+    HARNESS_CHECK([restored[SGKeyPitchFollowsSpeed] isEqual:@NO] && !restored[SGKeySpeedPitchBaseline] &&
+                  [restored[SGKeySpeedPitchSongs][@"spotify:track:1"] isEqual:nightcore]);
+    [store removePersistentDomainForName:suite];
     NSMutableDictionary *songs = [NSMutableDictionary dictionary];
     NSDictionary *record = @{@"speed":@1.25, @"pitch":@-2, @"follows":@YES, @"reverb":@10, @"timestamp":@100};
     for (NSUInteger i = 0; i < 200; i++) songs[[NSString stringWithFormat:@"spotify:track:%lu", (unsigned long)i]] = record;
     songs[@"spotify:track:0"] = @{@"speed":@0.5, @"pitch":@-12, @"follows":@0, @"reverb":@0, @"timestamp":@1};
     songs[@"spotify:track:1"] = @{@"speed":@2, @"pitch":@12, @"follows":@1, @"reverb":@100, @"timestamp":@2};
+    NSMutableDictionary *withSound = [record mutableCopy];
+    withSound[@"sound"] = @{@"master": @YES, @"values": @{SGKeyDSPEqualizer: @YES, SGKeyDSPEqualizerGains: @"4;0;0"}};
+    songs[@"spotify:track:2"] = withSound;
     NSDictionary *saved = @{SGKeySpeedPitchSongs:[songs copy], SGKeyLyricsPins:@{@"first":@42}, SGKeyLyricsAlsongPins:@{@"second":@12}};
     importSettings(exportSettings(saved), store, @{});
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:saved]);
@@ -945,7 +958,8 @@ static void checkSongBackups(NSUserDefaults *store, NSString *suite) {
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:saved]);
     importSettings(@{}, store, saved);
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:saved]);
-    for (NSDictionary *change in @[@{@"speed":@3}, @{@"pitch":@13}, @{@"follows":@2}, @{@"reverb":@101}]) {
+    for (NSDictionary *change in @[@{@"speed":@3}, @{@"pitch":@13}, @{@"follows":@2}, @{@"reverb":@101},
+        @{@"sound": @{@"master": @YES, @"values": @{SGKeyDSPConvolverFile: @"../file"}}}]) {
         NSMutableDictionary *bad = [record mutableCopy];
         [bad addEntriesFromDictionary:change];
         importSettings(@{SGKeySpeedPitchSongs:@{@"track":bad}}, store, saved);

@@ -44,8 +44,8 @@ NSString *SGRPlayerTimeText(double seconds) {
     _fill = [UIView new];
     _fill.backgroundColor = UIColor.whiteColor;
     _marks = [SGRChorusMarks layer];
-    [_track.layer addSublayer:_marks];
     [_track addSubview:_fill];
+    [_track.layer addSublayer:_marks];
     [self addSubview:_track];
     _played = [UILabel new];
     _left = [UILabel new];

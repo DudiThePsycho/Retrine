@@ -896,6 +896,24 @@
 "player.menu.add.save" = "保存到你的音乐库";
 "player.menu.add.saved" = "更改保存位置";
 
+"player.section.next" = "下一段";
+"player.section.title" = "段落";
+"player.sound.effects" = "速度与音效";
+"player.sound.fixed" = "音高保持不变";
+"player.sound.follow" = "音高随速度变化";
+"player.sound.linked" = "音高也会随之变化";
+"player.sound.nightcore" = "Nightcore";
+"player.sound.no_song" = "播放歌曲后即可使用此设置";
+"player.sound.pitch_hint" = "以半音为单位调整，速度不变";
+"player.sound.record" = "如同黑胶唱片：速度越慢音调越低，越快音调越高";
+"player.sound.room" = "仿佛在房间里播放歌曲";
+"player.sound.slowed" = "慢速";
+"player.sound.slowed_reverb" = "慢速 + 混响";
+"player.sound.song" = "仅用于这首歌";
+"player.sound.song_hint" = "为《%@》单独设置速度、音高、音效和均衡器";
+"player.sound.style" = "风格";
+"player.sound.style_hint" = "一键应用常用调整";
+"player.sound.title" = "声音";
 "player.speed_pitch.animated_artwork" = "动态封面";
 "player.speed_pitch.collapsed" = "已折叠";
 "player.speed_pitch.expanded" = "已展开";

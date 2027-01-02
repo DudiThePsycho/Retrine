@@ -641,6 +641,8 @@ BOOL SGSingRuns(void) { return NO; }
 @end
 dispatch_block_t SGRPlayerSingStagePresentation(UIView *anchor, BOOL (^isCurrent)(UIView *)) { return ^{}; }
 void SGRPlayerShowSingStagePanel(UIView *anchor) {}
+void SGRShowPlayerSound(UIView *source) {}
+BOOL SGRPlayerSoundActive(void) { return NO; }
 NSString *SGRPlayerSingStageMenuSubtitle(void) { return @"Off"; }
 
 // MotionSources.m: the default order, Canvas then Apple Music, over the catalog the harness builds. No

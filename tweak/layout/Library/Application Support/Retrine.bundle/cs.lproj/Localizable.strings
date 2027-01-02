@@ -613,6 +613,24 @@
 "player.menu.add.save" = "Uložit do knihovny";
 "player.menu.add.saved" = "Změnit místo uložení";
 
+"player.section.next" = "Další část";
+"player.section.title" = "Část";
+"player.sound.effects" = "Rychlost a efekty";
+"player.sound.fixed" = "Výška tónu se nemění";
+"player.sound.follow" = "Měnit výšku tónu podle rychlosti";
+"player.sound.linked" = "Mění se i výška tónu";
+"player.sound.nightcore" = "Nightcore";
+"player.sound.no_song" = "Nejdřív spusť přehrávání skladby";
+"player.sound.pitch_hint" = "Po půltónech, beze změny rychlosti";
+"player.sound.record" = "Jako u gramodesky: pomaleji zní hlouběji, rychleji výš";
+"player.sound.room" = "Jako by skladba hrála v místnosti";
+"player.sound.slowed" = "Zpomaleně";
+"player.sound.slowed_reverb" = "Zpomaleně + dozvuk";
+"player.sound.song" = "Jen pro tuto skladbu";
+"player.sound.song_hint" = "Nastav skladbě „%@“ vlastní rychlost, výšku tónu, efekty a ekvalizér";
+"player.sound.style" = "Styl";
+"player.sound.style_hint" = "Oblíbené úpravy jedním klepnutím";
+"player.sound.title" = "Zvuk";
 "player.speed_pitch.animated_artwork" = "Animovaný cover art";
 "player.speed_pitch.collapsed" = "Sbaleno";
 "player.speed_pitch.expanded" = "Rozbaleno";

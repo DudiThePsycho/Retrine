@@ -620,6 +620,24 @@
 "player.menu.add.save" = "Зберегти до вашої бібліотеки";
 "player.menu.add.saved" = "Змінити місце збереження";
 
+"player.section.next" = "Наступна частина";
+"player.section.title" = "Частина";
+"player.sound.effects" = "Швидкість і ефекти";
+"player.sound.fixed" = "Висота тону не змінюється";
+"player.sound.follow" = "Змінювати висоту тону зі швидкістю";
+"player.sound.linked" = "Висота тону теж змінюється";
+"player.sound.nightcore" = "Найткор";
+"player.sound.no_song" = "Увімкніть трек, щоб скористатися цією функцією";
+"player.sound.pitch_hint" = "Крок у пів тону, швидкість не змінюється";
+"player.sound.record" = "Як на платівці: повільніше — нижче, швидше — вище";
+"player.sound.room" = "Ніби музика лунає в кімнаті";
+"player.sound.slowed" = "Повільніше";
+"player.sound.slowed_reverb" = "Повільніше + реверберація";
+"player.sound.song" = "Лише для цього треку";
+"player.sound.song_hint" = "Налаштуйте швидкість, висоту тону, ефекти й еквалайзер окремо для «%@»";
+"player.sound.style" = "Стиль";
+"player.sound.style_hint" = "Популярні налаштування одним дотиком";
+"player.sound.title" = "Звук";
 "player.speed_pitch.animated_artwork" = "Анімована обкладинка";
 "player.speed_pitch.collapsed" = "Згорнуто";
 "player.speed_pitch.expanded" = "Розгорнуто";

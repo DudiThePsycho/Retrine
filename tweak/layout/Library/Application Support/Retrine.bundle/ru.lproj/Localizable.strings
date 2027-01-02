@@ -896,6 +896,24 @@
 "player.menu.add.save" = "Добавить в медиатеку";
 "player.menu.add.saved" = "Изменить, где сохранено";
 
+"player.section.next" = "Следующая часть";
+"player.section.title" = "Часть";
+"player.sound.effects" = "Скорость и эффекты";
+"player.sound.fixed" = "Высота тона не меняется";
+"player.sound.follow" = "Менять высоту тона со скоростью";
+"player.sound.linked" = "Высота тона тоже меняется";
+"player.sound.nightcore" = "Найткор";
+"player.sound.no_song" = "Включите трек, чтобы настроить звук";
+"player.sound.pitch_hint" = "Шаг в полтона, скорость не меняется";
+"player.sound.record" = "Как на пластинке: медленнее — ниже, быстрее — выше";
+"player.sound.room" = "Как будто музыка звучит в комнате";
+"player.sound.slowed" = "Медленнее";
+"player.sound.slowed_reverb" = "Медленнее + реверберация";
+"player.sound.song" = "Только для этого трека";
+"player.sound.song_hint" = "Настройте скорость, высоту тона, эффекты и эквалайзер отдельно для «%@»";
+"player.sound.style" = "Стиль";
+"player.sound.style_hint" = "Популярные настройки в одно касание";
+"player.sound.title" = "Звук";
 "player.speed_pitch.animated_artwork" = "Анимированная обложка";
 "player.speed_pitch.collapsed" = "Свёрнуто";
 "player.speed_pitch.expanded" = "Развёрнуто";

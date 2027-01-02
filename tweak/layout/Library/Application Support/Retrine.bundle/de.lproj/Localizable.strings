@@ -723,6 +723,24 @@
 
 "player.sleep_timer.chapter" = "Kapitelende";
 
+"player.section.next" = "Nächster Abschnitt";
+"player.section.title" = "Abschnitt";
+"player.sound.effects" = "Tempo und Effekte";
+"player.sound.fixed" = "Die Tonhöhe bleibt gleich";
+"player.sound.follow" = "Tonhöhe ans Tempo anpassen";
+"player.sound.linked" = "Die Tonhöhe ändert sich mit";
+"player.sound.nightcore" = "Nightcore";
+"player.sound.no_song" = "Spiele zuerst einen Song ab";
+"player.sound.pitch_hint" = "In Halbtönen, bei gleichem Tempo";
+"player.sound.record" = "Wie bei einer Schallplatte: langsamer klingt tiefer, schneller klingt höher";
+"player.sound.room" = "Als würde der Song in einem Raum spielen";
+"player.sound.slowed" = "Verlangsamt";
+"player.sound.slowed_reverb" = "Verlangsamt + Hall";
+"player.sound.song" = "Nur für diesen Song";
+"player.sound.song_hint" = "Lege Tempo, Tonhöhe, Effekte und Equalizer für „%@“ separat fest";
+"player.sound.style" = "Stil";
+"player.sound.style_hint" = "Beliebte Anpassungen mit einem Tippen";
+"player.sound.title" = "Klang";
 "player.speed_pitch.animated_artwork" = "Animiertes Cover";
 "player.speed_pitch.collapsed" = "Eingeklappt";
 "player.speed_pitch.expanded" = "Ausgeklappt";

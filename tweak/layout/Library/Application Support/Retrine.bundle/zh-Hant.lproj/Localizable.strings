@@ -568,6 +568,24 @@
 
 "player.sleep_timer.chapter" = "本章節結束";
 
+"player.section.next" = "下一段";
+"player.section.title" = "段落";
+"player.sound.effects" = "速度與音效";
+"player.sound.fixed" = "音高維持不變";
+"player.sound.follow" = "音高隨速度變化";
+"player.sound.linked" = "音高也會跟著改變";
+"player.sound.nightcore" = "Nightcore";
+"player.sound.no_song" = "播放歌曲後即可使用此設定";
+"player.sound.pitch_hint" = "以半音為單位調整，速度不變";
+"player.sound.record" = "就像黑膠唱片：速度越慢音調越低，越快音調越高";
+"player.sound.room" = "彷彿在房間裡播放歌曲";
+"player.sound.slowed" = "慢速";
+"player.sound.slowed_reverb" = "慢速 + 殘響";
+"player.sound.song" = "僅套用到這首歌";
+"player.sound.song_hint" = "為〈%@〉單獨設定速度、音高、音效和等化器";
+"player.sound.style" = "風格";
+"player.sound.style_hint" = "輕點一下即可套用常用調整";
+"player.sound.title" = "聲音";
 "player.speed_pitch.animated_artwork" = "動態封面";
 "player.speed_pitch.collapsed" = "已收起";
 "player.speed_pitch.expanded" = "已展開";

@@ -896,6 +896,24 @@
 "player.menu.add.save" = "Guardar en Tu biblioteca";
 "player.menu.add.saved" = "Cambiar dónde se guarda";
 
+"player.section.next" = "Siguiente sección";
+"player.section.title" = "Sección";
+"player.sound.effects" = "Velocidad y efectos";
+"player.sound.fixed" = "El tono se mantiene";
+"player.sound.follow" = "Adaptar el tono a la velocidad";
+"player.sound.linked" = "El tono también cambia";
+"player.sound.nightcore" = "Nightcore";
+"player.sound.no_song" = "Reproduce una canción para usar este ajuste";
+"player.sound.pitch_hint" = "Por semitonos, sin cambiar la velocidad";
+"player.sound.record" = "Como en un vinilo: más lento suena más grave y más rápido, más agudo";
+"player.sound.room" = "Como si la canción sonara en una sala";
+"player.sound.slowed" = "Más lento";
+"player.sound.slowed_reverb" = "Más lento + reverberación";
+"player.sound.song" = "Solo para esta canción";
+"player.sound.song_hint" = "Personaliza la velocidad, el tono, los efectos y el ecualizador de «%@»";
+"player.sound.style" = "Estilo";
+"player.sound.style_hint" = "Los ajustes habituales con un toque";
+"player.sound.title" = "Sonido";
 "player.speed_pitch.animated_artwork" = "Portada animada";
 "player.speed_pitch.collapsed" = "Contraído";
 "player.speed_pitch.expanded" = "Expandido";

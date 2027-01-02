@@ -348,6 +348,8 @@ HARNESSES = [
      "run": "sh harness/library/action-check.sh"},
     {"name": "Player chorus", "dir": "chorus",
      "run": "sh harness/chorus/build.sh"},
+    {"name": "Player sound sheet", "dir": "player-sound", "weight": 8, "simulator": True,
+     "run": "sh harness/player-sound/check.sh"},
     {"name": "Player title notification", "dir": "player", "theos": True,
      "run": "sh harness/player/title-notification-check.sh"},
     {"name": "Player title style", "dir": "player", "theos": True,

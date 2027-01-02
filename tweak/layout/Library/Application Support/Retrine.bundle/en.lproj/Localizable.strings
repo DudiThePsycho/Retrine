@@ -713,6 +713,9 @@
 "player.mixer.vocals" = "Vocals";
 "player.mixer.voice_only_note" = "Choose Instruments or Combined in Karaoke settings to mix drums and bass. Choose SingSix for separate guitar and piano too.";
 
+"player.section.next" = "Next section";
+"player.section.title" = "Section";
+
 "player.skin.add_to_library" = "Add to Library";
 "player.skin.menu.tools" = "Tools";
 "player.skin.menu.view" = "View";
@@ -729,6 +732,23 @@
 "player.skin.vis.whirlpool" = "Whirlpool";
 
 "player.sleep_timer.chapter" = "End of Chapter";
+
+"player.sound.effects" = "Speed and effects";
+"player.sound.fixed" = "The pitch stays the same";
+"player.sound.follow" = "Pitch follows the speed";
+"player.sound.linked" = "The pitch goes along with it";
+"player.sound.nightcore" = "Nightcore";
+"player.sound.no_song" = "Play a song to use this setting";
+"player.sound.pitch_hint" = "In half tones, the speed stays";
+"player.sound.record" = "Like a record: slower is deeper, faster is higher";
+"player.sound.room" = "As if the song played in a room";
+"player.sound.slowed" = "Slowed";
+"player.sound.slowed_reverb" = "Slowed + reverb";
+"player.sound.song" = "Just for this song";
+"player.sound.song_hint" = "Give “%@” a speed, pitch, effects and equalizer of its own";
+"player.sound.style" = "Style";
+"player.sound.style_hint" = "The usual edits, in one tap";
+"player.sound.title" = "Sound";
 
 "player.speed_pitch.animated_artwork" = "Animated artwork";
 "player.speed_pitch.collapsed" = "Collapsed";
