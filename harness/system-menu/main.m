@@ -272,6 +272,9 @@ NSString *SGRPlayerSingStageMenuSubtitle(void) { return @"Off"; }
 @end
 BOOL SGLocalFileIs(NSString *uri) { return NO; }
 NSDictionary *SGLocalFileInfo(NSString *uri) { return nil; }
+NSDictionary *SGLocalTrackMetadata(NSDictionary *metadata, NSString *uri, BOOL covers) { return metadata; }
+NSString *SGLocalCreditsLabel(void) { return @"Credits & SongDNA"; }
+void SGLocalEditSong(UIViewController *host, NSString *uri, BOOL credits) { HARNESS_FAIL(@"Unexpected local menu selection"); }
 @interface SGSongMenuModel : NSObject
 @property (nonatomic, copy) NSString *uri;
 @end

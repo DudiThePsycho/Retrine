@@ -2492,6 +2492,15 @@
 "settings.localmusic.go_artist" = "Przejdź do wykonawcy";
 "settings.localmusic.documents" = "Dokumenty";
 "settings.localmusic.library" = "Biblioteka lokalna";
+"local.release.credits" = "Twórcy i SongDNA";
+"local.release.description" = "Opis";
+"local.release.performed" = "Wykonanie";
+"local.release.written" = "Autorzy";
+"local.release.produced" = "Produkcja";
+"local.release.samples" = "Sample";
+"local.release.covers" = "Covery";
+"local.release.edit_song" = "Edytuj utwór";
+"local.release.unverified" = "Jeszcze nie zweryfikowano";
 "settings.localmusic.loading" = "Wczytywanie plików lokalnych…";
 "settings.localmusic.play" = "Odtwórz";
 "settings.localmusic.play_next" = "Odtwórz jako następny";

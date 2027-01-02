@@ -2576,6 +2576,15 @@
 "settings.localmusic.go_artist" = "Přejít na interpreta";
 "settings.localmusic.documents" = "Dokumenty";
 "settings.localmusic.library" = "Místní knihovna";
+"local.release.credits" = "Autoři a SongDNA";
+"local.release.description" = "Popis";
+"local.release.performed" = "Interpreti";
+"local.release.written" = "Autoři";
+"local.release.produced" = "Produkce";
+"local.release.samples" = "Samply";
+"local.release.covers" = "Coververze";
+"local.release.edit_song" = "Upravit skladbu";
+"local.release.unverified" = "Zatím neověřeno";
 "settings.localmusic.loading" = "Načítají se místní soubory…";
 "settings.localmusic.play" = "Přehrát";
 "settings.localmusic.play_next" = "Přehrát jako další";

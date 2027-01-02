@@ -7,6 +7,7 @@
 #import "Core/SGCore.h"
 #import "Shared/Player/PlayerState.h"
 #import "Shared/Player/SGPlayingArtwork.h"
+#import "Shared/Player/TrackArtists.h"
 #import "Shared/SpotifyMetadata/SGShowCover.h"
 #import "Shared/SpotifyMetadata/SGSpotifyTrack.h"
 
@@ -137,7 +138,7 @@ NSString * _Nullable SGNativeQueueHistoryRawTitle(SPTPlayerTrack *track) {
 
 NSString * _Nullable SGNativeQueueHistoryRawArtist(SPTPlayerTrack *track) {
     if (![track respondsToSelector:@selector(artistName)]) return nil;
-    id value = track.artistName;
+    id value = SGTrackArtists(track, [track respondsToSelector:@selector(metadata)] ? track.metadata : nil);
     return [value isKindOfClass:NSString.class] && [(NSString *)value length] ? value : nil;
 }
 

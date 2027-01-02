@@ -2384,6 +2384,15 @@
 "settings.localmusic.go_artist" = "아티스트로 이동";
 "settings.localmusic.documents" = "문서";
 "settings.localmusic.library" = "로컬 보관함";
+"local.release.credits" = "크레딧 및 SongDNA";
+"local.release.description" = "설명";
+"local.release.performed" = "참여 아티스트";
+"local.release.written" = "작사 및 작곡";
+"local.release.produced" = "프로듀싱";
+"local.release.samples" = "샘플링한 곡";
+"local.release.covers" = "커버한 곡";
+"local.release.edit_song" = "곡 편집";
+"local.release.unverified" = "아직 확인되지 않은 곡";
 "settings.localmusic.loading" = "로컬 파일을 불러오는 중…";
 "settings.localmusic.play" = "재생";
 "settings.localmusic.play_next" = "다음에 재생";

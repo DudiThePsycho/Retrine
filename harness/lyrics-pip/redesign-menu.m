@@ -1,6 +1,8 @@
 #import "tests.h"
 #import "../automix/editor-stubs.h"
 #import "../../tweak/Sources/Redesigned/Player/PlayerMenu.m"
+NSString *SGLocalCreditsLabel(void) { return @"Credits & SongDNA"; }
+void SGLocalEditSong(UIViewController *host, NSString *uri, BOOL credits) { SGTestAssert(NO, @"Unexpected local menu selection"); }
 UIAction *SGRPlayerSkinDeviceItem(void) { return nil; }
 BOOL SGRIsLandscapePlayer(UIWindow *window) { return NO; }
 UIView *SGRPlayerSpotifyView(void) { return nil; }

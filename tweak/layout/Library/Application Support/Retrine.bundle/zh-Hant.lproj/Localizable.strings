@@ -2787,6 +2787,15 @@
 "settings.localmusic.free_limit" = "Spotify 免費版限制播放指定歌曲。在 Retrine 設定中模擬 Premium 可解除此限制。";
 "settings.localmusic.go_artist" = "前往藝人頁面";
 "settings.localmusic.library" = "本機音樂庫";
+"local.release.credits" = "製作名單和 SongDNA";
+"local.release.description" = "簡介";
+"local.release.performed" = "演出者";
+"local.release.written" = "詞曲作者";
+"local.release.produced" = "製作人";
+"local.release.samples" = "取樣";
+"local.release.covers" = "翻唱";
+"local.release.edit_song" = "編輯歌曲";
+"local.release.unverified" = "尚未驗證";
 "settings.localmusic.loading" = "正在載入本機檔案…";
 "settings.localmusic.play" = "播放";
 "settings.localmusic.play_next" = "下一首播放";

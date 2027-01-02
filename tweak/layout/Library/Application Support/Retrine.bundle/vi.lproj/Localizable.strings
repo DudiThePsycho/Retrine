@@ -2581,6 +2581,15 @@
 "settings.localmusic.go_artist" = "Đi tới nghệ sĩ";
 "settings.localmusic.documents" = "Tài liệu";
 "settings.localmusic.library" = "Thư viện cục bộ";
+"local.release.credits" = "Thông tin ghi công và SongDNA";
+"local.release.description" = "Mô tả";
+"local.release.performed" = "Trình bày";
+"local.release.written" = "Sáng tác";
+"local.release.produced" = "Sản xuất";
+"local.release.samples" = "Đoạn nhạc mẫu";
+"local.release.covers" = "Bản hát lại";
+"local.release.edit_song" = "Chỉnh sửa bài hát";
+"local.release.unverified" = "Chưa xác minh";
 "settings.localmusic.loading" = "Đang tải tệp cục bộ…";
 "settings.localmusic.play" = "Phát";
 "settings.localmusic.play_next" = "Phát tiếp theo";

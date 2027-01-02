@@ -2660,6 +2660,15 @@
 "settings.localmusic.go_artist" = "Перейти к исполнителю";
 "settings.localmusic.documents" = "Документы";
 "settings.localmusic.library" = "Локальная медиатека";
+"local.release.credits" = "Авторы и SongDNA";
+"local.release.description" = "Описание";
+"local.release.performed" = "Исполнители";
+"local.release.written" = "Авторы";
+"local.release.produced" = "Продюсеры";
+"local.release.samples" = "Семплы";
+"local.release.covers" = "Каверы";
+"local.release.edit_song" = "Изменить трек";
+"local.release.unverified" = "Ещё не проверено";
 "settings.localmusic.loading" = "Загрузка локальных файлов…";
 "settings.localmusic.play" = "Воспроизвести";
 "settings.localmusic.play_next" = "Следующим";

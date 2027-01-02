@@ -20,6 +20,7 @@
 #import "Shared/LyricsPiP/LyricsPiPOverlay.h"
 #import "Shared/Player/DJQueue.h"
 #import "Shared/Player/SGPlayingArtwork.h"
+#import "Shared/Player/TrackArtists.h"
 #import "Shared/AutoMix/AutoMix.h"
 #import "Shared/AutoMix/AutoMixPreview.h"
 #import "Shared/AlbumQueue/AlbumQueueNotice.h"
@@ -897,7 +898,8 @@ static char kCellBadgeKey;
 }
 
 - (NSString *)artistForTrack:(SPTPlayerTrack *)track {
-    if (track.artistName.length) return track.artistName;
+    NSString *names = SGTrackArtists(track, track.metadata);
+    if (names.length) return names;
     NSString *uri = SGURIString(track.URI);
     NSString *show = isEpisodeURI(uri) ? episodeShowName(track) : nil;
     return show ?: (uri.length ? _meta[uri].artist : nil);
@@ -937,20 +939,28 @@ static char kCellBadgeKey;
 
 // The line under Continue Playing, where the Music app names what playing started from ("From " and the container's
 // name, under its heading): an album's title, read off its songs (album_title, the key
-// SGLastTrack.m reads) while the context playing is that album. Nil for any other context, a playlist included: its
-// name is in nothing Retrine reads from Spotify.
+// SGLastTrack.m reads) while the context playing is that album. The local-files context can span several releases.
 static NSString *playingFrom(NSArray<SPTPlayerTrack *> *run) {
     NSString *context = SGURIString(SGPlayerState().contextURI);
-    if (![context hasPrefix:@"spotify:album:"]) return nil;
+    BOOL local = [context isEqual:@"spotify:local-files"];
+    if (!local && ![context hasPrefix:@"spotify:album:"]) return nil;
+    NSString *name = nil;
     for (SPTPlayerTrack *track in run) {
-        id album = [track.metadata isKindOfClass:NSDictionary.class] ? track.metadata[@"album_title"] : nil;
-        id albumURI = [track.metadata isKindOfClass:NSDictionary.class] ? track.metadata[@"album_uri"] : nil;
+        NSDictionary *metadata = track.metadata;
+        if (![metadata isKindOfClass:NSDictionary.class]) metadata = nil;
+        id album = metadata[@"album_title"];
+        id albumURI = metadata[@"album_uri"];
+        if (local) {
+            if (![SGURIString(track.URI) hasPrefix:@"spotify:local:"] || ![album isKindOfClass:NSString.class] ||
+                ![album length] || (name && ![name isEqual:album])) return nil;
+            name = album;
+            continue;
+        }
         // A song of another album (a run Spotify could mark as the context's) names nothing.
         if ([albumURI isKindOfClass:NSString.class] && ![albumURI isEqualToString:context]) continue;
-        if ([album isKindOfClass:NSString.class] && [album length])
-            return [NSString stringWithFormat:SGL(@"settings.player.queue.from", @"From %@"), album];
+        if ([album isKindOfClass:NSString.class] && [album length]) { name = album; break; }
     }
-    return nil;
+    return name ? [NSString stringWithFormat:SGL(@"settings.player.queue.from", @"From %@"), name] : nil;
 }
 
 // The Music app's: History, then the songs to come in runs by where they come from, each under its heading. The song

@@ -2659,6 +2659,15 @@
 "settings.localmusic.go_artist" = "Ir al artista";
 "settings.localmusic.documents" = "Documentos";
 "settings.localmusic.library" = "Biblioteca local";
+"local.release.credits" = "Créditos y SongDNA";
+"local.release.description" = "Descripción";
+"local.release.performed" = "Interpretación";
+"local.release.written" = "Composición";
+"local.release.produced" = "Producción";
+"local.release.samples" = "Samples";
+"local.release.covers" = "Versiones";
+"local.release.edit_song" = "Editar canción";
+"local.release.unverified" = "Sin verificar";
 "settings.localmusic.loading" = "Cargando archivos locales…";
 "settings.localmusic.play" = "Reproducir";
 "settings.localmusic.play_next" = "Reproducir a continuación";

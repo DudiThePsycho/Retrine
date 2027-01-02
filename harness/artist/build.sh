@@ -52,6 +52,7 @@ xcrun -sdk iphonesimulator clang -target $(uname -m)-apple-ios17.0-simulator -fo
     "$SRC/Redesigned/Artist/ArtistReleaseReview.m" "$SRC/Shared/SpotifyMetadata/SGReleaseScan.m" "$SRC/Shared/Haptics/SGHapticTrack.m" \
     "$SRC/Shared/ArtistProfile/SGArtistIdentity.m" "$SRC/Shared/ArtistProfile/SGArtistAIBadge.m" "$SRC/Redesigned/Kit/SGRPass.m" \
     "$SRC/Shared/LocalFiles/LocalMusicIndex.m" "$SRC/Shared/LocalFiles/LocalMusicCache.m" \
+    "$SRC/Shared/LocalFiles/LocalReleaseStore.m" "$SRC/Shared/LocalFiles/LocalFiles.m" \
     "$SRC/Shared/SpotifyMetadata/SGSpotifyReleases.m" "$SRC/Redesigned/Artist/ReleaseCard.m" \
     "$SRC/Core/SGVisualMode.m" "$SRC/Redesigned/Kit/SGRModeCover.m" \
     -L"$(dirname "$(xcrun --find swiftc)")/../lib/swift/iphonesimulator" -L"$SDK/usr/lib/swift" \

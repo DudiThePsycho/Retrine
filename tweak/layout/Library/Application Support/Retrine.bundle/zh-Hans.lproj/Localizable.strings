@@ -2659,6 +2659,15 @@
 "settings.localmusic.go_artist" = "前往艺人";
 "settings.localmusic.documents" = "文稿";
 "settings.localmusic.library" = "本地音乐库";
+"local.release.credits" = "制作名单和 SongDNA";
+"local.release.description" = "简介";
+"local.release.performed" = "表演者";
+"local.release.written" = "词曲作者";
+"local.release.produced" = "制作人";
+"local.release.samples" = "采样";
+"local.release.covers" = "翻唱";
+"local.release.edit_song" = "编辑歌曲";
+"local.release.unverified" = "尚未验证";
 "settings.localmusic.loading" = "正在加载本地文件…";
 "settings.localmusic.play" = "播放";
 "settings.localmusic.play_next" = "下一首播放";

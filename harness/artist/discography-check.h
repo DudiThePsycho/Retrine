@@ -20,7 +20,9 @@ static NSString *const localArchive = @"local:archives\nsolo";
 static void publishArchive(BOOL available) {
     SGLocalMusicSong *song = [[SGLocalMusicSong alloc] initWithName:@"rough.mp3" metadataURI:nil
         tags:@{@"title":@"Rough Cut", @"album":@"Archives", @"artist":@"Guest Vocalist", @"albumArtist":@"Solo"} edit:nil artwork:nil];
-    artistHarnessIndex = [[SGLocalMusicIndex alloc] initWithSongs:available ? @[song] : @[]];
+    SGLocalMusicSong *second = [[SGLocalMusicSong alloc] initWithName:@"demo.mp3" metadataURI:nil
+        tags:@{@"title":@"Demo", @"album":@"Archives", @"artist":@"Solo"} edit:nil artwork:nil];
+    artistHarnessIndex = [[SGLocalMusicIndex alloc] initWithSongs:available ? @[song, second] : @[]];
     [NSNotificationCenter.defaultCenter postNotificationName:SGLocalMusicIndexDidChangeNotification object:SGLocalMusicStore.sharedStore];
 }
 
@@ -628,7 +630,7 @@ static void verifySearchBatches(SGRArtistDiscography *view, UITableView *songs, 
     UIViewController *root = view.window.rootViewController;
     UISearchTextField *search = discSearch(view);
     discQuery(search, @"s");
-    HARNESS_CHECK([songs numberOfRowsInSection:0] == 6);
+    HARNESS_CHECK([songs numberOfRowsInSection:0] == 7);
     discMenu(view, @"Select songs");
     discPress(view, @"Select All");
     HARNESS_CHECK(labelTitled(view, @"Selected: 5"));
@@ -2163,6 +2165,35 @@ static void verifyReleaseRows(SGRArtistDiscography *view, UICollectionView *list
     row(104, 88);
 }
 
+static void verifyLocalShelves(UICollectionView *list) {
+    SGLocalMusicGroup *album = artistHarnessIndex.albums.firstObject;
+    NSArray *linked = SGLocalAlbumArtists(album);
+    HARNESS_CHECK([linked.firstObject[@"name"] isEqual:@"Shawn Mendes"] && [linked.firstObject[@"uri"] isEqual:kHiddenArtist]);
+    NSDictionary *owner = @{@"name":@"Band", @"uri":@"spotify:artist:0000000000000000000001"};
+    HARNESS_CHECK(SGLocalUpdateRelease(album, @"artists", [@[owner] arrayByAddingObjectsFromArray:linked]));
+    NSArray *placements = @[@"album", @"single", @"compilation", @"mixtape", @"appears"];
+    for (NSUInteger section = 0; section < placements.count; ++section) {
+        HARNESS_CHECK(SGLocalUpdateRelease(album, @"shelves", @{kHiddenArtist:placements[section]}));
+        publishArchive(YES);
+        HARNESS_CHECK(list.numberOfSections > section);
+        NSUInteger count = [list numberOfItemsInSection:section];
+        HARNESS_CHECK(count && [fullRelease(list, section, count - 1).accessibilityLabel isEqual:@"Archives"]);
+    }
+    HARNESS_CHECK(SGLocalUpdateRelease(album, @"shelves", @{kHiddenArtist:@"hidden"}));
+    SGRArtistSetLocalAlbums(kHiddenArtist, @[localArchive], YES);
+    HARNESS_CHECK([SGLocalShelf(localArchive, kHiddenArtist) isEqual:@"hidden"]);
+    publishArchive(YES);
+    HARNESS_CHECK(list.numberOfSections == 4 && [list numberOfItemsInSection:0] == 1);
+    HARNESS_CHECK(SGLocalUpdateRelease(album, @"shelves", nil));
+    HARNESS_CHECK(SGLocalUpdateRelease(album, @"artists", nil));
+    SGRArtistSetLocalAlbums(kHiddenArtist, @[localArchive], YES);
+    HARNESS_CHECK(![SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
+    publishArchive(YES);
+    HARNESS_CHECK(list.numberOfSections == 4 && [list numberOfItemsInSection:0] == 1);
+    HARNESS_CHECK(SGLocalUpdateRelease(album, @"artists", linked));
+    publishArchive(YES);
+}
+
 static void verifyFullLocal(SGRArtistDiscography *view, UICollectionView *list, dispatch_block_t done) {
     UIViewController *root = view.window.rootViewController;
     publishArchive(YES);
@@ -2174,6 +2205,7 @@ static void verifyFullLocal(SGRArtistDiscography *view, UICollectionView *list, 
         UITableViewController *picker = (id)((UINavigationController *)root.presentedViewController).topViewController;
         [picker.tableView.delegate tableView:picker.tableView didSelectRowAtIndexPath:discPath(0)];
         [root dismissViewControllerAnimated:NO completion:^{
+            verifyLocalShelves(list);
             HARNESS_CHECK([fullRelease(list, 0, 1).accessibilityLabel isEqual:@"Archives"]);
             pressOrderControl(view, @"Reorder");
             dragAlbum(list, 1, 0, @[localArchive, kAlbumShawn], @[@"Archives", @"Shawn"], ^{
@@ -2181,14 +2213,14 @@ static void verifyFullLocal(SGRArtistDiscography *view, UICollectionView *list, 
             discPress(view, @"Done");
             whenAlbumOrderReset(list, @[@"Shawn", @"Archives"], ^{
             releasePreference(SGRKeyReleaseDetails, SGRReleaseType, ^{
-                HARNESS_CHECK([fullRelease(list, 0, 1).accessibilityValue isEqual:@"Album · Local files"]);
+                HARNESS_CHECK([fullRelease(list, 0, 1).accessibilityValue isEqual:@"Album"]);
             });
             SGRArtistSetRelease(kHiddenArtist, localArchive, @"2029", @"mixtape");
             releasePreference(SGRKeyReleaseDetails, SGRReleaseTypeAndYear, ^{
-                HARNESS_CHECK([fullRelease(list, 3, 0).accessibilityValue isEqual:@"Mixtape • 2029 • Local files"]);
+                HARNESS_CHECK([fullRelease(list, 3, 0).accessibilityValue isEqual:@"Mixtape • 2029"]);
             });
             UICollectionViewCell *album = fullRelease(list, 3, 0);
-            HARNESS_CHECK([album.accessibilityLabel isEqual:@"Archives"] && [album.accessibilityValue isEqual:@"2029 · Mixtape · Local files"]);
+            HARNESS_CHECK([album.accessibilityLabel isEqual:@"Archives"] && [album.accessibilityValue isEqual:@"Mixtape • 2029"]);
             [list.delegate collectionView:list didSelectItemAtIndexPath:[NSIndexPath indexPathForItem:0 inSection:3]];
             HARNESS_CHECK(([artistHarnessAlbum isEqual:@[@"archives", @"solo"]]));
             holdRow(album, @"Show all local editor", ^BOOL {
@@ -2196,7 +2228,7 @@ static void verifyFullLocal(SGRArtistDiscography *view, UICollectionView *list, 
                 return !editor.isBeingPresented && labelTitled(editor.view, @"Unlink album").window;
             }, ^{
                 UIViewController *editor = root.presentedViewController;
-                HARNESS_CHECK(labelTitled(editor.view, @"Release type") && labelTitled(editor.view, @"Move later"));
+                HARNESS_CHECK(labelTitled(editor.view, @"Edit release") && labelTitled(editor.view, @"Move later"));
                 discTapAction((id)editor, @"Unlink album");
                 HarnessWhen(@"Show all local unlink", ^BOOL {
                     return !root.presentedViewController && [list numberOfItemsInSection:3] == 1 &&
@@ -2796,6 +2828,7 @@ static void verifyReleasesPage(UINavigationController *navigation, UICollectionV
 static void verifyUnavailableLink(SGRArtistDiscography *view, dispatch_block_t done) {
     UIViewController *root = view.window.rootViewController;
     SGRArtistSetLocalAlbums(kHiddenArtist, @[localArchive], YES);
+    HARNESS_CHECK([SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
     for (NSString *uri in view.albums) SGRArtistSetReleaseHidden(kHiddenArtist, uri, @"Release", nil, YES);
     HarnessWhen(@"only the linked album remains", ^BOOL {
         UICollectionView *albums = (id)view.subviews[1];
@@ -2821,6 +2854,8 @@ static void verifyUnavailableLink(SGRArtistDiscography *view, dispatch_block_t d
                 UITableViewController *picker = (id)((UINavigationController *)root.presentedViewController).topViewController;
                 [picker.tableView.delegate tableView:picker.tableView didSelectRowAtIndexPath:discPath(0)];
                 HARNESS_CHECK(!SGRArtistReleaseOverrides(kHiddenArtist)[@"local"]);
+                HARNESS_CHECK(![SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
+                HARNESS_CHECK([picker.tableView numberOfRowsInSection:0] == 0);
                 [root dismissViewControllerAnimated:NO completion:done];
             });
         });
@@ -2892,7 +2927,7 @@ static void verifyLocalArchive(SGRArtistDiscography *view, UICollectionViewCell 
                 HarnessWhen(@"restored local album keeps edits", ^BOOL {
                     [view layoutIfNeeded];
                     [mix layoutIfNeeded];
-                    return !mix.hidden && [[mix cellForItemAtIndexPath:discPath(0)].accessibilityValue hasPrefix:@"2026-01-02"];
+                    return !mix.hidden && [[mix cellForItemAtIndexPath:discPath(0)].accessibilityValue isEqual:@"Mixtape • 2026"];
                 }, ^{
                     UIScrollView *page = (id)SGRFindByIdentifier(root.view, @"PCFFTabLayoutViewController.overlayScrollView", NULL);
                     CGPoint offset = page.contentOffset;
@@ -2908,6 +2943,20 @@ static void verifyLocalArchive(SGRArtistDiscography *view, UICollectionViewCell 
                             return !root.presentedViewController;
                         }, ^{
                             HARNESS_CHECK(!SGRArtistReleaseOverrides(kHiddenArtist) && mix.hidden);
+                            HARNESS_CHECK(![SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
+                            SGRArtistSetLocalAlbums(kHiddenArtist, @[localArchive], YES);
+                            HARNESS_CHECK([SGLocalShelf(localArchive, kHiddenArtist) isEqual:@"primary"]);
+                            publishArchive(NO);
+                            HARNESS_CHECK([SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
+                            SGRArtistSetLocalAlbums(kHiddenArtist, @[localArchive], NO);
+                            HARNESS_CHECK(!SGRArtistReleaseOverrides(kHiddenArtist) &&
+                                ![SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
+                            SGRArtistSetLocalAlbums(kHiddenArtist, @[localArchive], YES);
+                            HARNESS_CHECK([SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
+                            SGRArtistResetReleases(kHiddenArtist);
+                            publishArchive(YES);
+                            HARNESS_CHECK(!SGRArtistReleaseOverrides(kHiddenArtist) &&
+                                ![SGLocalArtistReleases(kHiddenArtist) containsObject:localArchive]);
                             page.contentOffset = offset;
                             HarnessWhen(@"unlink restores Featured", ^BOOL {
                                 return [first().accessibilityLabel isEqual:@"Guest"];

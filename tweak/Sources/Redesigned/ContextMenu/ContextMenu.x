@@ -284,6 +284,7 @@ static SGRMenuAnchor *anchorIn(UIView *host);
 @property (nonatomic, copy) NSString *pageURI;
 @property (nonatomic) BOOL bulkSelected;
 @property (nonatomic, copy) NSString *colorSubject;
+@property (nonatomic, strong) UIAction *localSelection;
 @property (nonatomic) BOOL direct;
 @property (nonatomic) BOOL libraryCreate;
 // Spotify's ⋯ (direct), whose action brings its sheet up, and the controller Spotify presented that sheet from.
@@ -1560,6 +1561,7 @@ static UIMenuElement *withoutIcon(UIMenuElement *item) {
         }
         NSMutableArray *more = [NSMutableArray array];
         for (NSString *key in _layout[@"main"]) if (slots[key]) [main addObject:slots[key]];
+        for (NSString *key in SGLocalMenuKeys()) if (slots[key]) [main addObject:slots[key]];
         for (NSString *key in _layout[@"more"]) if (slots[key]) [more addObject:slots[key]];
         if (more.count) [main addObject:[UIMenu menuWithTitle:SGL(@"menu.more", @"More")
             image:SGRShowMenuIcons() ? [UIImage systemImageNamed:@"ellipsis.circle"] : nil identifier:kUserMore options:0 children:more]];
@@ -1590,6 +1592,18 @@ static UIMenuElement *withoutIcon(UIMenuElement *item) {
     _layout = SGRMenuLayoutForKey(self.layoutKey);
     _leadItems = self.lead ? self.lead(self.anchor) : @[];
     _modItems = [self addingColorItemTo:self.items(self.anchor)];
+    if ([self.playerIdentity.firstObject hasPrefix:@"spotify:local:"]) {
+        __weak SGRMenuSession *weak = self;
+        NSMutableArray *items = [_modItems mutableCopy];
+        for (NSUInteger i = 0; i < items.count; ++i) {
+            UIAction *item = items[i];
+            if (![item isKindOfClass:UIAction.class] || ![SGLocalMenuKeys() containsObject:item.identifier]) continue;
+            items[i] = [UIAction actionWithTitle:item.title image:item.image identifier:item.identifier handler:^(UIAction *picked) {
+                if (!weak.ended && [weak playerCurrent]) weak.localSelection = item;
+            }];
+        }
+        _modItems = items;
+    }
     if (!SGRShowMenuIcons()) {
         NSMutableArray *plain = [NSMutableArray array];
         for (UIMenuElement *item in _modItems) [plain addObject:withoutIcon(item)];
@@ -2455,6 +2469,7 @@ static BOOL sameToggle(NSString *cached, NSString *live) {
             if (pick) pick();
             else self->_dropOnArrival = YES;
             if (self.colorSubject && [self playerCurrent]) SGShowTrackColors(SGTopController(), self.colorSubject);
+            if (self.localSelection && [self playerCurrent]) [self.anchor sendAction:self.localSelection];
             return;
         }
         if (!presented.presentingViewController) return;
@@ -2464,6 +2479,7 @@ static BOOL sameToggle(NSString *cached, NSString *live) {
             dismissSheet(presenter, ^{
                 [self restorePresenterDimmers];
                 if (self.bulkSelected) SGRPresentBulkTranslation(presenter, self.pageURI);
+                else if (self.localSelection && [self playerCurrent]) [self.anchor sendAction:self.localSelection];
                 else if (self.colorSubject && [self playerCurrent])
                     SGShowTrackColors(self.direct ? SGTopController() : presenter, self.colorSubject);
                 else SGRDropdownReturnFocus(trigger);

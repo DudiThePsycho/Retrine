@@ -3111,6 +3111,15 @@
 "settings.localmusic.free_limit" = "Spotify Free schränkt das Abspielen ausgewählter Songs ein. „Premium vortäuschen“ in den Retrine-Einstellungen hebt dieses Limit auf.";
 "settings.localmusic.go_artist" = "Zum Künstler";
 "settings.localmusic.library" = "Lokale Bibliothek";
+"local.release.credits" = "Mitwirkende & SongDNA";
+"local.release.description" = "Beschreibung";
+"local.release.performed" = "Interpretation";
+"local.release.written" = "Geschrieben von";
+"local.release.produced" = "Produziert von";
+"local.release.samples" = "Samples";
+"local.release.covers" = "Coverversionen";
+"local.release.edit_song" = "Song bearbeiten";
+"local.release.unverified" = "Noch nicht verifiziert";
 "settings.localmusic.loading" = "Lokale Dateien werden geladen…";
 "settings.localmusic.play" = "Abspielen";
 "settings.localmusic.play_next" = "Als Nächstes abspielen";

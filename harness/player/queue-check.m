@@ -1883,9 +1883,10 @@ static NSArray *menuTitles(SGRPlayerQueueController *list, NSIndexPath *path) {
     return titles;
 }
 
-static SGRPlayerQueueController *mountSwipeQueue(void) {
+static SGRPlayerQueueController *mountQueue(NSString *context) {
     state = [QueueState new];
     state.playbackId = @"swipes";
+    if (context) [state setValue:context forKey:@"contextURI"];
     state.queueRevision = @"1";
     [state setValue:player.currentQueue.track forKey:@"track"];
     [state setValue:player.currentQueue.nextTracks forKey:@"future"];
@@ -1901,6 +1902,8 @@ static SGRPlayerQueueController *mountSwipeQueue(void) {
     return list;
 }
 
+static SGRPlayerQueueController *mountSwipeQueue(void) { return mountQueue(nil); }
+
 static NSData *episodeReply(NSString *uri, NSString *title) {
     NSData *show = SGPBSerialize(@[SGPBString(2, @"Radio Ensemble")]);
     NSData *episode = SGPBSerialize(@[SGPBString(2, title), SGPBBytes(71, show)]);
@@ -1908,6 +1911,24 @@ static NSData *episodeReply(NSString *uri, NSString *title) {
     NSData *header = SGPBSerialize(@[SGPBVarint(1, 200)]);
     NSData *entity = SGPBSerialize(@[SGPBBytes(1, header), SGPBString(2, uri), SGPBBytes(3, any)]);
     return SGPBSerialize(@[SGPBBytes(2, SGPBSerialize(@[SGPBVarint(2, 12), SGPBBytes(3, entity)]))]);
+}
+
+static void checkLocalQueueHeading(void) {
+    QueueTrack *a = song(@"one", @"One"), *b = song(@"two", @"Two");
+    [a setValue:@"spotify:local:Band:Raw:One:40" forKey:@"URI"];
+    [b setValue:@"spotify:local:Band:Raw:Two:50" forKey:@"URI"];
+    for (QueueTrack *track in @[a, b]) [track setValue:@{@"album_title":@"New Name"} forKey:@"metadata"];
+    player = [QueuePlayer new];
+    player.currentQueue = [QueueSnapshot new];
+    player.currentQueue.track = song(@"current", @"Current");
+    player.currentQueue.nextTracks = @[a, b];
+    SGRPlayerQueueController *list = mountQueue(@"spotify:local-files");
+    check(labelIn([list.tableView headerViewForSection:1], @"From New Name") != nil, @"local queue names its shared release");
+    [list.tableView removeFromSuperview];
+    [b setValue:@{@"album_title":@"Another Release"} forKey:@"metadata"];
+    list = mountQueue(@"spotify:local-files");
+    check([list trackAt:row(1, 1)] == b && ![[list groupAt:1] valueForKey:@"subtitle"], @"a mixed local run has no single source album");
+    [list.tableView removeFromSuperview];
 }
 
 static void checkMetadataPresentation(void) {
@@ -2851,6 +2872,7 @@ static void run(void) {
     check(outer.delaysContentTouches && outer.panGestureRecognizer.enabled,
           @"removing Music queue restores outer scroll view touch delay and pan");
     checkRowSwipes();
+    checkLocalQueueHeading();
     checkMetadataPresentation();
     checkAutoplaySwitches();
     printf("queue checks: %d of %d right -- PASS\n", checked, checked);

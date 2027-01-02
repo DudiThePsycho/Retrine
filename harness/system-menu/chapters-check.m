@@ -17,6 +17,7 @@
 #import "Shared/Player/PlayerState.h"
 #import "Shared/ArtistBlock/ArtistBlock.h"
 #import "Shared/Player/SongMenuSheet.h"
+#import "Shared/LocalFiles/LocalReleaseStore.h"
 #import "Shared/Player/PlayerSettings.h"
 #import "Shared/Lyrics/Lyrics.h"
 #import "Shared/LyricsSources/LyricsSources.h"
@@ -175,8 +176,8 @@ void SGPlayerMenuSetAnimatedArtwork(BOOL on) {}
 void SGPlayerMenuMarkPlayers(void) {}
 static BOOL playerSheet, classified;
 BOOL SGPlayerMenuIsPlayers(UIViewController *menu) { classified = YES; return playerSheet; }
-BOOL SGLocalFileIs(NSString *uri) { return NO; }
-NSDictionary *SGLocalFileInfo(NSString *uri) { return nil; }
+NSString *SGLocalCreditsLabel(void) { return @"Credits & SongDNA"; }
+void SGLocalEditSong(UIViewController *host, NSString *uri, BOOL credits) { HARNESS_FAIL(@"Unexpected local menu selection"); }
 @implementation SGSongMenuModel
 + (id)model:(id)sheet { return [sheet respondsToSelector:@selector(uri)] ? sheet : nil; }
 @end
@@ -1448,6 +1449,10 @@ static void checkTrackDropdown(void) {
     [playlist storeRows];
     check([actionTitles(playlist.menu.children) isEqual:@[@"View Track Releases"]],
           @"a hidden option repeated across Spotify sections stays hidden in both");
+    sheet.uri = @"spotify:local:Artist:Album:Track:200";
+    NSArray *titles = actionTitles(playlist.menu.children);
+    check([titles containsObject:@"Edit song"] && [titles containsObject:@"Credits & SongDNA"],
+          @"a non-playing local playlist row has both local actions in the customized dropdown");
     for (NSString *key in keys) [prefs removeObjectForKey:key];
 }
 
@@ -1937,10 +1942,16 @@ static void checkExpandedTrackSheet(void) {
     check(!visibleActionRows(table, @"blockSong") && [table numberOfRowsInSection:2] == 4, @"block can be hidden independently");
     [prefs removeObjectForKey:SGKeyTrackMenuLayout];
     sheet.uri = @"spotify:local:Artist:Album:Track:200";
+    check([SGSongMenuSheetSubtitle(sheet, (id)sheet, nil) isEqual:@"Lead, Guest • Late Night"],
+          @"the local sheet uses linked credits and release name instead of URI tags");
+    table.tableHeaderView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 390, 44)];
+    table.frame = CGRectMake(0, 0, 390, 900);
     [table reloadData];
     [table layoutIfNeeded];
-    check([table numberOfRowsInSection:2] == 3 && visibleActionRows(table, @"trackColors") == 1 &&
-          !visibleActionRows(table, @"trackReleases"), @"local files keep colors but have no release lookup");
+    check([table numberOfRowsInSection:2] == 5 && visibleActionRows(table, @"trackColors") == 1 &&
+          !visibleActionRows(table, @"trackReleases") && visibleActionRows(table, @"localEdit") == 1 &&
+          visibleActionRows(table, @"localCredits") == 1, @"Spotify's header leaves both local actions available");
+    table.tableHeaderView = nil;
     sheet.uri = @"spotify:track:0123456789012345678901";
     [table reloadData];
     check([table numberOfRowsInSection:2] == 5, @"reset restores all actions on Spotify tracks");
@@ -2490,6 +2501,9 @@ static void checkDelayedSheet(UIWindowScene *scene, dispatch_block_t done) {
 
 static void runChecks(UIWindowScene *scene) {
     NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    [defaults registerDefaults:@{SGKeyLocalReleases:@{@"local:album\nartist":@{@"title":@"Late Night",
+        @"members":@[@"spotify:local:Artist:Album:Track:200"], @"artists":@[@{@"name":@"Lead", @"uri":@"spotify:artist:0000000000000000000001"},
+            @{@"name":@"Guest", @"uri":@"spotify:artist:0000000000000000000002"}]}}}];
     checkSheet();
     checkExpandedTrackSheet();
     checkTrackDropdown();
@@ -2759,6 +2773,12 @@ static void runChecks(UIWindowScene *scene) {
     check(findAction(buildMenuForMoreButton(moreBtn).children, @"trackReleases") != nil, @"player offers releases for a track with context");
     [defaults setObject:@{@"main":@[@"spotify"], @"more":@[], @"hidden":@[@"trackReleases"]} forKey:SGRKeyPlayerMenuLayout];
     check(!findAction(buildMenuForMoreButton(moreBtn).children, @"trackReleases"), @"hidden player release action is omitted");
+    NSString *playingURI = gTrack.mockURI;
+    gTrack.mockURI = @"spotify:local:Artist:Album:Track:200";
+    UIMenu *localMenu = buildMenuForMoreButton(moreBtn);
+    check(findAction(localMenu.children, @"localEdit") && findAction(localMenu.children, @"localCredits"),
+          @"the redesigned player offers both local actions even with a saved layout");
+    gTrack.mockURI = playingURI;
     NSDictionary *legacyVideo = @{@"main": @[@"spotify"], @"more": @[@"background"]};
     [defaults setObject:legacyVideo forKey:SGRKeyPlayerMenuLayout];
     UITableViewController *videoEditor = editor();

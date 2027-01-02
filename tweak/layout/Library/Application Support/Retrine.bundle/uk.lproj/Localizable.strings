@@ -2546,6 +2546,15 @@
 "settings.localmusic.go_artist" = "Перейти до виконавця";
 "settings.localmusic.documents" = "Документи";
 "settings.localmusic.library" = "Локальна бібліотека";
+"local.release.credits" = "Автори й SongDNA";
+"local.release.description" = "Опис";
+"local.release.performed" = "Виконавці";
+"local.release.written" = "Автори";
+"local.release.produced" = "Продюсери";
+"local.release.samples" = "Семпли";
+"local.release.covers" = "Кавери";
+"local.release.edit_song" = "Редагувати трек";
+"local.release.unverified" = "Ще не перевірено";
 "settings.localmusic.loading" = "Завантаження локальних файлів…";
 "settings.localmusic.play" = "Відтворити";
 "settings.localmusic.play_next" = "Відтворити наступним";

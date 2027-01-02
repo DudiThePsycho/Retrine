@@ -453,6 +453,24 @@
 
 "liked.visible" = "Select Visible Songs";
 
+"local.release.covers" = "Covers";
+
+"local.release.credits" = "Credits & SongDNA";
+
+"local.release.description" = "Description";
+
+"local.release.edit_song" = "Edit song";
+
+"local.release.performed" = "Performed by";
+
+"local.release.produced" = "Produced by";
+
+"local.release.samples" = "Samples";
+
+"local.release.unverified" = "Not yet verified";
+
+"local.release.written" = "Written by";
+
 "menu.album" = "Album menu";
 
 "menu.album_discover_hint" = "Open the ⋯ menu on an album to list its Spotify options here.";

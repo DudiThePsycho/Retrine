@@ -8,6 +8,7 @@
 // names: `none` at once, or in `late` a second in; Following, as saved, after the tap made at 2.5 s.
 #import <UIKit/UIKit.h>
 #import "../harness-wait.h"
+#import "Shared/LocalFiles/LocalReleaseStore.h"
 #import "../shared/bars-check.h"
 #import "../shared/bars-player.h"
 #import "../album/motion-visibility.h"
@@ -841,6 +842,7 @@ static void verifyTitle(UIView *root, BOOL rtl) {
 @implementation SGRHarnessDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyLocalReleases];
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     if ([NSProcessInfo.processInfo.arguments containsObject:@"motion-visibility"]) {
         motionVisibilityCheck(self.window, YES);

@@ -48,6 +48,8 @@
 #import "Core/SGLocalize.h"
 #import "Shared/LyricsPiP/LyricsPiP.h"
 #import "Shared/CustomVideo/CustomVideo.h"
+#import "Shared/LocalFiles/LocalReleaseEditor.h"
+#import "Core/SGTopController.h"
 #import "PlayerQueue.h"
 #import "ShareCards.h"
 #import "Shared/ArtistBlock/ArtistBlock.h"
@@ -426,7 +428,12 @@ static NSArray<UIMenuElement *> *playerItems(__weak UIButton *button) {
     SPTPlayerTrack *track = SGPlayerState().track;
     NSArray *identity = SGRPlayerMenuIdentity();
     NSString *uri = identity.firstObject;
-    if ([uri hasPrefix:@"spotify:track:"]) {
+    if ([uri hasPrefix:@"spotify:local:"]) {
+        NSString *canonical = SGSongMenuCanonicalURI(uri);
+        [items addObjectsFromArray:SGLocalSongMenuActions(^(BOOL credits) {
+            if ([identity isEqual:SGRPlayerMenuIdentity()]) SGLocalEditSong(SGTopController(), canonical, credits);
+        })];
+    } else if ([uri hasPrefix:@"spotify:track:"]) {
         // The song as a picture to share: its cover, title and artist (ShareCards.h).
         [items addObject:[UIAction actionWithTitle:SGL(@"settings.player.song_card.menu", @"Share Song Card") image:symbol(@"photo.on.rectangle")
                                         identifier:@"songCard" handler:^(UIAction *action) {

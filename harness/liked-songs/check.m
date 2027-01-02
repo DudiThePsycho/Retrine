@@ -1,4 +1,5 @@
 #import "ArtistList.h"
+#import "Shared/LocalFiles/LocalMusicIndex.h"
 #import "ArtistControls.h"
 #import "LikedMarks.h"
 #import "Settings/SGLikedColor.h"
@@ -1404,6 +1405,30 @@ static void checkArtistResubscribe(UIViewController *page, ArtistTable *table, S
     }
 }
 
+static void checkLocalCredits(void) {
+    NSString *primary = @"spotify:artist:0000000000000000000001";
+    NSString *guest = @"spotify:artist:0000000000000000000002";
+    Track *local = song(@"spotify:local:Lead:Cut:Song:100", @"Song", @"Lead", @"Cut");
+    local.isPlayStatePlayable = YES;
+    SGLocalMusicSong *file = [[SGLocalMusicSong alloc] initWithName:@"song.mp3" metadataURI:local.URL.absoluteString
+        tags:nil edit:nil artwork:nil];
+    SGLocalMusicIndex *index = [[SGLocalMusicIndex alloc] initWithSongs:@[file]];
+    SGLocalPublishAlbums(index.albums);
+    expect(SGLocalUpdateTrack(local.URL.absoluteString, @"artists",
+        @[@{@"name":@"Lead"}, @{@"name":@"Guest", @"uri":guest}]), @"link a song guest before its release");
+    expect(SGLocalUpdateRelease(index.albums.firstObject, @"artists", @[@{@"name":@"Lead", @"uri":primary}]),
+           @"link release primary after the song guest");
+    FeedResponse *response = [FeedResponse new];
+    response.items = @[local];
+    SGArtistFeed *feed = [SGArtistFeed new];
+    feed.policy = trackPolicy(@[pageFields]);
+    feed.latest = response;
+    expect([[feed tracksForArtist:primary] firstObject] == local && [[feed tracksForArtist:guest] firstObject] == local,
+           @"both artist lists use the original playable collection row");
+    expect(SGLocalUpdateTrack(local.URL.absoluteString, @"artists", nil), @"remove local performer links");
+    expect(SGLocalUpdateRelease(index.albums.firstObject, @"artists", nil), @"remove release performer links");
+}
+
 static void checkLibraryChanges(void) {
     LibraryLoader *loader = [LibraryLoader new];
     SGArtistScope *scope = [SGArtistScope new];
@@ -2344,6 +2369,7 @@ static void checkFilterScan(UIWindowScene *scene) {
     [defaults removeObjectForKey:SGKeyArtistOrder];
     checkArtistLoader([FetchLoader new]);
     checkFetchFailure();
+    checkLocalCredits();
     checkLibraryChanges();
     [defaults removeObjectForKey:SGKeyArtistOrder];
     checkList();
